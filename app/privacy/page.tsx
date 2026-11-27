@@ -1,0 +1,32 @@
+import type { Metadata } from 'next'
+import { SiteFooter } from '@/components/site-footer'
+import { SiteHeader } from '@/components/site-header'
+
+export const metadata: Metadata = {
+  title: 'Privacy policy',
+  description: 'Learn how RE:GEAR handles account and marketplace listing information.',
+}
+
+export default function PrivacyPage() {
+  return (
+    <main className="legal-page">
+      <SiteHeader />
+      <article className="legal-content">
+        <p className="section-kicker">YOUR INFORMATION</p>
+        <h1>Privacy <em>policy.</em></h1>
+        <p className="legal-updated">RE:GEAR marketplace · Bengaluru, Karnataka</p>
+        <h2>Information you provide</h2>
+        <p>When you create an account, RE:GEAR stores your name and email address to provide account and sign-in features. When you submit a listing, we use the product details, photos, Bengaluru PIN code and seller contact details you provide to review and manage that listing.</p>
+        <h2>What is visible to others</h2>
+        <p>Approved listings can display their product details, photos, asking price, condition and marketplace location. Seller PIN codes and private seller WhatsApp numbers are provided for administration and are not displayed publicly. A listing may show the store contact number when one is configured.</p>
+        <h2>Photos and direct contact</h2>
+        <p>Listing photos are stored by our image-hosting provider so they can be shown with your listing. If you choose to contact a seller through WhatsApp, you leave RE:GEAR and that conversation is handled by WhatsApp and the other participant.</p>
+        <h2>Your choices</h2>
+        <p>You can update your seller contact details through your listings page. Listings and accounts are managed by the RE:GEAR administrator. For a privacy question or request, contact the marketplace administrator.</p>
+        <h2>Updates</h2>
+        <p>This policy may be updated as marketplace features change. The latest version will be available on this page.</p>
+      </article>
+      <SiteFooter />
+    </main>
+  )
+}

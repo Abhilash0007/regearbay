@@ -1,0 +1,106 @@
+
+import Link from 'next/link'
+import { ArrowUpRight, BadgeCheck, MapPin } from 'lucide-react'
+import type { ProductView } from '@/lib/products'
+
+const rupees = new Intl.NumberFormat('en-IN', {
+  style: 'currency',
+  currency: 'INR',
+  maximumFractionDigits: 0,
+})
+
+export function ProductCard({
+  product,
+  isSelected = false,
+  onCompare,
+}: {
+  product: ProductView
+  isSelected?: boolean
+  onCompare?: (id: string) => void
+}) {
+  const recentlyAdded =
+    Date.now() - new Date(product.createdAt).getTime() <
+    7 * 24 * 60 * 60 * 1000
+
+  return (
+    <article className="product-card">
+      <Link
+        className="product-image-link"
+        href={`/products/${product.slug}`}
+        aria-label={`View ${product.title}`}
+      >
+        <div className="product-image-wrap">
+          <img
+            className="product-image"
+            src={product.images[0] || '/camera-hero.png'}
+            alt={product.title}
+            loading="lazy"
+          />
+          <span className="condition-badge">
+            <BadgeCheck aria-hidden="true" size={12} />
+            {product.condition}
+          </span>
+          {(product.isFeatured || recentlyAdded) && (
+            <span className="featured-badge">
+              {product.isFeatured ? 'Featured' : 'Just listed'}
+            </span>
+          )}
+        </div>
+      </Link>
+
+      <div className="product-card-body">
+        <div className="product-meta">
+          <span>{product.brand}</span>
+          <span className="meta-dot" />
+          <span>{product.category}</span>
+        </div>
+
+        <Link className="product-title" href={`/products/${product.slug}`}>
+          {product.title}
+        </Link>
+
+        <div className="price-row">
+          <span className="product-price">
+            {rupees.format(product.price)}
+          </span>
+          {product.compareAtPrice && (
+            <span className="compare-price">
+              {rupees.format(product.compareAtPrice)}
+            </span>
+          )}
+        </div>
+
+        {product.sellerName && (
+          <p className="product-seller">
+            Listed by {product.sellerName}
+          </p>
+        )}
+
+        <div className="product-card-bottom">
+          <span className="product-location">
+            <MapPin aria-hidden="true" size={13} />
+            {product.location || 'Bengaluru'}
+          </span>
+          <Link
+            href={`/products/${product.slug}`}
+            className="card-arrow"
+            aria-label={`See details for ${product.title}`}
+          >
+            <ArrowUpRight aria-hidden="true" size={17} />
+          </Link>
+        </div>
+
+        {/* {onCompare && (
+          <button
+            type="button"
+            className="button button-light"
+            onClick={() => onCompare(product.id)}
+            aria-pressed={isSelected}
+          >
+            {isSelected ? '✓ Added to compare' : '+ Compare'}
+          </button>
+        )} */}
+      </div>
+    </article>
+  )
+}
