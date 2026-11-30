@@ -4,7 +4,7 @@ import { SiteHeader } from '@/components/site-header'
 
 export const metadata: Metadata = {
   title: 'Terms and conditions',
-  description: 'Terms for browsing and listing pre-owned gadgets on RE:GEAR.',
+  description: 'Terms for browsing, listing and renting gadgets on RE:GEAR.',
 }
 
 export default function TermsPage() {
@@ -23,6 +23,8 @@ export default function TermsPage() {
         <p>Buyers and sellers communicate directly and arrange any inspection, payment and handover between themselves. RE:GEAR does not process a checkout or payment for a listing. Confirm the gadget&apos;s condition and all transaction details with the other party before completing a deal.</p>
         <h2>Device condition and transactions</h2>
         <p>Pre-owned devices can show wear and may differ in condition. Review all available details and ask the seller questions before making a decision. RE:GEAR is a marketplace and is not the seller of listed devices.</p>
+        <h2>Camera rentals</h2>
+        <p>Camera rental requests are not confirmed until the RE:GEAR administrator approves them. The displayed daily price is an estimate based on the requested rental duration; confirm the final amount and handover details with RE:GEAR before pickup. No online payment is processed on this website. Customers must show the selected government ID in person at pickup; RE:GEAR does not collect or store the ID number or ID image.</p>
         <h2>Changes to these terms</h2>
         <p>These terms may be updated as the marketplace changes. Continued use after an update means you accept the current version shown on this page.</p>
       </article>

@@ -1,12 +1,16 @@
 import { z } from 'zod'
+import { listingCategories } from '@/lib/categories'
 
 const listingDetailsSchema = z.object({
   title: z.string().trim().min(3).max(100),
   brand: z.string().trim().min(1).max(60),
-  category: z.enum(['Action cameras', 'Cameras', 'Audio', 'Drones', 'Accessories', 'Other']),
+  category: z.enum(listingCategories),
   price: z.number().int().positive().max(100000000),
   compareAtPrice: z.number().int().positive().max(100000000).nullable(),
   condition: z.enum(['Like new', 'Very good', 'Good', 'Fair']),
+  ownershipType: z.enum(['new', 'pre_owned']).default('pre_owned'),
+  billAvailable: z.boolean().default(false),
+  boxAvailable: z.boolean().default(false),
   description: z.string().trim().min(12).max(2000),
   images: z
     .array(
@@ -29,7 +33,7 @@ export const listingSchema = listingDetailsSchema
   .extend({
     id: z.string().optional(),
     isFeatured: z.boolean().default(false),
-    status: z.enum(['active', 'draft', 'sold', 'pending', 'rejected']).default('active'),
+    status: z.enum(['active', 'out_of_stock', 'draft', 'sold', 'pending', 'rejected']).default('active'),
     whatsappNumber: z.string().trim().max(24).default(''),
   })
   .refine(validComparePrice, {

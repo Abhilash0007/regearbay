@@ -3,6 +3,16 @@ import { DatabaseSetupNotice } from '@/components/database-unavailable'
 import { getCurrentSession, isAdminEmail } from '@/lib/access'
 import { getDatabaseConfigurationError } from '@/lib/db/config'
 import { getActiveProducts } from '@/lib/products'
+import type { Metadata } from 'next'
+
+export const metadata: Metadata = {
+  title: 'Buy & Sell Pre-Owned Gadgets in Bengaluru',
+  description:
+    'Discover quality pre-owned smartphones, cameras, gaming consoles and electronics in Bengaluru. Buy and sell trusted second-hand gadgets with RE:GEAR.',
+  alternates: {
+    canonical: '/',
+  },
+}
 
 export default async function HomePage() {
   if (getDatabaseConfigurationError()) {

@@ -2,23 +2,24 @@
 
 import { useRouter } from 'next/navigation'
 import { useRef, useState, type ChangeEvent, type FormEvent } from 'react'
-import { ArrowLeft, ArrowRight, Check, CirclePlus, ImagePlus, LoaderCircle, LogOut, MapPin, MessageCircle, Pencil, Plus, ShieldCheck, Trash2, UploadCloud, X } from 'lucide-react'
+import { ArrowRight, Check, CirclePlus, ImagePlus, LoaderCircle, MapPin, MessageCircle, Pencil, Plus, ShieldCheck, Trash2, UploadCloud, X } from 'lucide-react'
 import Link from 'next/link'
 import { deleteListing, reviewSellerListing, saveListing } from '@/app/actions/listings'
-import { signOut } from '@/lib/auth-client'
 import type { ProductView } from '@/lib/products'
 import { SiteNotifications } from '@/components/site-notifications'
 import { WhatsAppConnectionPanel } from '@/components/whatsapp-connection-panel'
 import type { NotificationView } from '@/lib/notifications'
 import type { WhatsAppConnectionStatus } from '@/lib/whatsapp'
+import { getWhatsAppPhoneNumber } from '@/lib/phone'
+import { SiteHeader } from '@/components/site-header'
+import { listingCategories } from '@/lib/categories'
 
-const categories = ['Action cameras', 'Cameras', 'Audio', 'Drones', 'Accessories', 'Other']
 const conditions = ['Like new', 'Very good', 'Good', 'Fair']
 const rupees = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 })
 
 type EditorListing = ProductView | null
 
-export function AdminDashboard({ products, notifications, adminName, defaultWhatsAppNumber, whatsappStatus }: { products: ProductView[]; notifications: NotificationView[]; adminName: string; defaultWhatsAppNumber: string; whatsappStatus: WhatsAppConnectionStatus }) {
+export function AdminDashboard({ products, notifications, defaultWhatsAppNumber, whatsappStatus }: { products: ProductView[]; notifications: NotificationView[]; defaultWhatsAppNumber: string; whatsappStatus: WhatsAppConnectionStatus }) {
   const router = useRouter()
   const [editing, setEditing] = useState<EditorListing>(null)
   const [editorInitialStatus, setEditorInitialStatus] = useState('active')
@@ -29,6 +30,7 @@ export function AdminDashboard({ products, notifications, adminName, defaultWhat
   const pendingListings = products.filter((product) => product.status === 'pending')
   const otherListings = products.filter((product) => product.status !== 'pending')
   const activeCount = products.filter((product) => product.status === 'active').length
+  const outOfStockCount = products.filter((product) => product.status === 'out_of_stock').length
   const draftCount = products.filter((product) => product.status === 'draft').length
 
   async function handleDelete(product: ProductView) {
@@ -62,19 +64,13 @@ export function AdminDashboard({ products, notifications, adminName, defaultWhat
 
   return (
     <main className="admin-page">
-      <header className="admin-topbar">
-        <Link href="/" className="brand-mark"><span className="brand-icon">R</span><span>RE<span className="brand-colon">:</span>GEAR</span></Link>
-        <div className="admin-top-right">
-          <span className="admin-identity"><span className="admin-avatar">{adminName.slice(0, 1).toUpperCase()}</span>{adminName}</span>
-          <button className="storefront-link admin-signout-link" type="button" onClick={() => void signOut({ fetchOptions: { onSuccess: () => window.location.assign('/') } })}><LogOut aria-hidden="true" /> Sign out</button>
-          <Link href="/" className="storefront-link"><ArrowLeft aria-hidden="true" /> View storefront</Link>
-        </div>
-      </header>
+      <SiteHeader isAdminUser />
 
       <div className="admin-layout">
         <aside className="admin-sidebar">
           <p className="admin-side-label">STORE MANAGEMENT</p>
           <div className="admin-side-active"><span className="side-active-dot" /> Listings</div>
+          <Link className="rental-admin-nav-link" href="/admin/rentals">Camera rentals</Link>
           <div className="admin-sidebar-note"><ShieldCheck aria-hidden="true" /><span>Only your account can approve or publish submitted listings.</span></div>
         </aside>
 
@@ -90,6 +86,7 @@ export function AdminDashboard({ products, notifications, adminName, defaultWhat
 
           <div className="admin-stats">
             <div><span>Live listings</span><strong>{activeCount.toString().padStart(2, '0')}</strong></div>
+            <div><span>Out of stock</span><strong>{outOfStockCount.toString().padStart(2, '0')}</strong></div>
             <div><span>Needs review</span><strong>{pendingListings.length.toString().padStart(2, '0')}</strong></div>
             <div><span>Drafts</span><strong>{draftCount.toString().padStart(2, '0')}</strong></div>
             <div><span>Total listings</span><strong>{products.length.toString().padStart(2, '0')}</strong></div>
@@ -116,9 +113,9 @@ export function AdminDashboard({ products, notifications, adminName, defaultWhat
                       <p className="review-description">{product.description}</p>
                       <div className="review-facts"><strong>{rupees.format(product.price)}</strong><span>{product.condition}</span><span>PIN {product.sellerPincode || 'not recorded'}</span></div>
                       <p className="review-seller">Submitted by {product.sellerName || 'Marketplace seller'}{product.sellerEmail ? ` · ${product.sellerEmail}` : ''}</p>
-                      {product.sellerWhatsappNumber ? (
-                        <a className="review-seller-whatsapp" href={`https://wa.me/${product.sellerWhatsappNumber.replace(/\D/g, '')}`} target="_blank" rel="noopener noreferrer">
-                          <MessageCircle aria-hidden="true" /> Seller WhatsApp: +{product.sellerWhatsappNumber.replace(/\D/g, '')}
+                      {getWhatsAppPhoneNumber(product.sellerWhatsappNumber) ? (
+                        <a className="review-seller-whatsapp" href={`https://wa.me/${getWhatsAppPhoneNumber(product.sellerWhatsappNumber)}`} target="_blank" rel="noopener noreferrer">
+                          <MessageCircle aria-hidden="true" /> Seller WhatsApp: +{getWhatsAppPhoneNumber(product.sellerWhatsappNumber)}
                         </a>
                       ) : (
                         <p className="review-seller-contact-missing">Seller has not added a WhatsApp number yet. They can add it in My listings.</p>
@@ -153,10 +150,10 @@ export function AdminDashboard({ products, notifications, adminName, defaultWhat
                     <span className="product-meta">{product.brand} · {product.category}</span>
                     <h3>{product.title}</h3>
                     <div className="admin-listing-meta">
-                      <strong>{rupees.format(product.price)}</strong><span>{product.condition}</span><span className={`status-pill status-${product.status}`}>{product.status}</span>
+                      <strong>{rupees.format(product.price)}</strong><span>{product.condition}</span><span className={`status-pill status-${product.status}`}>{product.status === 'out_of_stock' ? 'Out of stock' : product.status}</span>
                       {product.isFeatured && <span className="status-pill status-featured">Featured</span>}
                       {product.sellerPincode && <span>PIN {product.sellerPincode}</span>}
-                      {product.sellerWhatsappNumber && <a className="admin-seller-contact" href={`https://wa.me/${product.sellerWhatsappNumber.replace(/\D/g, '')}`} target="_blank" rel="noopener noreferrer"><MessageCircle aria-hidden="true" /> Seller WhatsApp</a>}
+                      {getWhatsAppPhoneNumber(product.sellerWhatsappNumber) && <a className="admin-seller-contact" href={`https://wa.me/${getWhatsAppPhoneNumber(product.sellerWhatsappNumber)}`} target="_blank" rel="noopener noreferrer"><MessageCircle aria-hidden="true" /> Seller WhatsApp</a>}
                     </div>
                   </div>
                   <div className="admin-listing-actions">
@@ -225,6 +222,9 @@ function ListingEditor({ listing, initialStatus, defaultWhatsAppNumber, onClose,
         price: Number(formData.get('price')),
         compareAtPrice: formData.get('compareAtPrice') ? Number(formData.get('compareAtPrice')) : null,
         condition: String(formData.get('condition') || ''),
+        ownershipType: String(formData.get('ownershipType') || 'pre_owned'),
+        billAvailable: formData.get('billAvailable') === 'on',
+        boxAvailable: formData.get('boxAvailable') === 'on',
         description: String(formData.get('description') || ''),
         whatsappNumber: String(formData.get('whatsappNumber') || ''),
         images: [...existingImages, ...uploadedImages],
@@ -248,11 +248,12 @@ function ListingEditor({ listing, initialStatus, defaultWhatsAppNumber, onClose,
           <label className="photo-dropzone"><input ref={fileInputRef} type="file" accept="image/jpeg,image/png,image/webp,image/avif" multiple onChange={chooseFiles} aria-label="Upload product photos" /><span className="upload-icon"><UploadCloud aria-hidden="true" /></span><strong>Add product photos</strong><small>JPG, PNG, WebP or AVIF · max 8 MB each · up to 6 photos</small><span className="button button-light"><ImagePlus aria-hidden="true" /> Choose photos</span>{selectedFiles && <span className="selected-files">{selectedFiles}</span>}</label>
           {existingImages.length > 0 && <div className="existing-images" aria-label="Current listing photos">{existingImages.map((image, index) => <div className="existing-image" key={image}><img src={image} alt={`Listing photo ${index + 1}`} /><button type="button" aria-label={`Remove photo ${index + 1}`} onClick={() => setExistingImages((current) => current.filter((item) => item !== image))}><X aria-hidden="true" /></button></div>)}</div>}
           <div className="editor-field-grid"><label className="form-label">Listing title<input name="title" required minLength={3} maxLength={100} defaultValue={listing?.title} placeholder="e.g. GoPro HERO11 Black" /></label><label className="form-label">Brand<input name="brand" required maxLength={60} defaultValue={listing?.brand} placeholder="e.g. GoPro" /></label></div>
-          <div className="editor-field-grid"><label className="form-label">Category<select name="category" defaultValue={listing?.category ?? categories[0]}>{categories.map((item) => <option key={item}>{item}</option>)}</select></label><label className="form-label">Condition<select name="condition" defaultValue={listing?.condition ?? conditions[1]}>{conditions.map((item) => <option key={item}>{item}</option>)}</select></label></div>
+          <div className="editor-field-grid"><label className="form-label">Category<select name="category" defaultValue={listing?.category ?? listingCategories[0]}>{listingCategories.map((item) => <option key={item}>{item}</option>)}</select></label><label className="form-label">Condition<select name="condition" defaultValue={listing?.condition ?? conditions[1]}>{conditions.map((item) => <option key={item}>{item}</option>)}</select></label></div>
+          <div className="editor-field-grid"><label className="form-label">Item type<select name="ownershipType" defaultValue={listing?.ownershipType ?? 'pre_owned'}><option value="pre_owned">Pre-owned</option><option value="new">New</option></select></label><div className="listing-check-group"><label><input type="checkbox" name="billAvailable" defaultChecked={listing?.billAvailable ?? false} /> Original bill available</label><label><input type="checkbox" name="boxAvailable" defaultChecked={listing?.boxAvailable ?? false} /> Original box available</label></div></div>
           <div className="editor-field-grid"><label className="form-label">Your price (₹)<input name="price" type="number" min="1" step="1" required defaultValue={listing?.price} placeholder="e.g. 18000" /></label><label className="form-label">Original price (₹)<input name="compareAtPrice" type="number" min="1" step="1" defaultValue={listing?.compareAtPrice ?? ''} placeholder="Optional" /></label></div>
           <label className="form-label">Description<textarea name="description" required minLength={12} maxLength={2000} rows={4} defaultValue={listing?.description} placeholder="Share what is included, how it works and any signs of use." /></label>
           <label className="form-label">Store WhatsApp (public contact)<input name="whatsappNumber" type="tel" inputMode="tel" autoComplete="tel" maxLength={24} pattern="[+0-9 ()-]{8,24}" required={status === 'active'} defaultValue={listing?.whatsappNumber ?? defaultWhatsAppNumber} placeholder="+91 98765 43210" /><small>Customers use this public number to contact your store. Seller contact details remain private to admin.</small></label>
-          <div className="editor-field-grid"><label className="form-label">Listing status<select value={status} onChange={(event) => setStatus(event.target.value)}><option value="pending">Needs review</option><option value="active">Live on storefront</option><option value="draft">Keep as draft</option><option value="sold">Mark as sold</option><option value="rejected">Rejected</option></select></label><label className="feature-toggle"><input type="checkbox" checked={isFeatured} onChange={(event) => setIsFeatured(event.target.checked)} /><span><strong>Feature this find</strong><small>Give it a little extra attention</small></span></label></div>
+          <div className="editor-field-grid"><label className="form-label">Listing status<select value={status} onChange={(event) => setStatus(event.target.value)}><option value="pending">Needs review</option><option value="active">Live on storefront</option>{(listing?.status === 'active' || listing?.status === 'out_of_stock') && <option value="out_of_stock">Out of stock</option>}<option value="draft">Keep as draft</option><option value="sold">Mark as sold</option><option value="rejected">Rejected</option></select></label><label className="feature-toggle"><input type="checkbox" checked={isFeatured} onChange={(event) => setIsFeatured(event.target.checked)} /><span><strong>Feature this find</strong><small>Give it a little extra attention</small></span></label></div>
           {error && <p role="alert" className="form-error">{error}</p>}
           <div className="editor-footer"><button className="button button-light" type="button" onClick={onClose}>Cancel</button><button className="button button-dark" type="submit" disabled={isPending}>{isPending ? <LoaderCircle className="spinner" aria-hidden="true" /> : <Check aria-hidden="true" />}{listing ? 'Save changes' : 'Publish listing'} <ArrowRight aria-hidden="true" /></button></div>
         </form>

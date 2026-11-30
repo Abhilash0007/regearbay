@@ -1,5 +1,5 @@
 import { sql } from 'drizzle-orm'
-import { boolean, integer, pgTable, text, timestamp } from 'drizzle-orm/pg-core'
+import { boolean, date, index, integer, pgTable, text, timestamp } from 'drizzle-orm/pg-core'
 
 export const user = pgTable('user', {
   id: text('id').primaryKey(),
@@ -56,6 +56,9 @@ export const products = pgTable('products', {
   price: integer('price').notNull(),
   compareAtPrice: integer('compare_at_price'),
   condition: text('condition').notNull(),
+  ownershipType: text('ownership_type').notNull().default('pre_owned'),
+  billAvailable: boolean('bill_available').notNull().default(false),
+  boxAvailable: boolean('box_available').notNull().default(false),
   description: text('description').notNull(),
   location: text('location').notNull().default('Bengaluru, Karnataka'),
   images: text('images').array().notNull().default(sql`ARRAY[]::text[]`),
@@ -79,3 +82,40 @@ export const notifications = pgTable('notifications', {
   isRead: boolean('is_read').notNull().default(false),
   createdAt: timestamp('created_at').notNull().defaultNow(),
 })
+
+export const cameraRentals = pgTable('camera_rentals', {
+  id: text('id').primaryKey(),
+  title: text('title').notNull(),
+  description: text('description').notNull(),
+  specifications: text('specifications').array().notNull().default(sql`ARRAY[]::text[]`),
+  dailyRate: integer('daily_rate').notNull(),
+  images: text('images').array().notNull().default(sql`ARRAY[]::text[]`),
+  pickupLocation: text('pickup_location').notNull(),
+  availabilityStart: date('availability_start').notNull(),
+  availabilityEnd: date('availability_end'),
+  isActive: boolean('is_active').notNull().default(true),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+}, (table) => [
+  index('camera_rentals_active_idx').on(table.isActive),
+])
+
+export const cameraRentalBookings = pgTable('camera_rental_bookings', {
+  id: text('id').primaryKey(),
+  rentalId: text('rental_id').notNull().references(() => cameraRentals.id, { onDelete: 'restrict' }),
+  userId: text('user_id').notNull().references(() => user.id, { onDelete: 'cascade' }),
+  customerName: text('customer_name').notNull(),
+  phone: text('phone').notNull(),
+  address: text('address').notNull(),
+  idType: text('id_type').notNull(),
+  idWillBeShownAtPickup: boolean('id_will_be_shown_at_pickup').notNull(),
+  pickupAt: timestamp('pickup_at', { withTimezone: true }).notNull(),
+  returnAt: timestamp('return_at', { withTimezone: true }).notNull(),
+  status: text('status').notNull().default('pending'),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+}, (table) => [
+  index('camera_rental_bookings_rental_schedule_idx').on(table.rentalId, table.pickupAt, table.returnAt),
+  index('camera_rental_bookings_user_created_idx').on(table.userId, table.createdAt),
+  index('camera_rental_bookings_status_idx').on(table.status),
+])

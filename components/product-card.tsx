@@ -2,6 +2,7 @@
 import Link from 'next/link'
 import { ArrowUpRight, BadgeCheck, MapPin } from 'lucide-react'
 import type { ProductView } from '@/lib/products'
+import { ProductConditionInfo } from '@/components/product-condition-info'
 
 const rupees = new Intl.NumberFormat('en-IN', {
   style: 'currency',
@@ -40,6 +41,7 @@ export function ProductCard({
             <BadgeCheck aria-hidden="true" size={12} />
             {product.condition}
           </span>
+          {product.status === 'out_of_stock' && <span className="availability-badge">Out of stock</span>}
           {(product.isFeatured || recentlyAdded) && (
             <span className="featured-badge">
               {product.isFeatured ? 'Featured' : 'Just listed'}
@@ -49,10 +51,18 @@ export function ProductCard({
       </Link>
 
       <div className="product-card-body">
-        <div className="product-meta">
-          <span>{product.brand}</span>
-          <span className="meta-dot" />
-          <span>{product.category}</span>
+        <div className="product-card-topline">
+          <div className="product-meta">
+            <span>{product.brand}</span>
+            <span className="meta-dot" />
+            <span>{product.category}</span>
+          </div>
+          <ProductConditionInfo
+            ownershipType={product.ownershipType}
+            condition={product.condition}
+            billAvailable={product.billAvailable}
+            boxAvailable={product.boxAvailable}
+          />
         </div>
 
         <Link className="product-title" href={`/products/${product.slug}`}>
@@ -69,6 +79,7 @@ export function ProductCard({
             </span>
           )}
         </div>
+        {product.status === 'out_of_stock' && <p className="product-unavailable-note">Currently unavailable</p>}
 
         {product.sellerName && (
           <p className="product-seller">

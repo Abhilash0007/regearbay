@@ -6,21 +6,20 @@ import { RouteProgress } from '@/components/route-progress'
 import './globals.css'
 
 export const metadata: Metadata = {
+    metadataBase: new URL('https://www.regearbay.com'),
+
   title: {
     default: 'RE:GEAR | Better Tech. Better Value.',
     template: '%s | RE:GEAR',
   },
-  description: 'Discover quality pre-owned gadgets from trusted sellers in Bengaluru. Better tech, better value with RE:GEAR.',
-  applicationName: 'RE:GEAR',
-  generator: 'v0.app',
-  icons: {
-    icon: [
-      { url: '/icon-light-32x32.png', media: '(prefers-color-scheme: light)' },
-      { url: '/icon-dark-32x32.png', media: '(prefers-color-scheme: dark)' },
-      { url: '/icon.svg', type: 'image/svg+xml' },
-    ],
-    apple: '/apple-icon.png',
-  },
+description: 'Discover quality pre-owned gadgets from trusted sellers in Bengaluru. Buy and sell smartphones, laptops, cameras and gaming consoles with RE:GEAR.',  applicationName: 'RE:GEAR',
+  generator: 'RE:GEAR',
+icons: {
+  icon: [
+    { url: '/icon-light-32x32.png', sizes: '32x32', type: 'image/png' },
+  ],
+  apple: '/apple-icon.png',
+},
 }
 
 export const viewport: Viewport = {

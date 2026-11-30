@@ -13,12 +13,14 @@ export function SiteFooter() {
         <nav className="footer-link-column" aria-label="Marketplace">
           <strong>Marketplace</strong>
           <Link href="/#catalog">Explore gadgets</Link>
+          <Link href="/rentals">Rent a GoPro</Link>
           <Link href="/#categories">Shop by category</Link>
           <Link href="/#how-it-works">How it works</Link>
         </nav>
         <nav className="footer-link-column" aria-label="Sell and account">
           <strong>Get started</strong>
           <Link href="/sell">Sell your gadget</Link>
+          <Link href="/my-rentals">My rental requests</Link>
           <Link href="/sign-in">Login or create account</Link>
           <Link href="/#contact">Contact RE:GEAR</Link>
         </nav>

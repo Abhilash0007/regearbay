@@ -4,7 +4,7 @@ import { SiteHeader } from '@/components/site-header'
 
 export const metadata: Metadata = {
   title: 'Privacy policy',
-  description: 'Learn how RE:GEAR handles account and marketplace listing information.',
+  description: 'Learn how RE:GEAR handles account, marketplace listing and camera rental information.',
 }
 
 export default function PrivacyPage() {
@@ -21,6 +21,10 @@ export default function PrivacyPage() {
         <p>Approved listings can display their product details, photos, asking price, condition and marketplace location. Seller PIN codes and private seller WhatsApp numbers are provided for administration and are not displayed publicly. A listing may show the store contact number when one is configured.</p>
         <h2>Photos and direct contact</h2>
         <p>Listing photos are stored by our image-hosting provider so they can be shown with your listing. If you choose to contact a seller through WhatsApp, you leave RE:GEAR and that conversation is handled by WhatsApp and the other participant.</p>
+        <h2>Camera rental requests</h2>
+        <p>When you request a camera rental, RE:GEAR uses your name, phone number, address, selected government ID type, requested pickup and return times, and account details to review and manage the booking. Booking details are accessible to the RE:GEAR administrator and to you through your account. We do not collect or store a government ID number or ID image; you must show the selected ID in person at pickup. The camera’s exact pickup location is shown on its rental page.</p>
+        <h2>Language translation</h2>
+        <p>Optional Kannada and Hindi translations are provided by Google Translate. When you select a language, Google Translate may process page text to provide the translation, subject to <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">Google’s privacy policy</a>. Your language choice is saved in this browser.</p>
         <h2>Your choices</h2>
         <p>You can update your seller contact details through your listings page. Listings and accounts are managed by the RE:GEAR administrator. For a privacy question or request, contact the marketplace administrator.</p>
         <h2>Updates</h2>

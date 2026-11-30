@@ -1,5 +1,5 @@
 'use client'
-
+import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import {
   ArrowDown,
@@ -21,23 +21,63 @@ import {
   Zap,
 } from 'lucide-react'
 import Link from 'next/link'
+import { categoryPath, marketplaceCategories, matchesMarketplaceCategory } from '@/lib/category-pages'
 import { ProductCard } from '@/components/product-card'
 import { SiteFooter } from '@/components/site-footer'
 import { SiteHeader } from '@/components/site-header'
 import type { ProductView } from '@/lib/products'
 
-const categories = [
-  { name: 'Smartphones', Icon: Smartphone, image: '/categories/smartphones.svg', terms: ['phone', 'smartphone', 'mobile', 'iphone', 'pixel', 'samsung'] },
-  { name: 'Laptops', Icon: Laptop, image: '/categories/laptops.svg', terms: ['laptop', 'macbook', 'notebook'] },
-  { name: 'Cameras', Icon: Camera, image: '/categories/cameras.svg', terms: ['camera', 'gopro', 'action camera'] },
-  { name: 'Gaming', Icon: Gamepad2, image: '/categories/gaming.svg', terms: ['console', 'gaming', 'playstation', 'xbox', 'nintendo'] },
-  { name: 'Tablets', Icon: Tablet, image: '/categories/tablets.svg', terms: ['tablet', 'ipad'] },
-  { name: 'Accessories', Icon: Headphones, image: '/categories/accessories.svg', terms: ['accessor', 'audio', 'headphone', 'drone', 'watch', 'gear'] },
-]
+const categoryIcons = {
+  Smartphones: Smartphone,
+  Laptops: Laptop,
+  Cameras: Camera,
+  'Action cameras': Camera,
+  'Gaming consoles': Gamepad2,
+  Tablets: Tablet,
+  Audio: Headphones,
+  Drones: Camera,
+  Accessories: Headphones,
+  Other: Zap,
+}
 
-function matchesCategory(product: ProductView, terms: string[]) {
-  const productText = `${product.title} ${product.brand} ${product.category}`.toLowerCase()
-  return terms.some((term) => productText.includes(term))
+function ProductShelf({
+  title,
+  subtitle,
+  products,
+  compareIds,
+  onCompare,
+}: {
+  title: string
+  subtitle: string
+  products: ProductView[]
+  compareIds: string[]
+  onCompare: (id: string) => void
+}) {
+  if (!products.length) return null
+
+  return (
+    <section className="product-shelf">
+      <div className="product-shelf-heading">
+        <div>
+          <h3>{title}</h3>
+          <p>{subtitle}</p>
+        </div>
+        <span>{products.length} items</span>
+      </div>
+
+      <div className="product-shelf-track">
+        {products.map((product) => (
+          <div className="product-shelf-card" key={product.id}>
+            <ProductCard
+              product={product}
+              isSelected={compareIds.includes(product.id)}
+              onCompare={onCompare}
+            />
+          </div>
+        ))}
+      </div>
+    </section>
+  )
 }
 
 export function Storefront({ products, isAdminUser }: { products: ProductView[]; isAdminUser: boolean }) {
@@ -66,9 +106,9 @@ function toggleCompare(id: string) {
 
   const visibleProducts = useMemo(() => {
     const normalizedSearch = search.trim().toLowerCase()
-    const selectedCategory = categories.find((item) => item.name === category)
+    const selectedCategory = marketplaceCategories.find((item) => item.name === category)
     const filtered = products.filter((product) => {
-      const matchesSelectedCategory = !selectedCategory || matchesCategory(product, selectedCategory.terms)
+      const matchesSelectedCategory = !selectedCategory || matchesMarketplaceCategory(product, selectedCategory)
       const matchesSearch = !normalizedSearch || `${product.title} ${product.brand} ${product.category} ${product.description}`.toLowerCase().includes(normalizedSearch)
       return matchesSelectedCategory && matchesSearch
     })
@@ -77,45 +117,196 @@ function toggleCompare(id: string) {
     if (sort === 'newest') filtered.sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())
     return filtered
   }, [category, products, search, sort])
+  const recentlyAdded = useMemo(
+    () =>
+      [...visibleProducts]
+        .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())
+        .slice(0, 8),
+    [visibleProducts]
+  )
 
+  const bestDeals = useMemo(
+    () =>
+      [...visibleProducts]
+        .sort((a, b) => a.price - b.price)
+        .slice(0, 8),
+    [visibleProducts]
+  )
   function handleHeroSearch(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     document.getElementById('catalog')?.scrollIntoView({ behavior: 'smooth' })
   }
 
+const heroSlides = [
+  {
+    tag: "BENGALURU'S TECH MARKETPLACE",
+    title: 'Find your next favourite gadget.',
+    description:
+      'Shop pre-owned smartphones, laptops, cameras and more. Better tech at better value on RE:GEAR.',
+    image: '/categories/Sustainable Bengaluru Gadget Marketplace.png',
+    imageAlt: 'Smartphones, laptops and pre-owned gadgets',
+    button: 'Explore gadgets',
+    href: '#catalog',
+    type: 'marketplace',
+  },
+  {
+    tag: 'READY FOR YOUR NEXT ADVENTURE?',
+    title: 'GoPro adventures. Without buying one.',
+    description:
+      'Rent a GoPro camera for your next trip, weekend getaway or creative project.',
+image: 'https://images.unsplash.com/photo-1502920917128-1aa500764cbd?auto=format&fit=crop&w=1600&q=85',
+    imageAlt: 'GoPro action camera ready for an adventure',
+    button: 'Explore GoPro rentals',
+    href: '/rentals',
+    type: 'gopro',
+  },
+  {
+    tag: 'UPGRADE YOUR TECH SETUP',
+    title: 'More gaming. Smarter spending.',
+    description:
+      'Discover pre-owned gaming consoles, laptops and accessories from Bengaluru sellers.',
+image: 'https://images.unsplash.com/photo-1593305841991-05c297ba4575?auto=format&fit=crop&w=1600&q=85',    imageAlt: 'Gaming console and gaming accessories',
+    button: 'Explore gaming gadgets',
+    href: '#catalog',
+    type: 'gaming',
+  },
+]
+
+const [activeHero, setActiveHero] = useState(0)
+
+useEffect(() => {
+  const timer = window.setInterval(() => {
+    setActiveHero((current) => (current + 1) % heroSlides.length)
+  }, 5000)
+
+  return () => window.clearInterval(timer)
+}, [])
+
+const slide = heroSlides[activeHero]
   return (
+    
     <main>
       <SiteHeader isAdminUser={isAdminUser} />
 
-      <section className="hero-section">
-        <div className="hero-content">
-          <div className="eyebrow"><span className="eyebrow-dot" /> BENGALURU&apos;S TECH MARKETPLACE</div>
-          <h1>Your Next Gadget.<br /><span>A Smarter Price.</span></h1>
-          <p className="hero-copy">Discover quality-tested pre-owned gadgets from trusted sellers. Better tech, better value — and a little better for the planet.</p>
-          <form className="hero-search" role="search" onSubmit={handleHeroSearch}>
-            <Search aria-hidden="true" size={19} />
-            <label className="sr-only" htmlFor="hero-search-input">Search gadgets</label>
-            <input id="hero-search-input" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search iPhones, MacBooks, GoPros..." />
-            <button type="submit" className="button button-dark">Search <ArrowRight aria-hidden="true" size={16} /></button>
-          </form>
-          <div className="hero-actions">
-            <a className="button button-dark" href="#catalog">Explore gadgets <ArrowDown aria-hidden="true" size={16} /></a>
-            <Link className="button button-light" href="/sell">Sell your gadget <ArrowRight aria-hidden="true" size={16} /></Link>
-          </div>
-          <div className="hero-trust-row">
-            <div className="trust-item"><span className="trust-icon"><BadgeCheck size={16} /></span><span>Real listings<br /><small>photos & details</small></span></div>
-            <div className="trust-divider" />
-            <div className="trust-item"><span className="trust-icon"><MapPin size={15} /></span><span>Made for<br /><small>Bengaluru</small></span></div>
-            <div className="trust-divider" />
-            <div className="trust-item"><span className="trust-icon"><MessagesSquare size={15} /></span><span>Deal direct<br /><small>with the seller</small></span></div>
-          </div>
-        </div>
+    
+<section className="hero-section rg-banner">
+  <div className="rg-banner-image" key={`image-${activeHero}`}>
+    <img src={slide.image} alt={slide.imageAlt} />
+  </div>
 
-        <div className="hero-visual">
-          <img src="/categories/Sustainable Bengaluru Gadget Marketplace.png" alt="Illustration of a smartphone, laptop, camera, headphones and game controller" />
-          <p>GOOD TECH, READY FOR ITS NEXT CHAPTER.</p>
-        </div>
-      </section>
+  <div className="rg-banner-overlay" />
+
+  <div className="rg-banner-content" key={`content-${activeHero}`}>
+    <div className="rg-banner-kicker">
+      <span className="eyebrow-dot" />
+      {slide.tag}
+    </div>
+
+    <h1>{slide.title}</h1>
+
+    <p className="rg-banner-description">
+      {slide.description}
+    </p>
+
+    {slide.type === 'marketplace' && (
+      <form className="hero-search" role="search" onSubmit={handleHeroSearch}>
+        <Search aria-hidden="true" size={18} />
+
+        <label className="sr-only" htmlFor="hero-search-input">
+          Search gadgets
+        </label>
+
+        <input
+          id="hero-search-input"
+          value={search}
+          onChange={(event) => setSearch(event.target.value)}
+          placeholder="Search iPhones, MacBooks, GoPros..."
+        />
+
+        <button type="submit" className="button button-dark">
+          Search <ArrowRight aria-hidden="true" size={16} />
+        </button>
+      </form>
+    )}
+
+    <div className="rg-banner-actions">
+      <Link className="rg-banner-primary" href={slide.href}>
+        {slide.button}
+        <ArrowRight size={16} />
+      </Link>
+
+      {slide.type === 'marketplace' && (
+        <Link className="rg-banner-secondary" href="/sell">
+          Sell your gadget
+        </Link>
+      )}
+
+      {slide.type === 'gopro' && (
+        <Link className="rg-banner-secondary" href="/#catalog">
+          Shop gadgets
+        </Link>
+      )}
+
+      {slide.type === 'gaming' && (
+        <Link className="rg-banner-secondary" href="/sell">
+          Sell your gadget
+        </Link>
+      )}
+    </div>
+  </div>
+
+  <div className="rg-banner-bottom">
+    <div className="rg-banner-trust">
+      <span><BadgeCheck size={14} /> Real listings</span>
+      <span><MapPin size={14} /> Bengaluru</span>
+      <span><MessagesSquare size={14} /> Direct seller deals</span>
+    </div>
+
+    <div className="rg-banner-controls">
+      <span className="rg-banner-count">
+        0{activeHero + 1} <span>/ 03</span>
+      </span>
+
+      <div className="rg-banner-dots">
+        {heroSlides.map((item, index) => (
+          <button
+            key={item.type}
+            type="button"
+            aria-label={`Show banner ${index + 1}`}
+            aria-current={activeHero === index ? 'true' : undefined}
+            className={activeHero === index ? 'active' : ''}
+            onClick={() => setActiveHero(index)}
+          />
+        ))}
+      </div>
+
+      <button
+        type="button"
+        className="rg-banner-arrow"
+        aria-label="Previous banner"
+        onClick={() =>
+          setActiveHero((current) =>
+            (current - 1 + heroSlides.length) % heroSlides.length
+          )
+        }
+      >
+        <ChevronLeft size={17} />
+      </button>
+
+      <button
+        type="button"
+        className="rg-banner-arrow"
+        aria-label="Next banner"
+        onClick={() =>
+          setActiveHero((current) => (current + 1) % heroSlides.length)
+        }
+      >
+        <ChevronRight size={17} />
+      </button>
+    </div>
+  </div>
+</section>
+
 
       <section className="category-section" id="categories" aria-labelledby="category-title">
         <div className="section-heading">
@@ -123,14 +314,16 @@ function toggleCompare(id: string) {
           <a className="text-link" href="#catalog">Explore all gadgets <ArrowRight size={15} /></a>
         </div>
         <div className="category-grid">
-          {categories.map(({ name, image, Icon }) => {
+          {marketplaceCategories.map((item) => {
+            const { name, image } = item
+            const Icon = categoryIcons[name]
             const active = category === name
             return (
-              <button className={`category-tile${active ? ' category-tile-active' : ''}`} key={name} type="button" aria-pressed={active} onClick={() => { setCategory(active ? 'All gadgets' : name); document.getElementById('catalog')?.scrollIntoView({ behavior: 'smooth' }) }}>
+              <Link className={`category-tile${active ? ' category-tile-active' : ''}`} key={name} href={categoryPath(item)}>
                 <img src={image} alt="" loading="lazy" />
                 <span className="category-tile-shade" />
                 <span className="category-tile-label"><Icon aria-hidden="true" size={16} />{name}<ArrowRight aria-hidden="true" size={15} /></span>
-              </button>
+              </Link>
             )
           })}
         </div>
@@ -149,9 +342,10 @@ function toggleCompare(id: string) {
 
         <div className="category-rail" role="group" aria-label="Filter by category">
           <button type="button" className={`category-chip${category === 'All gadgets' ? ' active' : ''}`} aria-pressed={category === 'All gadgets'} onClick={() => setCategory('All gadgets')}>All gadgets</button>
-          {categories.map(({ name, Icon }) => (
-            <button key={name} type="button" className={`category-chip${category === name ? ' active' : ''}`} aria-pressed={category === name} onClick={() => setCategory(name)}><Icon aria-hidden="true" size={15} />{name}</button>
-          ))}
+          {marketplaceCategories.map((item) => {
+            const Icon = categoryIcons[item.name]
+            return <Link key={item.name} href={categoryPath(item)} className="category-chip"><Icon aria-hidden="true" size={15} />{item.name}</Link>
+          })}
         </div>
 
 

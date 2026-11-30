@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "start": "next start"
+    "start": "next start",
+    "db:migrate:camera-rentals": "node scripts/migrate-camera-rentals.mjs"
   },
   "dependencies": {
     "@ai-sdk/google": "^4.0.126",

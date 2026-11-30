@@ -19,5 +19,5 @@ export default async function AdminPage() {
     getNotificationsForUser(session.user.id),
     getWhatsAppConnectionStatus(session.user.id),
   ])
-  return <AdminDashboard products={products} notifications={notifications} adminName={session.user.name || 'Store admin'} defaultWhatsAppNumber={process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? ''} whatsappStatus={whatsappStatus} />
+  return <AdminDashboard products={products} notifications={notifications} defaultWhatsAppNumber={process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? ''} whatsappStatus={whatsappStatus} />
 }

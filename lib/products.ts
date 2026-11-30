@@ -1,4 +1,4 @@
-import { and, desc, eq } from 'drizzle-orm'
+import { and, desc, eq, inArray } from 'drizzle-orm'
 import { requireAdmin } from '@/lib/access'
 import { db } from '@/lib/db'
 import { products, user } from '@/lib/db/schema'
@@ -12,6 +12,9 @@ const productFields = {
   price: products.price,
   compareAtPrice: products.compareAtPrice,
   condition: products.condition,
+  ownershipType: products.ownershipType,
+  billAvailable: products.billAvailable,
+  boxAvailable: products.boxAvailable,
   description: products.description,
   location: products.location,
   images: products.images,
@@ -30,6 +33,9 @@ export type ProductView = {
   price: number
   compareAtPrice: number | null
   condition: string
+  ownershipType: string
+  billAvailable: boolean
+  boxAvailable: boolean
   description: string
   location: string
   images: string[]
@@ -47,7 +53,7 @@ export async function getActiveProducts(): Promise<ProductView[]> {
   return db
     .select(productFields)
     .from(products)
-    .where(eq(products.status, 'active'))
+    .where(inArray(products.status, ['active', 'out_of_stock']))
     .orderBy(desc(products.isFeatured), desc(products.createdAt))
 }
 
@@ -55,7 +61,7 @@ export async function getActiveProductBySlug(slug: string): Promise<ProductView 
   const [product] = await db
     .select(productFields)
     .from(products)
-    .where(and(eq(products.status, 'active'), eq(products.slug, slug)))
+    .where(and(inArray(products.status, ['active', 'out_of_stock']), eq(products.slug, slug)))
     .limit(1)
 
   return product ?? null

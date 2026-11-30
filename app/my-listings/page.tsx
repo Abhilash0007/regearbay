@@ -21,6 +21,7 @@ const rupees = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'IN
 const statusLabels: Record<string, string> = {
   pending: 'Under review',
   active: 'Approved · Live',
+  out_of_stock: 'Out of stock',
   rejected: 'Not approved',
   draft: 'Draft',
   sold: 'Sold',
@@ -68,7 +69,8 @@ export default async function MyListingsPage() {
                     </div>
                     <div className="my-listing-facts"><strong>{rupees.format(listing.price)}</strong><span>{listing.condition}</span><span>Submitted {new Intl.DateTimeFormat('en-IN', { dateStyle: 'medium' }).format(new Date(listing.createdAt))}</span></div>
                     {listing.status === 'pending' && <p className="my-listing-status-note"><ShieldCheck aria-hidden="true" /> Your listing is private until the admin reviews it.</p>}
-                    {listing.status === 'active' && <Link className="my-listing-live-link" href={`/products/${listing.slug}`}>View live listing <ArrowRight aria-hidden="true" /></Link>}
+                    {(listing.status === 'active' || listing.status === 'out_of_stock') && <Link className="my-listing-live-link" href={`/products/${listing.slug}`}>{listing.status === 'active' ? 'View live listing' : 'View unavailable listing'} <ArrowRight aria-hidden="true" /></Link>}
+                    {listing.status === 'out_of_stock' && <p className="my-listing-status-note">This listing remains visible, but buyers cannot contact you while it is out of stock.</p>}
                     {listing.status === 'rejected' && <p className="my-listing-status-note">The admin could not approve this listing. Contact the store for more information.</p>}
                     <SellerContactForm listingId={listing.id} initialValue={listing.sellerWhatsappNumber ? `+${listing.sellerWhatsappNumber}` : ''} />
                   </div>

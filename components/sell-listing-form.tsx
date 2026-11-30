@@ -4,8 +4,8 @@ import Link from 'next/link'
 import { useState, type ChangeEvent, type FormEvent } from 'react'
 import { ArrowRight, Check, ImagePlus, LoaderCircle, MapPin, ShieldCheck, UploadCloud } from 'lucide-react'
 import { submitSellerListing, verifyBengaluruPincode } from '@/app/actions/listings'
+import { listingCategories } from '@/lib/categories'
 
-const categories = ['Action cameras', 'Cameras', 'Audio', 'Drones', 'Accessories', 'Other']
 const conditions = ['Like new', 'Very good', 'Good', 'Fair']
 
 export function SellListingForm() {
@@ -97,6 +97,9 @@ export function SellListingForm() {
         brand: String(formData.get('brand') || ''),
         category: String(formData.get('category') || ''),
         condition: String(formData.get('condition') || ''),
+        ownershipType: String(formData.get('ownershipType') || 'pre_owned'),
+        billAvailable: formData.get('billAvailable') === 'on',
+        boxAvailable: formData.get('boxAvailable') === 'on',
         price: Number(formData.get('price')),
         compareAtPrice: formData.get('compareAtPrice') ? Number(formData.get('compareAtPrice')) : null,
         description: String(formData.get('description') || ''),
@@ -151,8 +154,12 @@ export function SellListingForm() {
           <label className="form-label">Brand<input name="brand" required maxLength={60} placeholder="e.g. GoPro" /></label>
         </div>
         <div className="sell-field-grid">
-          <label className="form-label">Category<select name="category" defaultValue={categories[0]}>{categories.map((item) => <option key={item}>{item}</option>)}</select></label>
+          <label className="form-label">Category<select name="category" defaultValue={listingCategories[0]}>{listingCategories.map((item) => <option key={item}>{item}</option>)}</select></label>
           <label className="form-label">Condition<select name="condition" defaultValue={conditions[1]}>{conditions.map((item) => <option key={item}>{item}</option>)}</select></label>
+        </div>
+        <div className="sell-field-grid">
+          <label className="form-label">Item type<select name="ownershipType" defaultValue="pre_owned"><option value="pre_owned">Pre-owned</option><option value="new">New</option></select></label>
+          <div className="listing-check-group"><label><input type="checkbox" name="billAvailable" /> Original bill available</label><label><input type="checkbox" name="boxAvailable" /> Original box available</label></div>
         </div>
         <div className="sell-field-grid">
           <label className="form-label">Asking price (₹)<input name="price" type="number" min="1" step="1" required placeholder="e.g. 18000" /></label>
