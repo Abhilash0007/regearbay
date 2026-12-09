@@ -23,6 +23,7 @@ import {
 import Link from 'next/link'
 import { categoryPath, marketplaceCategories, matchesMarketplaceCategory } from '@/lib/category-pages'
 import { ProductCard } from '@/components/product-card'
+import { ProductPagination } from '@/components/product-pagination'
 import { SiteFooter } from '@/components/site-footer'
 import { SiteHeader } from '@/components/site-header'
 import type { ProductView } from '@/lib/products'
@@ -85,20 +86,21 @@ export function Storefront({ products, isAdminUser }: { products: ProductView[];
   const [category, setCategory] = useState('All gadgets')
   const [sort, setSort] = useState('featured')
   const [compareIds, setCompareIds] = useState<string[]>([])
+  const [currentPage, setCurrentPage] = useState(1)
 
-function toggleCompare(id: string) {
-  setCompareIds((current) => {
-    if (current.includes(id)) {
-      return current.filter((item) => item !== id)
-    }
+  function toggleCompare(id: string) {
+    setCompareIds((current) => {
+      if (current.includes(id)) {
+        return current.filter((item) => item !== id)
+      }
 
-    if (current.length >= 3) {
-      return current
-    }
+      if (current.length >= 3) {
+        return current
+      }
 
-    return [...current, id]
-  })
-}
+      return [...current, id]
+    })
+  }
 
   useEffect(() => {
     setSearch(new URLSearchParams(window.location.search).get('q') ?? '')
@@ -119,19 +121,34 @@ function toggleCompare(id: string) {
   }, [category, products, search, sort])
   const recentlyAdded = useMemo(
     () =>
-      [...visibleProducts]
+      products
+        .filter((product) => {
+          const age = Date.now() - product.createdAt.getTime()
+          return product.status === 'active' && product.stockCount > 0 && age >= 0 && age <= 2 * 24 * 60 * 60 * 1000
+        })
         .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())
         .slice(0, 8),
-    [visibleProducts]
+    [products]
   )
 
   const bestDeals = useMemo(
     () =>
-      [...visibleProducts]
-        .sort((a, b) => a.price - b.price)
+      products
+        .filter((product) => product.status === 'active' && product.stockCount > 0 && product.compareAtPrice !== null && product.compareAtPrice > product.price)
+        .sort((a, b) => {
+          const aDiscount = (a.compareAtPrice! - a.price) / a.compareAtPrice!
+          const bDiscount = (b.compareAtPrice! - b.price) / b.compareAtPrice!
+          return bDiscount - aDiscount
+        })
         .slice(0, 8),
-    [visibleProducts]
+    [products]
   )
+
+  useEffect(() => {
+    setCurrentPage(1)
+  }, [category, search, sort])
+
+  const pageProducts = visibleProducts.slice((currentPage - 1) * 10, currentPage * 10)
   function handleHeroSearch(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     document.getElementById('catalog')?.scrollIntoView({ behavior: 'smooth' })
@@ -142,10 +159,10 @@ const heroSlides = [
     tag: "BENGALURU'S TECH MARKETPLACE",
     title: 'Find your next favourite gadget.',
     description:
-      'Shop pre-owned smartphones, laptops, cameras and more. Better tech at better value on RE:GEAR.',
-    image: '/categories/Sustainable Bengaluru Gadget Marketplace.png',
+      'Shop pre-owned smartphones, laptops, cameras and more. Better tech at better value on regearbay.',
+    image: 'https://t4.ftcdn.net/jpg/04/14/22/55/360_F_414225555_k4FE9n2fjaBen0QlOW1kSjaQBWfjfCjF.jpg',
     imageAlt: 'Smartphones, laptops and pre-owned gadgets',
-    button: 'Explore gadgets',
+    // button: 'Explore gadgets',
     href: '#catalog',
     type: 'marketplace',
   },
@@ -154,7 +171,7 @@ const heroSlides = [
     title: 'GoPro adventures. Without buying one.',
     description:
       'Rent a GoPro camera for your next trip, weekend getaway or creative project.',
-image: 'https://images.unsplash.com/photo-1502920917128-1aa500764cbd?auto=format&fit=crop&w=1600&q=85',
+image: 'https://static.gopro.com/assets/blta2b8522e5372af40/blt4ade773b5e566703/650aeba68a15ce7322d992d1/04_CAMERAS-BACKGROUND-DESKTOP-v2.png',
     imageAlt: 'GoPro action camera ready for an adventure',
     button: 'Explore GoPro rentals',
     href: '/rentals',
@@ -165,7 +182,7 @@ image: 'https://images.unsplash.com/photo-1502920917128-1aa500764cbd?auto=format
     title: 'More gaming. Smarter spending.',
     description:
       'Discover pre-owned gaming consoles, laptops and accessories from Bengaluru sellers.',
-image: 'https://images.unsplash.com/photo-1593305841991-05c297ba4575?auto=format&fit=crop&w=1600&q=85',    imageAlt: 'Gaming console and gaming accessories',
+image: 'https://www.rockstargames.com/VI/_next/static/media/Jason_and_Lucia_Robbery_ultrawide.0myxdwh7wkbwy.jpg',    imageAlt: 'Gaming console and gaming accessories',
     button: 'Explore gaming gadgets',
     href: '#catalog',
     type: 'gaming',
@@ -189,7 +206,127 @@ const slide = heroSlides[activeHero]
       <SiteHeader isAdminUser={isAdminUser} />
 
     
-<section className="hero-section rg-banner">
+<section className="rg-home-carousel">
+  <div className="rg-home-carousel-image" key={`image-${activeHero}`}>
+    <img src={slide.image} alt={slide.imageAlt} />
+  </div>
+
+  <div className="rg-home-carousel-shade" />
+
+  <div className="rg-home-carousel-content" key={`content-${activeHero}`}>
+    <div className="rg-home-carousel-kicker">
+      <span className="rg-home-carousel-dot" />
+      {slide.tag}
+    </div>
+
+    <h1>{slide.title}</h1>
+
+    <p className="rg-home-carousel-description">
+      {slide.description}
+    </p>
+
+    {/* {slide.type === 'marketplace' && (
+      <form
+        className="rg-home-carousel-search"
+        role="search"
+        onSubmit={handleHeroSearch}
+      > */}
+        {/* <Search aria-hidden="true" size={18} /> */}
+
+        {/* <label className="sr-only" htmlFor="hero-search-input">
+          Search gadgets
+        </label> */}
+
+        {/* <input
+          id="hero-search-input"
+          value={search}
+          onChange={(event) => setSearch(event.target.value)}
+          placeholder="Search iPhones, MacBooks, GoPros..."
+        /> */}
+
+        {/* <button type="submit">
+          Search <ArrowRight size={16} />
+        </button> */}
+      {/* </form>
+    )} */}
+
+    <div className="rg-home-carousel-actions">
+      <Link className="rg-home-carousel-primary" href={slide.href}>
+        {slide.button}
+        <ArrowRight size={16} />
+      </Link>
+
+      {slide.type === 'marketplace' && (
+        <Link className="rg-home-carousel-secondary" href="/sell">
+          Sell your gadget
+        </Link>
+      )}
+
+      {slide.type === 'gopro' && (
+        <Link className="rg-home-carousel-secondary" href="/#catalog">
+          Shop gadgets
+        </Link>
+      )}
+
+      {slide.type === 'gaming' && (
+        <Link className="rg-home-carousel-secondary" href="/sell">
+          Sell your gadget
+        </Link>
+      )}
+    </div>
+  </div>
+
+  <div className="rg-home-carousel-footer">
+    <div className="rg-home-carousel-trust">
+      <span><BadgeCheck size={14} /> Real listings</span>
+      <span><MapPin size={14} /> Bengaluru</span>
+      <span><MessagesSquare size={14} /> Direct seller deals</span>
+    </div>
+
+    <div className="rg-home-carousel-controls">
+      <span className="rg-home-carousel-count">
+        0{activeHero + 1} <span>/ 03</span>
+      </span>
+
+      <div className="rg-home-carousel-dots">
+        {heroSlides.map((item, index) => (
+          <button
+            key={item.type}
+            type="button"
+            aria-label={`Show banner ${index + 1}`}
+            aria-current={activeHero === index ? 'true' : undefined}
+            className={activeHero === index ? 'active' : ''}
+            onClick={() => setActiveHero(index)}
+          />
+        ))}
+      </div>
+
+      <button
+        type="button"
+        className="rg-home-carousel-arrow"
+        aria-label="Previous banner"
+        onClick={() =>
+          setActiveHero((current) =>
+            (current - 1 + heroSlides.length) % heroSlides.length
+          )
+        }
+      >
+        <ChevronLeft size={17} />
+      </button>
+
+      <button
+        type="button"
+        className="rg-home-carousel-arrow"
+        aria-label="Next banner"
+        onClick={() => setActiveHero((current) => (current + 1) % heroSlides.length)}
+      >
+        <ChevronRight size={17} />
+      </button>
+    </div>
+  </div>
+</section>
+
+{/* <section className="hero-section rg-banner">
   <div className="rg-banner-image" key={`image-${activeHero}`}>
     <img src={slide.image} alt={slide.imageAlt} />
   </div>
@@ -305,10 +442,10 @@ const slide = heroSlides[activeHero]
       </button>
     </div>
   </div>
-</section>
+</section> */}
 
 
-      <section className="category-section" id="categories" aria-labelledby="category-title">
+      {/* <section className="category-section" id="categories" aria-labelledby="category-title">
         <div className="section-heading">
           <div><p className="section-kicker">FIND YOUR NEXT FAVOURITE</p><h2 id="category-title">Shop by <em>category.</em></h2></div>
           <a className="text-link" href="#catalog">Explore all gadgets <ArrowRight size={15} /></a>
@@ -327,7 +464,24 @@ const slide = heroSlides[activeHero]
             )
           })}
         </div>
-      </section>
+      </section> */}
+
+      <div className="product-shelves">
+        <ProductShelf
+          title="Recently added"
+          subtitle="Fresh listings added in the last two days."
+          products={recentlyAdded}
+          compareIds={compareIds}
+          onCompare={toggleCompare}
+        />
+        <ProductShelf
+          title="Best deals"
+          subtitle="Discounts shown against the seller's listed original price."
+          products={bestDeals}
+          compareIds={compareIds}
+          onCompare={toggleCompare}
+        />
+      </div>
 
       <section className="catalog-section" id="catalog">
         <div className="section-heading">
@@ -349,17 +503,56 @@ const slide = heroSlides[activeHero]
         </div>
 
 
+
 {visibleProducts.length ? (
   <>
-    <div className="product-grid">
+    <div className="home-featured-slider-heading">
+      <div>
+        <h3>Explore our latest finds</h3>
+        <p>Quality gadgets, better prices.</p>
+      </div>
+
+      <div className="home-featured-slider-controls">
+        <button
+          type="button"
+          aria-label="Previous products"
+          onClick={() => {
+            document.querySelector('.home-featured-slider-track')
+              ?.scrollBy({ left: -800, behavior: 'smooth' })
+          }}
+        >
+          <ChevronLeft size={20} />
+        </button>
+
+        <button
+          type="button"
+          aria-label="Next products"
+          onClick={() => {
+            document.querySelector('.home-featured-slider-track')
+              ?.scrollBy({ left: 800, behavior: 'smooth' })
+          }}
+        >
+          <ChevronRight size={20} />
+        </button>
+      </div>
+    </div>
+
+    <div className="home-featured-slider-track">
       {visibleProducts.map((product) => (
-        <ProductCard
-          key={product.id}
-          product={product}
-          isSelected={compareIds.includes(product.id)}
-          onCompare={toggleCompare}
-        />
+        <div className="home-featured-slider-item" key={product.id}>
+          <ProductCard
+            product={product}
+            isSelected={compareIds.includes(product.id)}
+            onCompare={toggleCompare}
+          />
+        </div>
       ))}
+    </div>
+
+    <div className="home-featured-view-all">
+      <Link href="/shop" className="button button-dark">
+        View all gadgets <ArrowRight size={17} />
+      </Link>
     </div>
 
     {compareIds.length > 0 && (
@@ -382,11 +575,7 @@ const slide = heroSlides[activeHero]
             Compare gadgets →
           </Link>
         ) : (
-          <button
-            type="button"
-            className="button button-dark"
-            disabled
-          >
+          <button type="button" className="button button-dark" disabled>
             Select one more
           </button>
         )}
@@ -398,19 +587,23 @@ const slide = heroSlides[activeHero]
     <div className="empty-icon">
       <Camera aria-hidden="true" size={25} />
     </div>
+
     <p className="section-kicker">
       {products.length ? 'TRY ANOTHER SEARCH' : 'A LITTLE SPACE FOR SOMETHING GOOD'}
     </p>
+
     <h3>
       {products.length
         ? 'No gadgets match just yet.'
         : 'The first good find is on its way.'}
     </h3>
+
     <p>
       {products.length
         ? 'Try another search or category to see what turns up.'
         : 'We’re getting the Bengaluru edit ready. Check back soon for quality pre-owned tech.'}
     </p>
+
     {products.length > 0 && (
       <button
         className="button button-light"
@@ -425,6 +618,7 @@ const slide = heroSlides[activeHero]
     )}
   </div>
 )}
+
 
       </section>
 

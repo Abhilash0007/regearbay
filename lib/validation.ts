@@ -1,17 +1,40 @@
 import { z } from 'zod'
 import { listingCategories } from '@/lib/categories'
+import { deviceTestingGroups } from '@/lib/device-testing'
+
+const deviceTestIds = new Set<string>(deviceTestingGroups.flatMap((group) => group.items.map((item) => item.id)))
+const deviceTestResultsSchema = z.record(
+  z.string(),
+  z.enum(['passed', 'needs_attention', 'not_tested', 'not_applicable']),
+).superRefine((results, context) => {
+  for (const group of deviceTestingGroups) {
+    for (const item of group.items) {
+      if (!results[item.id]) {
+        context.addIssue({ code: 'custom', path: [item.id], message: 'Choose a result for every device test.' })
+      }
+    }
+  }
+  for (const id of Object.keys(results)) {
+    if (!deviceTestIds.has(id)) {
+      context.addIssue({ code: 'custom', path: [id], message: 'Unknown device test.' })
+    }
+  }
+})
 
 const listingDetailsSchema = z.object({
   title: z.string().trim().min(3).max(100),
   brand: z.string().trim().min(1).max(60),
   category: z.enum(listingCategories),
   price: z.number().int().positive().max(100000000),
+  stockCount: z.number().int().min(0).max(1000000).default(1),
   compareAtPrice: z.number().int().positive().max(100000000).nullable(),
   condition: z.enum(['Like new', 'Very good', 'Good', 'Fair']),
   ownershipType: z.enum(['new', 'pre_owned']).default('pre_owned'),
   billAvailable: z.boolean().default(false),
   boxAvailable: z.boolean().default(false),
   description: z.string().trim().min(12).max(2000),
+  specifications: z.array(z.string().trim().min(1).max(160)).max(16).default([]),
+  deviceTestResults: deviceTestResultsSchema,
   images: z
     .array(
       z.string().url().refine((value) => {
@@ -35,6 +58,9 @@ export const listingSchema = listingDetailsSchema
     isFeatured: z.boolean().default(false),
     status: z.enum(['active', 'out_of_stock', 'draft', 'sold', 'pending', 'rejected']).default('active'),
     whatsappNumber: z.string().trim().max(24).default(''),
+    shippingEnabled: z.boolean().default(false),
+    shippingFee: z.number().int().min(0).max(1_000_000).default(0),
+    handlingDays: z.number().int().min(1).max(30).default(2),
   })
   .refine(validComparePrice, {
     path: ['compareAtPrice'],
@@ -64,6 +90,7 @@ export const sellerListingSchema = listingDetailsSchema
   .extend({
     pincode: z.string().regex(/^\d{6}$/),
     sellerWhatsappNumber: sellerWhatsappSchema,
+    sellerContactPublic: z.boolean().default(false),
   })
   .refine(validComparePrice, {
     path: ['compareAtPrice'],

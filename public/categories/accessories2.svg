@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 440" width="600" height="440">
+  
+  <rect x="0" y="0" width="600" height="440" rx="28" fill="#E9EFEF" />
+
+  
+  <circle cx="300" cy="220" r="150" fill="#DDE6E4" />
+
+  
+  <rect x="250" y="62" width="100" height="16" rx="8" fill="#FFFFFF" />
+  <rect x="272" y="92" width="56" height="8" rx="4" fill="#18A858" />
+
+  
+  <g transform="translate(128, 172)">
+    
+    <rect x="0" y="14" width="76" height="96" rx="14" fill="none" stroke="#323F49" stroke-width="10" />
+    
+    <rect x="20" y="0" width="36" height="14" rx="4" fill="#465663" />
+    <rect x="26" y="4" width="24" height="6" rx="2" fill="#18A858" />
+    
+    <circle cx="38" cy="62" r="14" fill="#DDE6E4" stroke="#323F49" stroke-width="4" />
+    <circle cx="38" cy="62" r="5" fill="#18A858" />
+    
+    <rect x="24" y="110" width="28" height="12" rx="4" fill="#323F49" />
+  </g>
+
+  
+  <g transform="translate(232, 156)">
+    
+    <rect x="0" y="12" width="136" height="108" rx="20" fill="#323F49" />
+    
+    <rect x="26" y="0" width="24" height="14" rx="4" fill="#465663" />
+    <rect x="86" y="0" width="24" height="14" rx="4" fill="#465663" />
+
+    
+    <rect x="22" y="34" width="92" height="16" rx="6" fill="#232D35" />
+    <rect x="26" y="38" width="24" height="8" rx="3" fill="#18A858" />
+    <rect x="54" y="38" width="24" height="8" rx="3" fill="#18A858" />
+    <rect x="82" y="38" width="24" height="8" rx="3" fill="#18A858" opacity="0.45" />
+
+    
+    <rect x="22" y="64" width="54" height="10" rx="5" fill="#465663" />
+    <circle cx="104" cy="69" r="7" fill="#18A858" />
+
+    
+    <rect x="22" y="88" width="92" height="14" rx="6" fill="#232D35" />
+    <rect x="34" y="92" width="44" height="6" rx="3" fill="#E9EFEF" opacity="0.5" />
+  </g>
+
+  
+  <g transform="translate(396, 178)">
+    
+    <path d="M 42 18 C 76 18, 84 62, 46 74 C 14 84, 18 118, 52 118" fill="none" stroke="#323F49" stroke-width="11" stroke-linecap="round" />
+    
+    <rect x="18" y="4" width="32" height="24" rx="6" fill="#323F49" />
+    <rect x="24" y="12" width="20" height="8" rx="3" fill="#18A858" />
+    
+    <rect x="50" y="108" width="24" height="20" rx="5" fill="#465663" />
+    <circle cx="62" cy="118" r="4" fill="#18A858" />
+  </g>
+
+  
+  <g transform="translate(225, 294)">
+    <rect x="0" y="0" width="150" height="40" rx="16" fill="#232D35" stroke="#E9EFEF" stroke-width="4" />
+    <line x1="22" y1="20" x2="128" y2="20" stroke="#465663" stroke-width="3" stroke-dasharray="8 6" stroke-linecap="round" />
+    <circle cx="75" cy="20" r="5" fill="#18A858" />
+  </g>
+</svg>

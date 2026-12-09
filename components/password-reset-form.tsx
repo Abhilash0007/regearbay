@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { useState, type FormEvent } from 'react'
 import { ArrowLeft, ArrowRight, CheckCircle2, LoaderCircle, LockKeyhole, Mail } from 'lucide-react'
 import { authClient } from '@/lib/auth-client'
+import { PasswordField } from '@/components/password-field'
 
 type PasswordResetFormProps =
   | { mode: 'request'; nextPath: string }
@@ -93,7 +94,7 @@ export function PasswordResetForm(props: PasswordResetFormProps) {
               ? 'Your password has been updated. You can now sign in with your new password.'
               : resetIsUnavailable
                 ? 'This link is invalid or has expired. Request a fresh reset link to continue.'
-                : 'Create a new password for your RE:GEAR account.'}
+                : 'Create a new password for your regearbay account.'}
         </p>
 
         {isRequest && (
@@ -126,8 +127,8 @@ export function PasswordResetForm(props: PasswordResetFormProps) {
 
         {!isRequest && !isReset && !resetIsUnavailable && (
           <form className="auth-form" onSubmit={handleReset}>
-            <label className="form-label" htmlFor="new-password">New password<span className="input-wrap"><LockKeyhole size={17} aria-hidden="true" /><input id="new-password" name="password" type="password" autoComplete="new-password" required minLength={8} maxLength={128} placeholder="At least 8 characters" /></span></label>
-            <label className="form-label" htmlFor="confirm-password">Confirm new password<span className="input-wrap"><LockKeyhole size={17} aria-hidden="true" /><input id="confirm-password" name="confirmation" type="password" autoComplete="new-password" required minLength={8} maxLength={128} placeholder="Enter it again" /></span></label>
+            <PasswordField id="new-password" name="password" label="New password" autoComplete="new-password" placeholder="Create a strong password" strongPassword showPolicyHint />
+            <PasswordField id="confirm-password" name="confirmation" label="Confirm new password" autoComplete="new-password" placeholder="Enter it again" strongPassword />
             {errorMessage && <p role="alert" className="form-error">{errorMessage}</p>}
             <button className="button button-dark auth-submit" type="submit" disabled={isPending}>
               {isPending ? <LoaderCircle className="spinner" size={17} aria-hidden="true" /> : null}

@@ -46,7 +46,7 @@ export function CameraRentalsAdmin({ rentals, bookings, notifications }: { renta
         </aside>
         <section className="admin-main rental-admin-main">
           <div className="admin-heading">
-            <div><p className="section-kicker">RE:GEAR RENTALS</p><h1>Camera rentals, <em>in your hands.</em></h1><p>Add GoPro cameras, set pickup details and review booking requests.</p></div>
+            <div><p className="section-kicker">regearbay RENTALS</p><h1>Camera rentals, <em>in your hands.</em></h1><p>Add GoPro cameras, set pickup details and review booking requests.</p></div>
             <button type="button" className="button button-dark" onClick={() => { setEditing(null); setError(''); setNotice('') }}><Plus aria-hidden="true" /> Add a camera</button>
           </div>
           {notice && <p className="admin-notice" role="status">{notice}</p>}

@@ -59,10 +59,13 @@ export async function submitSellerListing(input: unknown): Promise<ListingAction
       category: 'category',
       price: 'asking price',
       compareAtPrice: 'original price (must be higher than the asking price)',
+      specifications: 'key specifications (up to 16 items)',
+      deviceTestResults: 'device testing checklist',
       condition: 'condition',
       description: 'description (at least 12 characters)',
       pincode: 'Bengaluru PIN code',
       sellerWhatsappNumber: 'WhatsApp number with country code',
+      sellerContactPublic: 'seller WhatsApp visibility choice',
       images: 'product photos (choose at least one, up to 6)',
     }
     const invalidFields = [...new Set(parsed.error.issues.map(({ path }) => fieldLabels[String(path[0])] ?? 'listing details'))]
@@ -94,6 +97,8 @@ export async function submitSellerListing(input: unknown): Promise<ListingAction
         category: listing.category,
         price: listing.price,
         compareAtPrice: listing.compareAtPrice,
+        specifications: listing.specifications,
+        deviceTestResults: listing.deviceTestResults,
         condition: listing.condition,
         ownershipType: listing.ownershipType,
         billAvailable: listing.billAvailable,
@@ -101,6 +106,7 @@ export async function submitSellerListing(input: unknown): Promise<ListingAction
         description: listing.description,
         location: 'Bengaluru, Karnataka',
         sellerPincode: listing.pincode,
+        whatsappNumber: listing.sellerContactPublic ? sellerWhatsappNumber : null,
         sellerWhatsappNumber,
         images: listing.images,
         isFeatured: false,
@@ -150,6 +156,9 @@ export async function saveListing(input: unknown): Promise<ListingActionResult> 
   if (!parsed.success) return { ok: false, message: 'Check the listing details, include a photo, and add a valid WhatsApp number before publishing.' }
 
   const listing = parsed.data
+  if (listing.status === 'active' && listing.stockCount === 0) {
+    return { ok: false, message: 'Add at least one item to stock before publishing this listing.' }
+  }
   const whatsappNumber = listing.whatsappNumber.replace(/\D/g, '') || null
   const now = new Date()
 
@@ -172,7 +181,10 @@ export async function saveListing(input: unknown): Promise<ListingActionResult> 
             brand: listing.brand,
             category: listing.category,
             price: listing.price,
+            stockCount: listing.stockCount,
             compareAtPrice: listing.compareAtPrice,
+            specifications: listing.specifications,
+            deviceTestResults: listing.deviceTestResults,
             condition: listing.condition,
             ownershipType: listing.ownershipType,
             billAvailable: listing.billAvailable,
@@ -182,6 +194,9 @@ export async function saveListing(input: unknown): Promise<ListingActionResult> 
             images: listing.images,
             isFeatured: listing.isFeatured,
             status: listing.status,
+            shippingEnabled: listing.shippingEnabled,
+            shippingFee: listing.shippingFee,
+            handlingDays: listing.handlingDays,
             updatedAt: now,
           })
           .where(eq(products.id, listing.id!))
@@ -219,7 +234,10 @@ export async function saveListing(input: unknown): Promise<ListingActionResult> 
         brand: listing.brand,
         category: listing.category,
         price: listing.price,
+        stockCount: listing.stockCount,
         compareAtPrice: listing.compareAtPrice,
+        specifications: listing.specifications,
+        deviceTestResults: listing.deviceTestResults,
         condition: listing.condition,
         ownershipType: listing.ownershipType,
         billAvailable: listing.billAvailable,
@@ -229,6 +247,9 @@ export async function saveListing(input: unknown): Promise<ListingActionResult> 
         images: listing.images,
         isFeatured: listing.isFeatured,
         status: listing.status,
+        shippingEnabled: listing.shippingEnabled,
+        shippingFee: listing.shippingFee,
+        handlingDays: listing.handlingDays,
         userId: session.user.id,
       })
     }
@@ -240,6 +261,38 @@ export async function saveListing(input: unknown): Promise<ListingActionResult> 
     return { ok: true }
   } catch {
     return { ok: false, message: 'The listing could not be saved. Please try again.' }
+  }
+}
+
+export async function setSellerVerification(sellerId: string, verified: boolean): Promise<ListingActionResult> {
+  const configurationFailure = getDatabaseConfigurationFailure()
+  if (configurationFailure) return configurationFailure
+
+  try {
+    await requireAdmin()
+  } catch {
+    return { ok: false, message: 'Administrator access is required to verify sellers.' }
+  }
+
+  const parsed = z.object({
+    sellerId: z.string().trim().min(1).max(200),
+    verified: z.boolean(),
+  }).safeParse({ sellerId, verified })
+  if (!parsed.success) return { ok: false, message: 'That seller verification update is invalid.' }
+
+  try {
+    const [updatedSeller] = await db.update(user)
+      .set({ isSellerVerified: parsed.data.verified })
+      .where(eq(user.id, parsed.data.sellerId))
+      .returning({ id: user.id })
+    if (!updatedSeller) return { ok: false, message: 'That seller could not be found.' }
+
+    revalidatePath('/admin')
+    revalidatePath('/products/[slug]', 'page')
+    return { ok: true }
+  } catch (error) {
+    console.error('[listings] Seller verification could not be updated.', error instanceof Error ? { message: error.message } : { type: 'unknown' })
+    return { ok: false, message: 'Seller verification could not be updated. Please try again.' }
   }
 }
 
@@ -263,17 +316,28 @@ export async function updateSellerContact(id: string, input: unknown): Promise<L
 
     await db.transaction(async (tx) => {
       const [listing] = await tx
-        .select({ id: products.id, title: products.title, sellerWhatsappNumber: products.sellerWhatsappNumber })
+        .select({
+          id: products.id,
+          title: products.title,
+          sellerWhatsappNumber: products.sellerWhatsappNumber,
+          whatsappNumber: products.whatsappNumber,
+        })
         .from(products)
         .where(and(eq(products.id, parsedId.data), eq(products.userId, session.user.id)))
         .limit(1)
 
       if (!listing) throw new Error('LISTING_NOT_FOUND')
       addedForFirstTime = !listing.sellerWhatsappNumber
+      const publicContactFollowsSeller = Boolean(listing.sellerWhatsappNumber)
+        && listing.whatsappNumber === listing.sellerWhatsappNumber
 
       await tx
         .update(products)
-        .set({ sellerWhatsappNumber, updatedAt: new Date() })
+        .set({
+          sellerWhatsappNumber,
+          ...(publicContactFollowsSeller ? { whatsappNumber: sellerWhatsappNumber } : {}),
+          updatedAt: new Date(),
+        })
         .where(and(eq(products.id, parsedId.data), eq(products.userId, session.user.id)))
 
       const adminEmail = process.env.ADMIN_EMAIL?.trim().toLowerCase()
@@ -286,7 +350,7 @@ export async function updateSellerContact(id: string, input: unknown): Promise<L
             listingId: listing.id,
             kind: 'seller_contact_added',
             title: 'Seller added their WhatsApp number',
-            message: `The seller for “${listing.title}” added a private contact number.`,
+            message: `The seller for “${listing.title}” added a WhatsApp contact number.`,
           })
         }
       }
@@ -294,6 +358,7 @@ export async function updateSellerContact(id: string, input: unknown): Promise<L
 
     revalidatePath('/my-listings')
     revalidatePath('/admin')
+    revalidatePath('/products/[slug]', 'page')
     return { ok: true }
   } catch {
     return { ok: false, message: 'Your contact number could not be saved. Please try again.' }

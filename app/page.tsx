@@ -8,7 +8,7 @@ import type { Metadata } from 'next'
 export const metadata: Metadata = {
   title: 'Buy & Sell Pre-Owned Gadgets in Bengaluru',
   description:
-    'Discover quality pre-owned smartphones, cameras, gaming consoles and electronics in Bengaluru. Buy and sell trusted second-hand gadgets with RE:GEAR.',
+    'Discover quality pre-owned smartphones, cameras, gaming consoles and electronics in Bengaluru. Buy and sell trusted second-hand gadgets with regearbay.',
   alternates: {
     canonical: '/',
   },

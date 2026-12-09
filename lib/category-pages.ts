@@ -23,7 +23,7 @@ export const marketplaceCategories = [
   {
     name: 'Action cameras',
     slug: 'action-cameras',
-    image: '/categories/cameras.svg',
+    image: '/categories/actioncamera.svg',
     description: 'Discover action cameras for your next trip, ride or creative project, including GoPro listings.',
     keywords: ['gopro', 'action camera', 'actioncam'],
   },
@@ -44,14 +44,14 @@ export const marketplaceCategories = [
   {
     name: 'Audio',
     slug: 'audio',
-    image: '/categories/accessories.svg',
+    image: '/categories/accessories2.svg',
     description: 'Discover headphones, speakers and audio gear with useful condition and included-item details.',
     keywords: ['audio', 'headphone', 'earbud', 'speaker'],
   },
   {
     name: 'Drones',
     slug: 'drones',
-    image: '/categories/accessories.svg',
+    image: '/categories/drone.svg',
     description: 'Explore drones and aerial camera gear listed by local Bengaluru sellers.',
     keywords: ['drone'],
   },

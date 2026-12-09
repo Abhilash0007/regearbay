@@ -3,6 +3,7 @@ import Link from 'next/link'
 import { ArrowRight, PackageCheck, ShieldCheck } from 'lucide-react'
 import { redirect } from 'next/navigation'
 import { SellerContactForm } from '@/components/seller-contact-form'
+import { SellerOrderManagement } from '@/components/order-management'
 import { SiteHeader } from '@/components/site-header'
 import { SiteFooter } from '@/components/site-footer'
 import { SiteNotifications } from '@/components/site-notifications'
@@ -11,10 +12,11 @@ import { getCurrentSession, isAdminEmail } from '@/lib/access'
 import { getDatabaseConfigurationError } from '@/lib/db/config'
 import { getMySellerProducts } from '@/lib/products'
 import { getNotificationsForUser } from '@/lib/notifications'
+import { getSellerOrders } from '@/lib/orders'
 
 export const metadata: Metadata = {
   title: 'My listings',
-  description: 'Track your RE:GEAR seller submissions, review status and marketplace updates.',
+  description: 'Track your regearbay seller submissions, review status and marketplace updates.',
 }
 
 const rupees = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 })
@@ -34,9 +36,10 @@ export default async function MyListingsPage() {
   if (!session?.user) redirect('/sign-in?next=%2Fmy-listings')
   if (isAdminEmail(session.user.email)) redirect('/admin')
 
-  const [listings, notifications] = await Promise.all([
+  const [listings, notifications, orders] = await Promise.all([
     getMySellerProducts(session.user.id),
     getNotificationsForUser(session.user.id),
+    getSellerOrders(session.user.id),
   ])
 
   return (
@@ -44,12 +47,13 @@ export default async function MyListingsPage() {
       <SiteHeader />
       <div className="account-main">
         <header className="account-heading">
-          <p className="section-kicker">YOUR RE:GEAR ACCOUNT</p>
+          <p className="section-kicker">YOUR regearbay ACCOUNT</p>
           <h1>My <em>listings.</em></h1>
           <p>Check what you have submitted and follow each listing through review.</p>
         </header>
 
         <SiteNotifications notifications={notifications} title="Your updates" emptyText="Submission and review updates will show here." />
+        <SellerOrderManagement orders={orders} />
 
         <section className="my-listings-section" aria-labelledby="my-listings-title">
           <div className="my-listings-heading">
@@ -72,7 +76,7 @@ export default async function MyListingsPage() {
                     {(listing.status === 'active' || listing.status === 'out_of_stock') && <Link className="my-listing-live-link" href={`/products/${listing.slug}`}>{listing.status === 'active' ? 'View live listing' : 'View unavailable listing'} <ArrowRight aria-hidden="true" /></Link>}
                     {listing.status === 'out_of_stock' && <p className="my-listing-status-note">This listing remains visible, but buyers cannot contact you while it is out of stock.</p>}
                     {listing.status === 'rejected' && <p className="my-listing-status-note">The admin could not approve this listing. Contact the store for more information.</p>}
-                    <SellerContactForm listingId={listing.id} initialValue={listing.sellerWhatsappNumber ? `+${listing.sellerWhatsappNumber}` : ''} />
+                    <SellerContactForm listingId={listing.id} initialValue={listing.sellerWhatsappNumber ? `+${listing.sellerWhatsappNumber}` : ''} isPublic={Boolean(listing.sellerWhatsappNumber) && listing.whatsappNumber === listing.sellerWhatsappNumber} />
                   </div>
                 </article>
               ))}

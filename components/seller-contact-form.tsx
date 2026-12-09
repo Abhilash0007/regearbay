@@ -5,7 +5,7 @@ import { useState, type FormEvent } from 'react'
 import { Check, LoaderCircle } from 'lucide-react'
 import { updateSellerContact } from '@/app/actions/listings'
 
-export function SellerContactForm({ listingId, initialValue = '' }: { listingId: string; initialValue?: string }) {
+export function SellerContactForm({ listingId, initialValue = '', isPublic = false }: { listingId: string; initialValue?: string; isPublic?: boolean }) {
   const router = useRouter()
   const [value, setValue] = useState(initialValue)
   const [error, setError] = useState('')
@@ -23,13 +23,13 @@ export function SellerContactForm({ listingId, initialValue = '' }: { listingId:
       setError(result.message)
       return
     }
-    setNotice('Your private contact number is saved.')
+    setNotice('Your WhatsApp number is saved.')
     router.refresh()
   }
 
   return (
     <form className="seller-contact-form" onSubmit={handleSubmit}>
-      <label className="form-label" htmlFor={`seller-whatsapp-${listingId}`}>Your WhatsApp number <span>Private to the store admin</span></label>
+      <label className="form-label" htmlFor={`seller-whatsapp-${listingId}`}>Your WhatsApp number <span>{isPublic ? 'Shown on your listing' : 'Private to the store admin'}</span></label>
       <div className="seller-contact-control">
         <input
           id={`seller-whatsapp-${listingId}`}

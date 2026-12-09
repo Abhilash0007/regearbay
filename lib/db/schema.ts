@@ -1,5 +1,6 @@
 import { sql } from 'drizzle-orm'
-import { boolean, date, index, integer, pgTable, text, timestamp } from 'drizzle-orm/pg-core'
+import { bigint, boolean, date, index, integer, jsonb, pgTable, primaryKey, text, timestamp, uniqueIndex } from 'drizzle-orm/pg-core'
+import type { DeviceTestResults } from '@/lib/device-testing'
 
 export const user = pgTable('user', {
   id: text('id').primaryKey(),
@@ -7,6 +8,7 @@ export const user = pgTable('user', {
   email: text('email').notNull().unique(),
   emailVerified: boolean('emailVerified').notNull().default(false),
   image: text('image'),
+  isSellerVerified: boolean('is_seller_verified').notNull().default(false),
   createdAt: timestamp('createdAt').notNull().defaultNow(),
   updatedAt: timestamp('updatedAt').notNull().defaultNow(),
 })
@@ -54,12 +56,15 @@ export const products = pgTable('products', {
   brand: text('brand').notNull(),
   category: text('category').notNull(),
   price: integer('price').notNull(),
+  stockCount: integer('stock_count').notNull().default(1),
   compareAtPrice: integer('compare_at_price'),
   condition: text('condition').notNull(),
   ownershipType: text('ownership_type').notNull().default('pre_owned'),
   billAvailable: boolean('bill_available').notNull().default(false),
   boxAvailable: boolean('box_available').notNull().default(false),
   description: text('description').notNull(),
+  specifications: text('specifications').array().notNull().default(sql`ARRAY[]::text[]`),
+  deviceTestResults: jsonb('device_test_results').$type<DeviceTestResults>().notNull().default({}),
   location: text('location').notNull().default('Bengaluru, Karnataka'),
   images: text('images').array().notNull().default(sql`ARRAY[]::text[]`),
   isFeatured: boolean('is_featured').notNull().default(false),
@@ -67,10 +72,121 @@ export const products = pgTable('products', {
   sellerPincode: text('seller_pincode'),
   whatsappNumber: text('whatsapp_number'),
   sellerWhatsappNumber: text('seller_whatsapp_number'),
+  shippingEnabled: boolean('shipping_enabled').notNull().default(false),
+  shippingFee: integer('shipping_fee').notNull().default(0),
+  handlingDays: integer('handling_days').notNull().default(2),
   createdAt: timestamp('created_at').notNull().defaultNow(),
   updatedAt: timestamp('updated_at').notNull().defaultNow(),
   userId: text('userId').notNull(),
 })
+
+export const productVideos = pgTable('product_videos', {
+  id: text('id').primaryKey(),
+  productId: text('product_id').notNull().references(() => products.id, { onDelete: 'cascade' }),
+  videoUrl: text('video_url').notNull().unique(),
+  caption: text('caption').notNull().default(''),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+}, (table) => [
+  index('product_videos_created_idx').on(table.createdAt),
+  index('product_videos_product_idx').on(table.productId),
+])
+
+export const productVideoLikes = pgTable('product_video_likes', {
+  videoId: text('video_id').notNull().references(() => productVideos.id, { onDelete: 'cascade' }),
+  userId: text('user_id').notNull().references(() => user.id, { onDelete: 'cascade' }),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+}, (table) => [
+  primaryKey({ columns: [table.videoId, table.userId] }),
+  index('product_video_likes_user_idx').on(table.userId),
+])
+
+export const productVideoComments = pgTable('product_video_comments', {
+  id: text('id').primaryKey(),
+  videoId: text('video_id').notNull().references(() => productVideos.id, { onDelete: 'cascade' }),
+  userId: text('user_id').notNull().references(() => user.id, { onDelete: 'cascade' }),
+  body: text('body').notNull(),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+}, (table) => [
+  index('product_video_comments_video_created_idx').on(table.videoId, table.createdAt),
+])
+
+export const productQuestions = pgTable('product_questions', {
+  id: text('id').primaryKey(),
+  productId: text('product_id').notNull().references(() => products.id, { onDelete: 'cascade' }),
+  askerId: text('asker_id').notNull().references(() => user.id, { onDelete: 'cascade' }),
+  question: text('question').notNull(),
+  answer: text('answer'),
+  answeredById: text('answered_by_id').references(() => user.id, { onDelete: 'set null' }),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  answeredAt: timestamp('answered_at', { withTimezone: true }),
+}, (table) => [
+  index('product_questions_product_created_idx').on(table.productId, table.createdAt),
+])
+
+export const orders = pgTable('orders', {
+  id: text('id').primaryKey(),
+  productId: text('product_id').notNull().references(() => products.id, { onDelete: 'restrict' }),
+  buyerId: text('buyer_id').notNull().references(() => user.id, { onDelete: 'restrict' }),
+  sellerId: text('seller_id').notNull().references(() => user.id, { onDelete: 'restrict' }),
+  productTitle: text('product_title').notNull(),
+  productPrice: bigint('product_price', { mode: 'number' }).notNull(),
+  quantity: integer('quantity').notNull().default(1),
+  shippingFee: bigint('shipping_fee', { mode: 'number' }).notNull(),
+  totalAmount: bigint('total_amount', { mode: 'number' }).notNull(),
+  status: text('status').notNull().default('pending_payment'),
+  paymentStatus: text('payment_status').notNull().default('pending'),
+  refundRequested: boolean('refund_requested').notNull().default(false),
+  stockDeducted: boolean('stock_deducted').notNull().default(false),
+  checkoutGroupId: text('checkout_group_id'),
+  razorpayOrderId: text('razorpay_order_id'),
+  razorpayPaymentId: text('razorpay_payment_id'),
+  customerName: text('customer_name').notNull(),
+  customerEmail: text('customer_email').notNull(),
+  customerPhone: text('customer_phone').notNull(),
+  addressLine1: text('address_line_1').notNull(),
+  addressLine2: text('address_line_2'),
+  city: text('city').notNull(),
+  state: text('state').notNull(),
+  pincode: text('pincode').notNull(),
+  handlingDays: integer('handling_days').notNull(),
+  courierName: text('courier_name'),
+  trackingNumber: text('tracking_number'),
+  trackingUrl: text('tracking_url'),
+  reservedUntil: timestamp('reserved_until', { withTimezone: true }).notNull(),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+}, (table) => [
+  index('orders_buyer_created_idx').on(table.buyerId, table.createdAt),
+  index('orders_seller_created_idx').on(table.sellerId, table.createdAt),
+  index('orders_checkout_group_idx').on(table.checkoutGroupId),
+  index('orders_status_idx').on(table.status),
+  uniqueIndex('orders_active_product_idx').on(table.productId).where(sql`${table.status} = 'pending_payment'`),
+])
+
+export const paymentWebhookEvents = pgTable('payment_webhook_events', {
+  id: text('id').primaryKey(),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+})
+
+export const cartItems = pgTable('cart_items', {
+  userId: text('user_id').notNull().references(() => user.id, { onDelete: 'cascade' }),
+  productId: text('product_id').notNull().references(() => products.id, { onDelete: 'cascade' }),
+  quantity: integer('quantity').notNull().default(1),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+}, (table) => [
+  primaryKey({ columns: [table.userId, table.productId] }),
+  index('cart_items_user_created_idx').on(table.userId, table.createdAt),
+])
+
+export const wishlistItems = pgTable('wishlist_items', {
+  userId: text('user_id').notNull().references(() => user.id, { onDelete: 'cascade' }),
+  productId: text('product_id').notNull().references(() => products.id, { onDelete: 'cascade' }),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+}, (table) => [
+  primaryKey({ columns: [table.userId, table.productId] }),
+  index('wishlist_items_user_created_idx').on(table.userId, table.createdAt),
+])
 
 export const notifications = pgTable('notifications', {
   id: text('id').primaryKey(),

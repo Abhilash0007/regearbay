@@ -61,7 +61,7 @@ export function RentalBookingForm({ rentalId, dailyRate, userName }: { rentalId:
     return (
       <div className="rental-booking-success" role="status">
         <CheckCircle2 aria-hidden="true" />
-        <h3>Request sent to RE:GEAR</h3>
+        <h3>Request sent to regearbay</h3>
         <p>Your dates are held while the admin reviews your request. Check <Link href="/my-rentals">My rentals</Link> for updates.</p>
       </div>
     )
@@ -89,7 +89,7 @@ export function RentalBookingForm({ rentalId, dailyRate, userName }: { rentalId:
         {isPending ? <LoaderCircle className="spinner" aria-hidden="true" /> : <ArrowRight aria-hidden="true" />}
         {isPending ? 'Sending request…' : 'Request booking'}
       </button>
-      <p className="rental-booking-note">Your booking is pending until the RE:GEAR admin approves it. No online payment is taken here.</p>
+      <p className="rental-booking-note">Your booking is pending until the regearbay admin approves it. No online payment is taken here.</p>
     </form>
   )
 }

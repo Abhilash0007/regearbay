@@ -5,6 +5,8 @@ import { useState, type ChangeEvent, type FormEvent } from 'react'
 import { ArrowRight, Check, ImagePlus, LoaderCircle, MapPin, ShieldCheck, UploadCloud } from 'lucide-react'
 import { submitSellerListing, verifyBengaluruPincode } from '@/app/actions/listings'
 import { listingCategories } from '@/lib/categories'
+import { DeviceTestingForm } from '@/components/device-testing-form'
+import { readDeviceTestResults } from '@/lib/device-testing'
 
 const conditions = ['Like new', 'Very good', 'Good', 'Fair']
 
@@ -103,8 +105,11 @@ export function SellListingForm() {
         price: Number(formData.get('price')),
         compareAtPrice: formData.get('compareAtPrice') ? Number(formData.get('compareAtPrice')) : null,
         description: String(formData.get('description') || ''),
+        specifications: String(formData.get('specifications') || '').split('\n').map((item) => item.trim()).filter(Boolean),
+        deviceTestResults: readDeviceTestResults(formData),
         pincode,
         sellerWhatsappNumber: String(formData.get('sellerWhatsappNumber') || ''),
+        sellerContactPublic: formData.get('sellerContactPublic') === 'on',
         images,
       })
       if (!result.ok) throw new Error(result.message)
@@ -165,8 +170,13 @@ export function SellListingForm() {
           <label className="form-label">Asking price (₹)<input name="price" type="number" min="1" step="1" required placeholder="e.g. 18000" /></label>
           <label className="form-label">Original price (₹)<input name="compareAtPrice" type="number" min="1" step="1" placeholder="Optional" /></label>
         </div>
-        <label className="form-label">Your WhatsApp number<input name="sellerWhatsappNumber" type="tel" inputMode="tel" autoComplete="tel" maxLength={24} pattern="[+0-9 ()-]{8,24}" placeholder="+91 98765 43210" required /><small className="sell-field-help">Include your country code. This number is private and visible only to the store admin.</small></label>
+        <label className="form-label">Your WhatsApp number<input name="sellerWhatsappNumber" type="tel" inputMode="tel" autoComplete="tel" maxLength={24} pattern="[+0-9 ()-]{8,24}" placeholder="+91 98765 43210" required /><small className="sell-field-help">Include your country code. The store admin can see this number; it is public only if you opt in below.</small></label>
+        <div className="listing-check-group">
+          <label><input type="checkbox" name="sellerContactPublic" /> Show my WhatsApp number on my approved listing so buyers can contact me directly.</label>
+        </div>
         <label className="form-label">Description<textarea name="description" required minLength={12} maxLength={2000} rows={4} placeholder="Share what is included, how it works and any signs of use." /></label>
+        <label className="form-label">Key specifications <small>Optional. Add one per line as “Name: value”, such as “RAM: 8 GB”.</small><textarea name="specifications" rows={4} maxLength={2600} placeholder={'RAM: 8 GB\nStorage: 256 GB\nProcessor: A16 Bionic'} /></label>
+        <DeviceTestingForm />
 
         <div className="sell-pincode-field">
           <label className="form-label" htmlFor="seller-pincode">Bengaluru PIN code</label>
@@ -181,7 +191,7 @@ export function SellListingForm() {
           <p id="pincode-feedback" className={verificationMessage ? 'pincode-success' : 'pincode-feedback'} role={pincodeError ? 'alert' : verificationMessage ? 'status' : undefined}>{verificationMessage || pincodeError}</p>
         </div>
 
-        <div className="sell-privacy-note"><ShieldCheck aria-hidden="true" /><p><strong>Your contact stays private.</strong> Only the store admin can see your WhatsApp number and PIN code. The public listing uses the store&apos;s WhatsApp contact.</p></div>
+        <div className="sell-privacy-note"><ShieldCheck aria-hidden="true" /><p><strong>Your PIN stays private.</strong> Only the store admin can see your PIN code. Your WhatsApp number appears on the public listing only if you opt in above; otherwise buyers see the store contact.</p></div>
         {error && <p role="alert" className="form-error">{error}</p>}
         <button className="button button-dark sell-submit" type="submit" disabled={isSubmitting || isVerifying}>
           {isSubmitting ? <LoaderCircle className="spinner" aria-hidden="true" /> : <Check aria-hidden="true" />}

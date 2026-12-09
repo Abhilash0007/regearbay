@@ -1,155 +1,405 @@
+
 'use client'
 
 import Link from 'next/link'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
-import { ArrowRight, Bot, ChevronDown, MessageCircle, Send, X } from 'lucide-react'
+import { useChat } from '@ai-sdk/react'
+import { DefaultChatTransport, type UIMessage } from 'ai'
+import {
+  ArrowRight,
+  Bot,
+  ChevronDown,
+  MessageCircle,
+  Cog,
+  Send,
+  X,
+  Sparkles,
+  RotateCcw,
+  LoaderCircle,
+} from 'lucide-react'
 
-type ChatMessage = {
-  id: number
-  from: 'assistant' | 'visitor'
-  text: string
-  link?: { label: string; href: string }
+type ChatProduct = {
+  id: string
+  title: string
+  slug: string
+  price: number
+  compareAtPrice: number | null
+  image: string
+  brand: string
+  category: string
+  condition: string
+  location: string
+  status: string
 }
 
-const suggestions = ['Find a gadget', 'How do I buy?', 'How do I sell?']
+type ProductSearchOutput = {
+  success: boolean
+  totalMatches: number
+  products: ChatProduct[]
+  message: string
+}
 
-function getReply(message: string): Omit<ChatMessage, 'id' | 'from'> {
-  const query = message.toLowerCase()
+const INITIAL_MESSAGES: UIMessage[] = [
+  {
+    id: 'regearbay-welcome',
+    role: 'assistant',
+    parts: [
+      {
+        type: 'text',
+        text: "Hey! Welcome to RE:GEARBAY 👋 I'm your AI shopping assistant. I can help you find gadgets, compare listings, understand buying and selling, and discover better deals. What are you looking for?",
+      },
+    ],
+  },
+]
 
-  if (/\bsell(?:ing)?\b|listing|list my|my gadget|post/.test(query)) {
-    return {
-      text: 'Selling is simple: sign in, add your gadget details and photos, then publish your listing. Interested buyers can contact you directly.',
-      link: { label: 'Start selling', href: '/sell' },
-    }
+const SUGGESTIONS = [
+  'Find a GoPro under ₹20,000',
+  'Show me smartphones',
+  'How does online buying work?',
+  'I want to sell my gadget',
+]
+
+const currency = new Intl.NumberFormat('en-IN', {
+  style: 'currency',
+  currency: 'INR',
+  maximumFractionDigits: 0,
+})
+
+function ChatProductCard({ product }: { product: ChatProduct }) {
+  const hasDiscount =
+    product.compareAtPrice !== null &&
+    product.compareAtPrice > product.price
+
+  return (
+    <article className="rg-ai-product">
+      <Link
+        href={`/products/${product.slug}`}
+        className="rg-ai-product-image"
+      >
+        <img src={product.image} alt={product.title} loading="lazy" />
+      </Link>
+
+      <div className="rg-ai-product-info">
+        <div className="rg-ai-product-category">
+          {product.brand} · {product.category}
+        </div>
+
+        <Link
+          href={`/products/${product.slug}`}
+          className="rg-ai-product-title"
+        >
+          {product.title}
+        </Link>
+
+        <div className="rg-ai-product-prices">
+          <strong>{currency.format(product.price)}</strong>
+          {hasDiscount && (
+            <del>{currency.format(product.compareAtPrice!)}</del>
+          )}
+        </div>
+
+        <div className="rg-ai-product-condition">
+          {product.condition} · {product.location}
+        </div>
+
+        <Link
+          href={`/products/${product.slug}`}
+          className="rg-ai-product-link"
+        >
+          View product <ArrowRight size={13} />
+        </Link>
+      </div>
+    </article>
+  )
+}
+
+function ProductResults({ output }: { output: ProductSearchOutput }) {
+  if (!output.success) {
+    return (
+      <div className="rg-ai-tool-message">
+        Product search is temporarily unavailable. Please try again shortly.
+      </div>
+    )
   }
 
-  if (/buy|purchase|payment|pay|delivery|shipping|order/.test(query)) {
-    return {
-      text: 'RE:GEAR connects you directly with local sellers. Check the listing details, message the seller on WhatsApp, and agree on payment and handover together. We do not process payments on the site.',
-      link: { label: 'Browse gadgets', href: '/#catalog' },
-    }
+  if (!output.products.length) {
+    return (
+      <div className="rg-ai-tool-message">
+        No matching gadgets were found. Try a different budget or category.
+      </div>
+    )
   }
 
-  if (/condition|quality|tested|warranty|guarantee|return|refund/.test(query)) {
-    return {
-      text: 'Each listing shows the seller-provided condition and photos. Please ask the seller any questions and inspect the gadget before you complete your deal. Warranty and returns depend on the individual seller.',
-      link: { label: 'Explore listings', href: '/#catalog' },
-    }
-  }
+  return (
+    <div className="rg-ai-product-results">
+      <div className="rg-ai-results-heading">
+        <span>
+          <Sparkles size={14} /> Matching gadgets
+        </span>
+        <small>{output.totalMatches} found</small>
+      </div>
 
-  if (/contact|whatsapp|message|seller|meet|location|bengaluru|bangalore/.test(query)) {
-    return {
-      text: 'Open a gadget listing and choose “Ask about this on WhatsApp” to contact its seller directly. Listings are intended for the Bengaluru community.',
-      link: { label: 'Find a local gadget', href: '/#catalog' },
-    }
-  }
-
-  if (/find|search|looking|gadget|phone|iphone|laptop|camera|gaming|tablet|headphone/.test(query)) {
-    return {
-      text: 'You can browse real listings and filter by category, keyword or price. Open a listing to see its photos, condition and seller contact option.',
-      link: { label: 'Search gadgets', href: '/#catalog' },
-    }
-  }
-
-  if (/account|login|sign.?in|register|password/.test(query)) {
-    return {
-      text: 'Sign in to manage your account and listings. If you are new to RE:GEAR, you can create an account from the sign-in page.',
-      link: { label: 'Sign in', href: '/sign-in' },
-    }
-  }
-
-  return {
-    text: 'I can help you browse gadgets, understand how buying works, or get started selling. For a specific item, open its listing to contact the seller directly.',
-    link: { label: 'Explore RE:GEAR', href: '/#catalog' },
-  }
+      {output.products.map((product) => (
+        <ChatProductCard key={product.id} product={product} />
+      ))}
+    </div>
+  )
 }
 
 export function MarketplaceChat() {
   const [isOpen, setIsOpen] = useState(false)
   const [input, setInput] = useState('')
-  const [messages, setMessages] = useState<ChatMessage[]>([
-    {
-      id: 0,
-      from: 'assistant',
-      text: 'Hi! I’m the RE:GEAR guide. What can I help you find today?',
-    },
-  ])
   const messageListRef = useRef<HTMLDivElement>(null)
 
+  const {
+    messages,
+    sendMessage,
+    setMessages,
+    status,
+    error,
+    stop,
+  } = useChat({
+    messages: INITIAL_MESSAGES,
+    transport: new DefaultChatTransport({
+      api: '/api/chat',
+    }),
+     onError(error) {
+      console.error('RE:GEARBAY AI CHAT ERROR:', error)
+    },
+  })
+
+  const isLoading = status === 'submitted' || status === 'streaming'
+
   useEffect(() => {
-    messageListRef.current?.scrollTo({ top: messageListRef.current.scrollHeight, behavior: 'smooth' })
-  }, [messages, isOpen])
-
-  function sendMessage(text: string) {
-    const trimmed = text.trim()
-    if (!trimmed) return
-
-    const reply = getReply(trimmed)
-    setMessages((current) => {
-      const nextId = current.length
-      return [
-        ...current,
-        { id: nextId, from: 'visitor', text: trimmed },
-        { id: nextId + 1, from: 'assistant', ...reply },
-      ]
+    messageListRef.current?.scrollTo({
+      top: messageListRef.current.scrollHeight,
+      behavior: 'smooth',
     })
+  }, [messages, isOpen, status])
+
+  function submitMessage(text: string) {
+    const trimmed = text.trim()
+
+    if (!trimmed || isLoading) return
+
     setInput('')
+    void sendMessage({ text: trimmed })
   }
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    sendMessage(input)
+    submitMessage(input)
+  }
+
+  function clearConversation() {
+    stop()
+    setMessages(INITIAL_MESSAGES)
+    setInput('')
   }
 
   return (
-    <aside className="marketplace-chat" aria-label="RE:GEAR shopping assistant">
+    <aside className="rg-ai-chat" aria-label="RE:GEARBAY AI assistant">
       {isOpen && (
-        <section className="chat-panel" aria-label="Chat with the RE:GEAR guide">
-          <header className="chat-header">
-            <span className="chat-avatar"><Bot aria-hidden="true" size={18} /></span>
-            <span className="chat-heading"><strong>RE:GEAR guide</strong><small>Shopping help · Bengaluru</small></span>
-            <button type="button" className="chat-close" aria-label="Minimize chat" onClick={() => setIsOpen(false)}><ChevronDown size={19} /></button>
+        <section
+          className="rg-ai-panel"
+          aria-label="Chat with RE:GEARBAY"
+        >
+          <header className="rg-ai-header">
+            <div className="rg-ai-brand-icon">
+              <Bot size={21} />
+              <span />
+            </div>
+
+            <div className="rg-ai-header-info">
+              <strong>RE:GEARBAY Assistant</strong>
+              <small>
+                <span /> AI shopping assistant
+              </small>
+            </div>
+
+            <button
+              type="button"
+              className="rg-ai-header-button"
+              onClick={clearConversation}
+              aria-label="Start new conversation"
+              title="New conversation"
+            >
+              <RotateCcw size={17} />
+            </button>
+
+            <button
+              type="button"
+              className="rg-ai-header-button"
+              onClick={() => setIsOpen(false)}
+              aria-label="Minimize chat"
+            >
+              <ChevronDown size={20} />
+            </button>
           </header>
 
-          <div className="chat-messages" ref={messageListRef} aria-live="polite">
+          <div className="rg-ai-welcome-strip">
+            <Sparkles size={14} />
+            <span>Find better tech at better value.</span>
+          </div>
+
+          <div
+            className="rg-ai-messages"
+            ref={messageListRef}
+            aria-live="polite"
+            aria-relevant="additions"
+          >
             {messages.map((message) => (
-              <article className={`chat-message chat-message-${message.from}`} key={message.id}>
-                <p>{message.text}</p>
-                {message.link && (
-                  <Link href={message.link.href} className="chat-action" onClick={() => setIsOpen(false)}>
-                    {message.link.label}<ArrowRight aria-hidden="true" size={14} />
-                  </Link>
+              <div
+                key={message.id}
+                className={`rg-ai-message-row rg-ai-${message.role}`}
+              >
+                {message.role === 'assistant' && (
+                  <span className="rg-ai-message-avatar">
+                    <Bot size={15} />
+                  </span>
                 )}
-              </article>
+
+                <div className="rg-ai-message-content">
+                  {message.parts.map((part, index) => {
+                    if (part.type === 'text') {
+                      return (
+                        <div
+                          className="rg-ai-message-bubble"
+                          key={`${message.id}-text-${index}`}
+                        >
+                          {part.text}
+                        </div>
+                      )
+                    }
+
+                    const toolPart = part as unknown as {
+                      type: string
+                      state?: string
+                      output?: ProductSearchOutput
+                    }
+
+                    if (
+                      toolPart.type === 'tool-searchProducts' &&
+                      toolPart.state === 'output-available' &&
+                      toolPart.output
+                    ) {
+                      return (
+                        <ProductResults
+                          key={`${message.id}-products-${index}`}
+                          output={toolPart.output}
+                        />
+                      )
+                    }
+
+                    if (
+                      toolPart.type === 'tool-searchProducts' &&
+                      toolPart.state !== 'output-available'
+                    ) {
+                      return (
+                        <div
+                          className="rg-ai-tool-loading"
+                          key={`${message.id}-loading-${index}`}
+                        >
+                          <LoaderCircle size={15} />
+                          Finding matching gadgets...
+                        </div>
+                      )
+                    }
+
+                    return null
+                  })}
+                </div>
+              </div>
             ))}
+
+            {isLoading && (
+              <div className="rg-ai-typing">
+                <span />
+                <span />
+                <span />
+                <small>RE:GEARBAY is thinking...</small>
+              </div>
+            )}
+
+            {error && (
+              <div className="rg-ai-error">
+                Sorry, I couldn't connect right now. Please try again.
+              </div>
+            )}
           </div>
 
           {messages.length === 1 && (
-            <div className="chat-suggestions" aria-label="Suggested questions">
-              {suggestions.map((suggestion) => (
-                <button key={suggestion} type="button" onClick={() => sendMessage(suggestion)}>{suggestion}</button>
+            <div className="rg-ai-suggestions">
+              <span>TRY ASKING</span>
+              {SUGGESTIONS.map((suggestion) => (
+                <button
+                  key={suggestion}
+                  type="button"
+                  disabled={isLoading}
+                  onClick={() => submitMessage(suggestion)}
+                >
+                  {suggestion}
+                  <ArrowRight size={13} />
+                </button>
               ))}
             </div>
           )}
 
-          <form className="chat-compose" onSubmit={handleSubmit}>
-            <label className="sr-only" htmlFor="marketplace-chat-input">Ask the RE:GEAR guide</label>
-            <input id="marketplace-chat-input" value={input} onChange={(event) => setInput(event.target.value)} placeholder="Ask us anything..." maxLength={300} />
-            <button type="submit" aria-label="Send message" disabled={!input.trim()}><Send aria-hidden="true" size={16} /></button>
+          <form className="rg-ai-compose" onSubmit={handleSubmit}>
+            <input
+              value={input}
+              onChange={(event) => setInput(event.target.value)}
+              placeholder="Ask about gadgets, prices..."
+              maxLength={1000}
+              aria-label="Message RE:GEARBAY assistant"
+            />
+
+            {isLoading ? (
+              <button
+                type="button"
+                onClick={stop}
+                className="rg-ai-send-button rg-ai-stop-button"
+                aria-label="Stop response"
+              >
+                <X size={17} />
+              </button>
+            ) : (
+              <button
+                type="submit"
+                className="rg-ai-send-button"
+                disabled={!input.trim()}
+                aria-label="Send message"
+              >
+                <Send size={17} />
+              </button>
+            )}
           </form>
-          <p className="chat-disclaimer">Helpful marketplace guidance, not live support.</p>
+
+          <div className="rg-ai-disclaimer">
+            AI responses may occasionally be inaccurate. Verify listing details
+            with the seller before buying.
+          </div>
         </section>
       )}
 
       <button
         type="button"
-        className={`chat-launcher${isOpen ? ' chat-launcher-open' : ''}`}
-        aria-label={isOpen ? 'Close RE:GEAR chat' : 'Chat with RE:GEAR'}
+        className={`rg-ai-launcher${isOpen ? ' is-open' : ''}`}
+        aria-label={isOpen ? 'Close RE:GEARBAY assistant' : 'Chat with RE:GEARBAY'}
         aria-expanded={isOpen}
-        onClick={() => setIsOpen((open) => !open)}
+        onClick={() => setIsOpen((current) => !current)}
       >
-        {isOpen ? <X aria-hidden="true" size={21} /> : <MessageCircle aria-hidden="true" size={21} />}
-        <span>{isOpen ? 'Close' : 'Need a hand?'}</span>
+        {isOpen ? (
+          <X size={23} />
+        ) : (
+          <>
+<Cog size={24} className="rg-ai-gear-icon" />           
+ <span>Gear AI</span>
+            <span className="rg-ai-launcher-sparkle">
+              <Sparkles size={12} />
+            </span>
+          </>
+        )}
       </button>
     </aside>
   )

@@ -3,6 +3,7 @@ import Link from 'next/link'
 import { ArrowUpRight, BadgeCheck, MapPin } from 'lucide-react'
 import type { ProductView } from '@/lib/products'
 import { ProductConditionInfo } from '@/components/product-condition-info'
+import { ProductActions } from '@/components/product-actions'
 
 const rupees = new Intl.NumberFormat('en-IN', {
   style: 'currency',
@@ -19,9 +20,8 @@ export function ProductCard({
   isSelected?: boolean
   onCompare?: (id: string) => void
 }) {
-  const recentlyAdded =
-    Date.now() - new Date(product.createdAt).getTime() <
-    7 * 24 * 60 * 60 * 1000
+  const ageSinceListed = Date.now() - new Date(product.createdAt).getTime()
+  const recentlyAdded = ageSinceListed >= 0 && ageSinceListed < 2 * 24 * 60 * 60 * 1000
 
   return (
     <article className="product-card">
@@ -78,7 +78,11 @@ export function ProductCard({
               {rupees.format(product.compareAtPrice)}
             </span>
           )}
+          {product.compareAtPrice !== null && product.compareAtPrice > product.price && (
+            <span className="discount-badge">Save {Math.round((1 - product.price / product.compareAtPrice) * 100)}%</span>
+          )}
         </div>
+        <ProductActions product={product} compact />
         {product.status === 'out_of_stock' && <p className="product-unavailable-note">Currently unavailable</p>}
 
         {product.sellerName && (

@@ -6,7 +6,7 @@ export function SiteFooter() {
     <footer className="site-footer" id="contact">
       <div className="footer-main">
         <div className="footer-brand-column">
-          <Link href="/" className="footer-brand">RE<span>:</span>GEAR</Link>
+          <Link href="/" className="footer-brand">RE<span>:</span>GEARBAY</Link>
           <p>Better tech. Better value.</p>
           <span className="footer-local"><MapPin aria-hidden="true" size={14} /> Bengaluru, Karnataka</span>
         </div>
@@ -22,17 +22,17 @@ export function SiteFooter() {
           <Link href="/sell">Sell your gadget</Link>
           <Link href="/my-rentals">My rental requests</Link>
           <Link href="/sign-in">Login or create account</Link>
-          <Link href="/#contact">Contact RE:GEAR</Link>
+          <Link href="/#contact">Contact regearbay</Link>
         </nav>
-        <nav className="footer-link-column" aria-label="About RE:GEAR">
-          <strong>RE:GEAR</strong>
+        <nav className="footer-link-column" aria-label="About regearbay">
+          <strong>regearbay</strong>
           <Link href="/#about">About us</Link>
           <Link href="/privacy">Privacy policy</Link>
           <Link href="/terms">Terms and conditions</Link>
         </nav>
       </div>
       <div className="footer-bottom">
-        <span>© {new Date().getFullYear()} RE:GEAR. A better second life for good tech.</span>
+        <span>© {new Date().getFullYear()} regearbay. A better second life for good tech.</span>
         <Link href="/#catalog">Made for local finds <ArrowUpRight aria-hidden="true" size={14} /></Link>
       </div>
     </footer>

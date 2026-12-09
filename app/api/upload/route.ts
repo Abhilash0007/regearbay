@@ -4,32 +4,13 @@ import { NextResponse, type NextRequest } from 'next/server'
 import { isAdminEmail } from '@/lib/access'
 import { auth } from '@/lib/auth'
 import { getDatabaseConfigurationError } from '@/lib/db/config'
+import { hasValidRequestOrigin } from '@/lib/request-origin'
 
 const extensions: Record<string, string> = {
   'image/avif': 'avif',
   'image/jpeg': 'jpg',
   'image/png': 'png',
   'image/webp': 'webp',
-}
-
-function hasValidRequestOrigin(request: NextRequest) {
-  const origin = request.headers.get('origin')
-  const forwardedProtocol = request.headers.get('x-forwarded-proto')?.split(',')[0].trim()
-  const protocol = forwardedProtocol || request.nextUrl.protocol.slice(0, -1)
-  const host =
-    request.headers.get('x-forwarded-host')?.split(',')[0].trim() ||
-    request.headers.get('host') ||
-    request.nextUrl.host
-
-  if (!origin || !host || (protocol !== 'http' && protocol !== 'https')) return false
-
-  try {
-    const originUrl = new URL(origin)
-    const expectedOrigin = new URL(`${protocol}://${host}`).origin
-    return originUrl.origin === origin && originUrl.origin === expectedOrigin
-  } catch {
-    return false
-  }
 }
 
 export async function POST(request: NextRequest) {

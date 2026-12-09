@@ -7,11 +7,19 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "db:migrate:camera-rentals": "node scripts/migrate-camera-rentals.mjs"
+    "db:migrate:camera-rentals": "node scripts/migrate-camera-rentals.mjs",
+    "db:migrate:nationwide-shipping": "node scripts/migrate-nationwide-shipping.mjs",
+    "db:migrate:product-inventory": "node scripts/migrate-product-inventory.mjs",
+    "db:migrate:shopping-lists": "node scripts/migrate-shopping-lists.mjs",
+    "db:migrate:product-specifications": "node scripts/migrate-product-specifications.mjs",
+    "db:migrate:product-videos": "node scripts/migrate-product-videos.mjs",
+    "db:migrate:product-trust-and-questions": "node scripts/migrate-product-trust-and-questions.mjs"
   },
   "dependencies": {
     "@ai-sdk/google": "^4.0.126",
+    "@ai-sdk/react": "^4.0.196",
     "@base-ui/react": "^1.5.0",
+    "@next/third-parties": "^16.5.1",
     "@vercel/analytics": "1.6.1",
     "@vercel/blob": "^2.9.0",
     "@vercel/connect": "^2.9.5",

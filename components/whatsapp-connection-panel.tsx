@@ -31,9 +31,9 @@ export function WhatsAppConnectionPanel({ status }: { status: WhatsAppConnection
       <div className="whatsapp-connection-copy">
         <p className="section-kicker">MESSAGING</p>
         <h2 id="whatsapp-connection-title">WhatsApp notifications</h2>
-        {status === 'connected' && <p>Vercel Connect is ready for seller submission alerts. New submissions will also appear in store notifications.</p>}
-        {status === 'authorization_required' && <p>Authorize the admin account to send new seller submission alerts through WhatsApp.</p>}
-        {status === 'missing_configuration' && <p>Add the WhatsApp sender ID, admin recipient, and approved template settings in project variables to enable delivery.</p>}
+        {status === 'connected' && <p>Vercel Connect is ready for seller submission alerts. For payment alerts, configure approved templates with one body variable: WHATSAPP_PAYMENT_SUCCESS_TEMPLATE_NAME and WHATSAPP_PAYMENT_FAILURE_TEMPLATE_NAME.</p>}
+        {status === 'authorization_required' && <p>Authorize the admin account to send seller submission and payment outcome alerts through WhatsApp.</p>}
+        {status === 'missing_configuration' && <p>Configure WHATSAPP_PHONE_NUMBER_ID, WHATSAPP_ADMIN_RECIPIENT, WHATSAPP_TEMPLATE_NAME and approved WHATSAPP_PAYMENT_SUCCESS_TEMPLATE_NAME / WHATSAPP_PAYMENT_FAILURE_TEMPLATE_NAME templates in project variables. Online payment alerts also require RAZORPAY_KEY_ID, RAZORPAY_KEY_SECRET and RAZORPAY_WEBHOOK_SECRET.</p>}
         {status === 'unavailable' && <p>The WhatsApp connection could not be checked. Seller submissions will remain visible in store notifications.</p>}
         {error && <p className="whatsapp-connection-error" role="alert">{error}</p>}
       </div>

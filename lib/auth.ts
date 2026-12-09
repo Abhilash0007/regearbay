@@ -1,6 +1,13 @@
 import { betterAuth } from 'better-auth'
+import { APIError, createAuthMiddleware } from 'better-auth/api'
 import { Resend } from 'resend'
 import { pool } from '@/lib/db'
+import {
+  meetsPasswordPolicy,
+  PASSWORD_MAX_LENGTH,
+  PASSWORD_MIN_LENGTH,
+  PASSWORD_POLICY_MESSAGE,
+} from '@/lib/password-policy'
 
 const developmentPreviewOrigin = 'https://second-hand-gadget-marketplace-bb29125df45d3756.v0.build'
 
@@ -17,14 +24,16 @@ export const auth = betterAuth({
   emailAndPassword: {
     enabled: true,
     autoSignIn: true,
+    minPasswordLength: PASSWORD_MIN_LENGTH,
+    maxPasswordLength: PASSWORD_MAX_LENGTH,
     sendResetPassword: async ({ user, url }) => {
       const apiKey = process.env.RESEND_API_KEY
       const emailDomain = process.env.RESEND_EMAIL_DOMAIN
       const fromAddress =
         process.env.NODE_ENV === 'development'
-          ? 'RE:GEAR <onboarding@resend.dev>'
+          ? 'regearbay <onboarding@resend.dev>'
           : emailDomain
-            ? `RE:GEAR <no-reply@${emailDomain}>`
+            ? `regearbay <no-reply@${emailDomain}>`
             : null
 
       if (!apiKey || !fromAddress) {
@@ -44,9 +53,9 @@ export const auth = betterAuth({
         const { error } = await resend.emails.send({
           from: fromAddress,
           to: [user.email],
-          subject: 'Reset your RE:GEAR password',
-          text: `We received a request to reset your RE:GEAR password. Open this link to choose a new password: ${url}\n\nIf you didn’t request this, you can safely ignore this email.`,
-          html: `<p>We received a request to reset your RE:GEAR password.</p><p><a href="${safeUrl}">Choose a new password</a></p><p>If you didn’t request this, you can safely ignore this email.</p>`,
+          subject: 'Reset your regearbay password',
+          text: `We received a request to reset your regearbay password. Open this link to choose a new password: ${url}\n\nIf you didn’t request this, you can safely ignore this email.`,
+          html: `<p>We received a request to reset your regearbay password.</p><p><a href="${safeUrl}">Choose a new password</a></p><p>If you didn’t request this, you can safely ignore this email.</p>`,
         })
 
         if (error) throw new Error(error.message)
@@ -58,6 +67,23 @@ export const auth = betterAuth({
         throw new Error('Password reset email could not be sent.')
       }
     },
+  },
+  hooks: {
+    before: createAuthMiddleware(async (ctx) => {
+      const path = ctx.path.replace(/\/+$/, '')
+      const password = path.endsWith('/sign-up/email')
+        ? ctx.body.password
+        : ['/reset-password', '/change-password', '/set-password'].some((endpoint) => path.endsWith(endpoint))
+          ? ctx.body.newPassword
+          : undefined
+
+      if (typeof password === 'string' && !meetsPasswordPolicy(password)) {
+        throw APIError.from('BAD_REQUEST', {
+          code: 'PASSWORD_POLICY',
+          message: PASSWORD_POLICY_MESSAGE,
+        })
+      }
+    }),
   },
   trustedOrigins: [
     ...(process.env.NODE_ENV === 'development'

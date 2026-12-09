@@ -1,83 +1,230 @@
+
 'use client'
 
 import Link from 'next/link'
-import { ArrowUpRight, ChevronDown, MapPin, Menu, PackageCheck, Search, UserRound, X } from 'lucide-react'
-import { useState } from 'react'
+import {
+  ArrowUpRight,
+  ChevronDown,
+  Heart,
+  LogOut,
+  Menu,
+  PackageCheck,
+  Play,
+  Search,
+  ShoppingCart,
+  Store,
+  UserRound,
+  X,
+  Smartphone,
+  Laptop,
+  Camera,
+  Gamepad2,
+  Tablet,
+  Headphones,
+} from 'lucide-react'
+import { useEffect, useState } from 'react'
+import { usePathname } from 'next/navigation'
 import { useSession, signOut } from '@/lib/auth-client'
 import { LanguageSwitcher } from '@/components/language-switcher'
 import { categoryPath, marketplaceCategories } from '@/lib/category-pages'
+import { useShop } from '@/components/shop-provider'
+
+const categoryIcons = [
+  Smartphone,
+  Laptop,
+  Camera,
+  Gamepad2,
+  Tablet,
+  Headphones,
+]
 
 export function SiteHeader({ isAdminUser = false }: { isAdminUser?: boolean }) {
+  const pathname = usePathname()
   const { data: session } = useSession()
+  const { cartCount, wishlistCount } = useShop()
   const [menuOpen, setMenuOpen] = useState(false)
+  const [isScrolled, setIsScrolled] = useState(false)
 
+useEffect(() => {
+  let ticking = false
+
+  const handleScroll = () => {
+    if (ticking) return
+
+    ticking = true
+
+    window.requestAnimationFrame(() => {
+      const nextScrolled = window.scrollY > 80
+
+      setIsScrolled((current) =>
+        current === nextScrolled ? current : nextScrolled
+      )
+
+      ticking = false
+    })
+  }
+
+  handleScroll()
+
+  window.addEventListener('scroll', handleScroll, { passive: true })
+
+  return () => {
+    window.removeEventListener('scroll', handleScroll)
+  }
+}, [])
+
+  const isVideoPage = pathname === '/videos' || pathname.startsWith('/videos/')
+  const isRentalsPage = pathname === '/rentals' || pathname.startsWith('/rentals/')
+  const isShopPage =
+    pathname === '/' ||
+    pathname.startsWith('/category/') ||
+    pathname.startsWith('/products/')
+  const isProductPage = pathname.startsWith('/products/')
+  const isAdminPage = pathname === '/admin' || pathname.startsWith('/admin/')
   function handleSignOut() {
     setMenuOpen(false)
     void signOut({ fetchOptions: { onSuccess: () => window.location.assign('/') } })
   }
 
+  function renderCategories(className: string) {
+    return (
+      <div className={`${className}${isScrolled ? ' is-scrolled' : ''}`}>
+        {marketplaceCategories.map((category, index) => {
+          const Icon = categoryIcons[index % categoryIcons.length]
+
+          return (
+            <Link
+              key={category.slug}
+              href={categoryPath(category)}
+              className="m-hdr-category-item"
+            >
+              <span className="m-hdr-category-icon">
+                <Icon size={21} strokeWidth={1.8} aria-hidden="true" />
+              </span>
+              <span className="m-hdr-category-name">{category.name}</span>
+            </Link>
+          )
+        })}
+      </div>
+    )
+  }
+
   return (
     <header className="site-header m-hdr">
       <div className="m-hdr-container">
-        {/* ROW 1: Logo + Search + Login & Gold Sell */}
+
+        {/* ROW 1: Original Logo + Search + Actions */}
         <div className="m-hdr-inner">
           <div className="m-hdr-brand-group">
-            <Link href="/" className="m-hdr-brand" aria-label="Re:Gear home">
-              <img className="m-hdr-logo-img" src="/categories/logo2.png" alt="ReGear Logo" />
-              <span className="m-hdr-wordmark">
-                <strong>
-                  RE<span>:</span>GEARBAY
-                </strong>
-                <small>
-                  <MapPin size={11} aria-hidden="true" /> Bengaluru
-                </small>
-              </span>
+            <Link href="/" className="m-hdr-brand" aria-label="regearbay home">
+              <img className="m-hdr-logo-img" src="/categories/logo5.png" alt="ReGear Logo" />
+              <span className="m-hdr-wordmark"></span>
             </Link>
           </div>
 
-          <form action="/" method="get" className="m-hdr-search" role="search">
-            <Search className="m-hdr-search-ico" aria-hidden="true" size={16} />
-            <label className="sr-only" htmlFor="header-search-input">
-              Search gadgets
-            </label>
-            <input
-              id="header-search-input"
-              type="search"
-              name="q"
-              placeholder="Search iPhones, MacBooks, cameras..."
-            />
-            <button type="submit" className="m-hdr-search-btn" aria-label="Search">
-              Go
-            </button>
-          </form>
+          <div className="m-hdr-mobile-search-row">
+            <form action="/" method="get" className="m-hdr-search" role="search">
+              <Search className="m-hdr-search-ico" aria-hidden="true" size={16} />
+              <label className="sr-only" htmlFor="header-search-input">
+                Search gadgets
+              </label>
+              <input
+                id="header-search-input"
+                type="search"
+                name="q"
+                placeholder="Search iPhones, MacBooks, cameras..."
+              />
+              <button type="submit" className="m-hdr-search-btn" aria-label="Search">
+                Go
+              </button>
+            </form>
+
+            <div className="m-hdr-mode-tabs m-hdr-mobile-mode-tabs" aria-label="Choose a site section">
+              <Link
+                className={!isVideoPage ? 'is-active' : ''}
+                href="/"
+                aria-current={!isVideoPage ? 'page' : undefined}
+              >
+                Shop
+              </Link>
+              <Link
+                className={isVideoPage ? 'is-active' : ''}
+                href="/videos"
+                aria-current={isVideoPage ? 'page' : undefined}
+              >
+                <Play size={12} fill="currentColor" aria-hidden="true" /> Videos
+              </Link>
+            </div>
+          </div>
 
           <div className="m-hdr-actions">
+            <Link
+              className={`m-hdr-shop-btn${cartCount ? ' has-items' : ''}`}
+              href="/cart"
+              aria-label={`Cart, ${cartCount} ${cartCount === 1 ? 'item' : 'items'}`}
+              title="Cart"
+            >
+              <ShoppingCart size={17} aria-hidden="true" />
+              <span className="m-hdr-shop-label">Cart</span>
+              {cartCount > 0 && (
+                <span key={cartCount} className="m-hdr-shop-count" aria-hidden="true">
+                  {cartCount > 99 ? '99+' : cartCount}
+                </span>
+              )}
+            </Link>
+
+            <Link
+              className={`m-hdr-shop-btn${wishlistCount ? ' has-items' : ''}`}
+              href="/wishlist"
+              aria-label={`Wishlist, ${wishlistCount} ${wishlistCount === 1 ? 'saved item' : 'saved items'}`}
+              title="Wishlist"
+            >
+              <Heart size={17} aria-hidden="true" />
+              <span className="m-hdr-shop-label">Wishlist</span>
+              {wishlistCount > 0 && (
+                <span key={wishlistCount} className="m-hdr-shop-count" aria-hidden="true">
+                  {wishlistCount > 99 ? '99+' : wishlistCount}
+                </span>
+              )}
+            </Link>
+
             <div className="m-hdr-lang">
               <LanguageSwitcher />
             </div>
 
             {session?.user ? (
-              <Link
-                className="m-hdr-pill-btn"
-                href={isAdminUser ? '/admin' : '/my-listings'}
-                aria-label={isAdminUser ? 'Open store management' : 'Open my listings'}
-              >
-                <UserRound size={15} aria-hidden="true" />
-                <span className="m-hdr-hide-xs">
-                  {session.user.name?.trim() || session.user.email?.split('@')[0] || 'Account'}
-                </span>
-              </Link>
+              <>
+                <Link
+                  className="m-hdr-pill-btn"
+                  href={isAdminUser ? '/admin' : '/my-listings'}
+                  aria-label={isAdminUser ? 'Open store management' : 'Open my listings'}
+                  title={session.user.name?.trim() || session.user.email?.split('@')[0] || 'Account'}
+                >
+                  <UserRound size={15} aria-hidden="true" />
+                  <span className="m-hdr-hide-xs">
+                    {session.user.name?.trim() || session.user.email?.split('@')[0] || 'Account'}
+                  </span>
+                </Link>
+
+                {isAdminUser && (
+                  <Link className="m-hdr-manage-btn" href="/admin">
+                    <Store size={15} aria-hidden="true" /> Manage store
+                  </Link>
+                )}
+
+                <button className="m-hdr-signout-btn" type="button" onClick={handleSignOut}>
+                  <LogOut size={15} aria-hidden="true" />
+                  <span>Sign out</span>
+                </button>
+              </>
             ) : (
-              <Link className="m-hdr-pill-btn" href="/sign-in">
+              <Link className="m-hdr-pill-btn" href="/sign-in" aria-label="Sign in to your account">
                 <UserRound size={15} aria-hidden="true" />
-                <span>Login</span>
+                <span className="m-hdr-hide-xs">Login</span>
               </Link>
             )}
 
-            <Link
-              className="m-hdr-sell-btn"
-              href={session?.user ? '/sell' : '/sign-in?next=%2Fsell'}
-            >
+            <Link className="m-hdr-sell-btn" href={session?.user ? '/sell' : '/sign-in?next=%2Fsell'}>
               <span>Sell</span>
               <ArrowUpRight size={14} aria-hidden="true" />
             </Link>
@@ -94,40 +241,58 @@ export function SiteHeader({ isAdminUser = false }: { isAdminUser?: boolean }) {
           </div>
         </div>
 
-        {/* ROW 2: Dedicated Second Line for Page Links */}
-        <nav className="m-hdr-nav-row" aria-label="Main navigation">
-          <Link href="/#catalog">Explore</Link>
-          <details className="m-hdr-category-menu">
-            <summary>Categories <ChevronDown size={14} aria-hidden="true" /></summary>
-            <div className="m-hdr-category-dropdown">
-              {marketplaceCategories.map((category) => (
-                <Link key={category.slug} href={categoryPath(category)}>{category.name}</Link>
-              ))}
-            </div>
-          </details>
-          <Link href="/rentals">Rentals</Link>
-          <Link href="/#how-it-works">How it works</Link>
+        {/* DESKTOP: Categories left, Shop / Videos / Rentals right */}
+        <div className="m-hdr-desktop-nav">
+{renderCategories('m-hdr-category-scroll')}
+          <nav className="m-hdr-mode-tabs m-hdr-desktop-mode-tabs" aria-label="Main navigation">
+            <Link className={isShopPage ? 'is-active' : ''} href="/">
+              Shop
+            </Link>
+            <Link className={isVideoPage ? 'is-active' : ''} href="/videos">
+              <Play size={12} fill="currentColor" aria-hidden="true" /> Videos
+            </Link>
+            <Link className={isRentalsPage ? 'is-active' : ''} href="/rentals">
+              Rentals
+            </Link>
+          </nav>
+        </div>
+
+        <nav
+          className={`m-hdr-mobile-category-row${isProductPage || isAdminPage ? ' m-hdr-hide-category-row' : ''}`}
+          aria-label="Product categories"
+        >
+          {renderCategories('m-hdr-mobile-category-scroll')}
         </nav>
       </div>
 
-      {/* Mobile Slide-Down Drawer */}
+      {/* Original Mobile Drawer */}
       {menuOpen && (
         <nav className="mobile-nav m-hdr-drawer" aria-label="Mobile navigation">
           <div className="m-hdr-drawer-top">
             <span>Menu</span>
             <LanguageSwitcher />
           </div>
+
           <Link href="/#catalog" onClick={() => setMenuOpen(false)}>Explore gadgets</Link>
           <Link href="/rentals" onClick={() => setMenuOpen(false)}>Rent a GoPro</Link>
+
           <details className="m-hdr-mobile-categories">
             <summary>Shop by category <ChevronDown size={15} aria-hidden="true" /></summary>
             <div>
               {marketplaceCategories.map((category) => (
-                <Link key={category.slug} href={categoryPath(category)} onClick={() => setMenuOpen(false)}>{category.name}</Link>
+                <Link
+                  key={category.slug}
+                  href={categoryPath(category)}
+                  onClick={() => setMenuOpen(false)}
+                >
+                  {category.name}
+                </Link>
               ))}
             </div>
           </details>
+
           <Link href="/#how-it-works" onClick={() => setMenuOpen(false)}>How it works</Link>
+
           {isAdminUser ? (
             <Link href="/admin" onClick={() => setMenuOpen(false)}>
               <PackageCheck size={16} /> Manage store
@@ -140,11 +305,13 @@ export function SiteHeader({ isAdminUser = false }: { isAdminUser?: boolean }) {
               Sell your gadget
             </Link>
           )}
+
           {!session?.user && (
             <Link href="/sign-in" onClick={() => setMenuOpen(false)}>
               Login / Create account
             </Link>
           )}
+
           {session?.user && (
             <>
               {!isAdminUser && (
@@ -152,6 +319,9 @@ export function SiteHeader({ isAdminUser = false }: { isAdminUser?: boolean }) {
                   <PackageCheck size={16} /> My listings
                 </Link>
               )}
+              <Link href="/my-orders" onClick={() => setMenuOpen(false)}>
+                <PackageCheck size={16} /> My orders
+              </Link>
               {!isAdminUser && (
                 <Link href="/my-rentals" onClick={() => setMenuOpen(false)}>
                   <PackageCheck size={16} /> My rentals

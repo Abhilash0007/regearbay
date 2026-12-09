@@ -1,12 +1,12 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { useRef, type PointerEvent, type WheelEvent } from 'react'
+import { useRef, type PointerEvent } from 'react'
 import { Maximize2, X, ZoomIn, ZoomOut } from 'lucide-react'
 
 type Point = { x: number; y: number }
 type Gesture = {
-  type: 'pan' | 'pinch'
+  type: 'pan' | 'pinch' | 'swipe'
   startZoom: number
   startDistance: number
   startMidpoint: Point
@@ -22,6 +22,8 @@ export function ProductGallery({ title, images }: { title: string; images: strin
   const pointers = useRef(new Map<number, Point>())
   const gesture = useRef<Gesture | null>(null)
   const movedDuringGesture = useRef(false)
+  const galleryImageRef = useRef<HTMLButtonElement>(null)
+  const lightboxImageRef = useRef<HTMLImageElement>(null)
 
   useEffect(() => {
     if (!isExpanded) return
@@ -38,10 +40,34 @@ export function ProductGallery({ title, images }: { title: string; images: strin
     }
   }, [isExpanded])
 
+  useEffect(() => {
+    function handleWheel(event: globalThis.WheelEvent) {
+      if (event.cancelable) event.preventDefault()
+      setZoom((current) => {
+        const next = Math.min(3, Math.max(1, current + (event.deltaY < 0 ? 0.25 : -0.25)))
+        if (next === 1) setPosition({ x: 0, y: 0 })
+        return next
+      })
+    }
+
+    const targets: HTMLElement[] = []
+    if (galleryImageRef.current) targets.push(galleryImageRef.current)
+    if (lightboxImageRef.current) targets.push(lightboxImageRef.current)
+    targets.forEach((target) => target.addEventListener('wheel', handleWheel, { passive: false }))
+    return () => targets.forEach((target) => target.removeEventListener('wheel', handleWheel))
+  }, [isExpanded])
+
   function selectImage(image: string) {
     setActiveImage(image)
     setZoom(1)
     setPosition({ x: 0, y: 0 })
+  }
+
+  function showAdjacentImage(direction: number) {
+    if (images.length < 2) return
+    const currentIndex = images.indexOf(activeImage)
+    const nextIndex = (currentIndex + direction + images.length) % images.length
+    selectImage(images[nextIndex])
   }
 
   function getPointerDistance() {
@@ -84,7 +110,14 @@ export function ProductGallery({ title, images }: { title: string; images: strin
         startPosition: position,
       }
     } else {
-      gesture.current = null
+      gesture.current = event.pointerType === 'mouse' ? null : {
+        type: 'swipe',
+        startZoom: zoom,
+        startDistance: 1,
+        startMidpoint: { x: event.clientX, y: event.clientY },
+        lastPoint: { x: event.clientX, y: event.clientY },
+        startPosition: position,
+      }
     }
   }
 
@@ -112,6 +145,13 @@ export function ProductGallery({ title, images }: { title: string; images: strin
       return
     }
 
+    if (activeGesture.type === 'swipe') {
+      if (Math.hypot(event.clientX - activeGesture.startMidpoint.x, event.clientY - activeGesture.startMidpoint.y) > 8) {
+        movedDuringGesture.current = true
+      }
+      return
+    }
+
     if (activeGesture.type === 'pan' && zoom > 1) {
       const deltaX = event.clientX - activeGesture.lastPoint.x
       const deltaY = event.clientY - activeGesture.lastPoint.y
@@ -122,6 +162,7 @@ export function ProductGallery({ title, images }: { title: string; images: strin
   }
 
   function handlePointerUp(event: PointerEvent<HTMLElement>) {
+    const activeGesture = gesture.current
     pointers.current.delete(event.pointerId)
     if (pointers.current.size === 1 && zoom > 1) {
       const [remaining] = Array.from(pointers.current.values())
@@ -134,20 +175,19 @@ export function ProductGallery({ title, images }: { title: string; images: strin
         startPosition: position,
       }
     } else if (pointers.current.size === 0) {
+      if (activeGesture?.type === 'swipe') {
+        const deltaX = event.clientX - activeGesture.startMidpoint.x
+        const deltaY = event.clientY - activeGesture.startMidpoint.y
+        if (Math.abs(deltaX) > 45 && Math.abs(deltaX) > Math.abs(deltaY)) {
+          movedDuringGesture.current = true
+          showAdjacentImage(deltaX < 0 ? 1 : -1)
+        }
+      }
       gesture.current = null
       if (movedDuringGesture.current) {
         window.setTimeout(() => { movedDuringGesture.current = false }, 0)
       }
     }
-  }
-
-  function handleWheel(event: WheelEvent<HTMLElement>) {
-    event.preventDefault()
-    setZoom((current) => {
-      const next = Math.min(3, Math.max(1, current + (event.deltaY < 0 ? 0.25 : -0.25)))
-      if (next === 1) setPosition({ x: 0, y: 0 })
-      return next
-    })
   }
 
   function getImageStyle() {
@@ -184,8 +224,8 @@ export function ProductGallery({ title, images }: { title: string; images: strin
   return (
     <div className="product-gallery">
       <div className="gallery-main">
-        <button type="button" className="gallery-image-open" aria-label={`Open ${title} image fullscreen`} onClick={handleMainImageClick}
-          onPointerDown={handlePointerDown} onPointerMove={handlePointerMove} onPointerUp={handlePointerUp} onPointerCancel={handlePointerUp} onWheel={handleWheel}>
+        <button ref={galleryImageRef} type="button" className="gallery-image-open" aria-label={`Open ${title} image fullscreen`} onClick={handleMainImageClick}
+          onPointerDown={handlePointerDown} onPointerMove={handlePointerMove} onPointerUp={handlePointerUp} onPointerCancel={handlePointerUp}>
           <img src={activeImage} alt={title} style={getImageStyle()} draggable={false} />
         </button>
         {renderZoomControls()}
@@ -195,8 +235,8 @@ export function ProductGallery({ title, images }: { title: string; images: strin
       {isExpanded && (
         <div className="gallery-lightbox" role="dialog" aria-modal="true" aria-label={`${title} image viewer`} onClick={() => setIsExpanded(false)}>
           <button type="button" className="gallery-lightbox-close" aria-label="Close image viewer" onClick={() => setIsExpanded(false)}><X aria-hidden="true" size={22} /></button>
-          <img src={activeImage} alt={title} style={getImageStyle()} draggable={false} onClick={(event) => event.stopPropagation()}
-            onPointerDown={handlePointerDown} onPointerMove={handlePointerMove} onPointerUp={handlePointerUp} onPointerCancel={handlePointerUp} onWheel={handleWheel} />
+          <img ref={lightboxImageRef} src={activeImage} alt={title} style={getImageStyle()} draggable={false} onClick={(event) => event.stopPropagation()}
+            onPointerDown={handlePointerDown} onPointerMove={handlePointerMove} onPointerUp={handlePointerUp} onPointerCancel={handlePointerUp} />
           <div onClick={(event) => event.stopPropagation()}>{renderZoomControls()}</div>
         </div>
       )}

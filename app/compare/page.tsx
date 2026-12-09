@@ -4,7 +4,7 @@ import { getCurrentSession, isAdminEmail } from '@/lib/access'
 import { getDatabaseConfigurationError } from '@/lib/db/config'
 
 export const metadata = {
-  title: 'Compare Gadgets | RE:GEAR',
+  title: 'Compare Gadgets | regearbay',
   description: 'Compare pre-owned gadgets and get AI-powered buying guidance.',
 }
 

@@ -25,7 +25,7 @@ export default async function MyRentalsPage() {
     <main className="my-rentals-page">
       <SiteHeader />
       <section className="my-rentals-shell">
-        <p className="section-kicker">YOUR RE:GEAR ACCOUNT</p>
+        <p className="section-kicker">YOUR regearbay ACCOUNT</p>
         <h1>My rental requests.</h1>
         <p className="my-rentals-lead">Track your camera rental requests and pickup details.</p>
         {bookings.length ? <div className="my-rental-list">{bookings.map((booking) => (
