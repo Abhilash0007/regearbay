@@ -392,13 +392,7 @@ export function MarketplaceChat() {
         {isOpen ? (
           <X size={23} />
         ) : (
-          <>
-<Cog size={24} className="rg-ai-gear-icon" />           
- <span>Gear AI</span>
-            <span className="rg-ai-launcher-sparkle">
-              <Sparkles size={12} />
-            </span>
-          </>
+        <Cog size={27} className="rg-ai-gear-icon" />
         )}
       </button>
     </aside>

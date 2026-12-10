@@ -1,6 +1,6 @@
 
 import Link from 'next/link'
-import { ArrowUpRight, BadgeCheck, MapPin } from 'lucide-react'
+import { BadgeCheck, MapPin, ArrowUpRight } from 'lucide-react'
 import type { ProductView } from '@/lib/products'
 import { ProductConditionInfo } from '@/components/product-condition-info'
 import { ProductActions } from '@/components/product-actions'
@@ -20,101 +20,138 @@ export function ProductCard({
   isSelected?: boolean
   onCompare?: (id: string) => void
 }) {
-  const ageSinceListed = Date.now() - new Date(product.createdAt).getTime()
-  const recentlyAdded = ageSinceListed >= 0 && ageSinceListed < 2 * 24 * 60 * 60 * 1000
+  const ageSinceListed =
+    Date.now() - new Date(product.createdAt).getTime()
+
+  const recentlyAdded =
+    ageSinceListed >= 0 &&
+    ageSinceListed < 2 * 24 * 60 * 60 * 1000
+
+  const discount =
+    product.compareAtPrice !== null &&
+    product.compareAtPrice > product.price
+      ? Math.round(
+          (1 - product.price / product.compareAtPrice) * 100,
+        )
+      : 0
 
   return (
-    <article className="product-card">
-      <Link
-        className="product-image-link"
-        href={`/products/${product.slug}`}
-        aria-label={`View ${product.title}`}
-      >
-        <div className="product-image-wrap">
-          <img
-            className="product-image"
-            src={product.images[0] || '/camera-hero.png'}
-            alt={product.title}
-            loading="lazy"
-          />
-          <span className="condition-badge">
-            <BadgeCheck aria-hidden="true" size={12} />
-            {product.condition}
-          </span>
-          {product.status === 'out_of_stock' && <span className="availability-badge">Out of stock</span>}
-          {(product.isFeatured || recentlyAdded) && (
-            <span className="featured-badge">
-              {product.isFeatured ? 'Featured' : 'Just listed'}
+    <article className="product-card rg-product-card">
+      <div className="rgpc-media">
+        <Link
+          className="rgpc-image-link"
+          href={`/products/${product.slug}`}
+          aria-label={`View ${product.title}`}
+        >
+          <div className="rgpc-image-wrap">
+            <img
+              className="rgpc-image"
+              src={product.images[0] || '/camera-hero.png'}
+              alt={product.title}
+              loading="lazy"
+            />
+          </div>
+        </Link>
+
+        <div className="rgpc-top-badges">
+          {product.isFeatured && (
+            <span className="rgpc-featured">
+              FEATURED
+            </span>
+          )}
+
+          {product.status === 'out_of_stock' && (
+            <span className="rgpc-stock">
+              SOLD OUT
+            </span>
+          )}
+
+          {!product.isFeatured && recentlyAdded && (
+            <span className="rgpc-new">
+              JUST LISTED
             </span>
           )}
         </div>
-      </Link>
 
-      <div className="product-card-body">
-        <div className="product-card-topline">
-          <div className="product-meta">
-            <span>{product.brand}</span>
-            <span className="meta-dot" />
-            <span>{product.category}</span>
-          </div>
+        <div className="rgpc-condition">
+          <BadgeCheck size={13} aria-hidden="true" />
+          <span>{product.condition}</span>
+        </div>
+
+        {/* <div className="rgpc-info">
           <ProductConditionInfo
             ownershipType={product.ownershipType}
             condition={product.condition}
             billAvailable={product.billAvailable}
             boxAvailable={product.boxAvailable}
           />
+        </div> */}
+      </div>
+
+      <div className="rgpc-content">
+        <div className="rgpc-meta">
+          <span>{product.brand}</span>
+          <span className="rgpc-meta-dot" />
+          <span>{product.category}</span>
         </div>
 
-        <Link className="product-title" href={`/products/${product.slug}`}>
+        <Link
+          className="rgpc-title"
+          href={`/products/${product.slug}`}
+        >
           {product.title}
         </Link>
 
-        <div className="price-row">
-          <span className="product-price">
-            {rupees.format(product.price)}
-          </span>
-          {product.compareAtPrice && (
-            <span className="compare-price">
-              {rupees.format(product.compareAtPrice)}
+        <div className="rgpc-price-area">
+          <div className="rgpc-price-line">
+            <span className="rgpc-price">
+              {rupees.format(product.price)}
+            </span>
+
+            {product.compareAtPrice !== null &&
+              product.compareAtPrice > product.price && (
+                <span className="rgpc-old-price">
+                  {rupees.format(product.compareAtPrice)}
+                </span>
+              )}
+          </div>
+
+          {discount > 0 && (
+            <span className="rgpc-discount">
+              {discount}% OFF
             </span>
           )}
-          {product.compareAtPrice !== null && product.compareAtPrice > product.price && (
-            <span className="discount-badge">Save {Math.round((1 - product.price / product.compareAtPrice) * 100)}%</span>
-          )}
         </div>
-        <ProductActions product={product} compact />
-        {product.status === 'out_of_stock' && <p className="product-unavailable-note">Currently unavailable</p>}
 
-        {product.sellerName && (
-          <p className="product-seller">
-            Listed by {product.sellerName}
+        <ProductActions product={product} compact />
+
+        {product.status === 'out_of_stock' && (
+          <p className="product-unavailable-note">
+            Currently unavailable
           </p>
         )}
 
-        <div className="product-card-bottom">
-          <span className="product-location">
-            <MapPin aria-hidden="true" size={13} />
-            {product.location || 'Bengaluru'}
+        {product.sellerName && (
+          <p className="rgpc-seller">
+            Seller: {product.sellerName}
+          </p>
+        )}
+
+        <div className="rgpc-footer">
+          <span className="rgpc-location">
+            <MapPin size={13} aria-hidden="true" />
+            <span>{product.location || 'Bengaluru'}</span>
           </span>
+
           <Link
             href={`/products/${product.slug}`}
-            className="card-arrow"
+            className="rgpc-details"
             aria-label={`See details for ${product.title}`}
           >
-            <ArrowUpRight aria-hidden="true" size={17} />
+            Details
+            <ArrowUpRight size={14} />
           </Link>
         </div>
-
-        {/* {onCompare && (
-          <button
-            type="button"
-            className="button button-light"
-            onClick={() => onCompare(product.id)}
-            aria-pressed={isSelected}
-          >
-            {isSelected ? '✓ Added to compare' : '+ Compare'}
-          </button>
-        )} */}
       </div>
     </article>
   )

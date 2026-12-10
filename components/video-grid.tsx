@@ -1,23 +1,65 @@
+
 import Link from 'next/link'
-import { MessageCircle, Play } from 'lucide-react'
+import { Heart, MessageCircle, Play } from 'lucide-react'
 import type { ProductVideoView } from '@/lib/videos'
+
+const rupees = new Intl.NumberFormat('en-IN', {
+  style: 'currency',
+  currency: 'INR',
+  maximumFractionDigits: 0,
+})
 
 export function VideoGrid({ videos }: { videos: ProductVideoView[] }) {
   return (
-    <div className="product-video-grid">
+    <div className="rg-video-grid">
       {videos.map((video) => (
-        <Link className="product-video-tile" href={`/videos/${video.id}`} key={video.id}>
-          <img
-            src={video.productImage || '/camera-hero.png'}
-            alt=""
-            loading="lazy"
-          />
-          <span className="product-video-play" aria-hidden="true"><Play size={18} fill="currentColor" /></span>
-          <span className="product-video-tile-caption">
-            <strong>{video.caption || video.productTitle}</strong>
-            <span><MessageCircle size={13} aria-hidden="true" /> {video.commentCount}</span>
-          </span>
-          <span className="sr-only">Watch video linked to {video.productTitle}</span>
+        <Link
+          className="rg-video-tile"
+          href={`/videos/${video.id}`}
+          key={video.id}
+          aria-label={`Watch ${video.productTitle}`}
+        >
+          <div className="rg-video-tile-media">
+            <video
+              src={video.videoUrl}
+              poster={video.productImage || '/camera-hero.png'}
+              muted
+              playsInline
+              preload="metadata"
+              aria-hidden="true"
+            />
+
+            <span className="rg-video-tile-play">
+              <Play size={19} fill="currentColor" />
+            </span>
+
+            <span className="rg-video-tile-label">PRODUCT VIDEO</span>
+          </div>
+
+          <div className="rg-video-tile-content">
+            <strong>{video.productTitle}</strong>
+
+            {video.caption && (
+              <p>{video.caption}</p>
+            )}
+
+            <div className="rg-video-tile-bottom">
+              <span className="rg-video-tile-price">
+                {rupees.format(video.productPrice)}
+              </span>
+
+              <span className="rg-video-tile-stats">
+                <span>
+                  <Heart size={13} />
+                  {video.likeCount}
+                </span>
+                <span>
+                  <MessageCircle size={13} />
+                  {video.commentCount}
+                </span>
+              </span>
+            </div>
+          </div>
         </Link>
       ))}
     </div>

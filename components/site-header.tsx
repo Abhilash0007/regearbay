@@ -6,6 +6,7 @@ import {
   ArrowUpRight,
   ChevronDown,
   Heart,
+  Home,
   LogOut,
   Menu,
   PackageCheck,
@@ -90,6 +91,21 @@ export function SiteHeader({ isAdminUser = false }: { isAdminUser?: boolean }) {
   const isAdminPage =
     pathname === '/admin' || pathname.startsWith('/admin/')
 
+  const sellHref = isAdminUser
+    ? '/sell'
+    : session?.user
+      ? '/sell-or-exchange'
+      : '/sign-in?next=%2Fsell-or-exchange'
+  const sellLabel = isAdminUser ? 'Sell' : 'Sell or Trade'
+
+  const isAccountPage =
+    pathname.startsWith('/my-account') ||
+    pathname.startsWith('/my-orders') ||
+    pathname.startsWith('/my-listings') ||
+    pathname.startsWith('/my-rentals') ||
+    pathname.startsWith('/my-trade-ins') ||
+    isAdminPage
+
   function handleSignOut() {
     setMenuOpen(false)
 
@@ -127,7 +143,8 @@ export function SiteHeader({ isAdminUser = false }: { isAdminUser?: boolean }) {
   }
 
   return (
-    <header className="site-header m-hdr">
+    <>
+      <header className="site-header m-hdr">
       <div className="m-hdr-container">
 
         {/* ROW 1: Logo + Search + Actions */}
@@ -183,29 +200,13 @@ export function SiteHeader({ isAdminUser = false }: { isAdminUser?: boolean }) {
               </button>
             </form>
 
-            <div
-              className="m-hdr-mode-tabs m-hdr-mobile-mode-tabs"
-              aria-label="Choose a site section"
-            >
+            <div className="m-hdr-search-actions">
               <Link
-                className={!isVideoPage ? 'is-active' : ''}
-                href="/"
-                aria-current={!isVideoPage ? 'page' : undefined}
+                className="m-hdr-sell-btn m-hdr-mobile-sell-btn"
+                href={sellHref}
               >
-                Shop
-              </Link>
-
-              <Link
-                className={isVideoPage ? 'is-active' : ''}
-                href="/videos"
-                aria-current={isVideoPage ? 'page' : undefined}
-              >
-                <Play
-                  size={12}
-                  fill="currentColor"
-                  aria-hidden="true"
-                />
-                Videos
+                <span>{sellLabel}</span>
+                <ArrowUpRight size={14} aria-hidden="true" />
               </Link>
             </div>
           </div>
@@ -232,7 +233,6 @@ export function SiteHeader({ isAdminUser = false }: { isAdminUser?: boolean }) {
               )}
             </Link>
 
-            {/* Wishlist */}
             <Link
               className={`m-hdr-shop-btn${wishlistCount ? ' has-items' : ''}`}
               href="/wishlist"
@@ -325,29 +325,13 @@ export function SiteHeader({ isAdminUser = false }: { isAdminUser?: boolean }) {
               </Link>
             )}
 
-            {/* ADMIN: Keep original Sell button.
-                CUSTOMERS: Show the new Sell or Trade button. */}
-            {isAdminUser ? (
-              <Link
-                className="m-hdr-sell-btn"
-                href="/sell"
-              >
-                <span>Sell</span>
-                <ArrowUpRight size={14} aria-hidden="true" />
-              </Link>
-            ) : (
-              <Link
-                className="m-hdr-sell-btn"
-                href={
-                  session?.user
-                    ? '/sell-or-exchange'
-                    : '/sign-in?next=%2Fsell-or-exchange'
-                }
-              >
-                <span>Sell or Trade</span>
-                <ArrowUpRight size={14} aria-hidden="true" />
-              </Link>
-            )}
+            <Link
+              className="m-hdr-sell-btn m-hdr-desktop-sell-btn"
+              href={sellHref}
+            >
+              <span>{sellLabel}</span>
+              <ArrowUpRight size={14} aria-hidden="true" />
+            </Link>
 
             {/* Mobile menu */}
             <button
@@ -567,6 +551,52 @@ export function SiteHeader({ isAdminUser = false }: { isAdminUser?: boolean }) {
           )}
         </nav>
       )}
-    </header>
+      </header>
+
+      {!isProductPage && (
+        <nav className="m-mobile-bottom-nav" aria-label="Mobile navigation">
+          <Link
+            className={`m-mobile-bottom-nav-link${pathname === '/' ? ' is-active' : ''}`}
+            href="/"
+            aria-current={pathname === '/' ? 'page' : undefined}
+          >
+            <Home size={20} aria-hidden="true" />
+            <span>Home</span>
+          </Link>
+          <Link
+            className={`m-mobile-bottom-nav-link${isVideoPage ? ' is-active' : ''}`}
+            href="/videos"
+            aria-current={isVideoPage ? 'page' : undefined}
+          >
+            <Play size={20} fill="currentColor" aria-hidden="true" />
+            <span>Video</span>
+          </Link>
+          <Link
+            className={`m-mobile-bottom-nav-link${isAccountPage ? ' is-active' : ''}`}
+            href={session?.user ? (isAdminUser ? '/admin' : '/my-account') : '/sign-in'}
+            aria-current={isAccountPage ? 'page' : undefined}
+          >
+            <UserRound size={20} aria-hidden="true" />
+            <span>Account</span>
+          </Link>
+          <Link
+            className={`m-mobile-bottom-nav-link${pathname === '/cart' ? ' is-active' : ''}`}
+            href="/cart"
+            aria-label={`Cart, ${cartCount} ${cartCount === 1 ? 'item' : 'items'}`}
+            aria-current={pathname === '/cart' ? 'page' : undefined}
+          >
+            <span className="m-mobile-bottom-nav-cart-icon">
+              <ShoppingCart size={20} aria-hidden="true" />
+              {cartCount > 0 && (
+                <span className="m-mobile-bottom-nav-count" aria-hidden="true">
+                  {cartCount > 99 ? '99+' : cartCount}
+                </span>
+              )}
+            </span>
+            <span>Cart</span>
+          </Link>
+        </nav>
+      )}
+    </>
   )
 }
