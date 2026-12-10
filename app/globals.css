@@ -390,13 +390,13 @@ button:disabled { cursor: not-allowed; opacity: .62; }
 .icon-button.danger:hover { border-color: #e4c2bb; color: #ad4a3b; }
 .admin-empty { display: flex; min-height: 280px; flex-direction: column; align-items: center; justify-content: center; padding: 35px 22px; border: 1px dashed #d7d0c6; text-align: center; background: #faf9f5; }
 .admin-empty .button { margin-top: 18px; }
-.editor-backdrop { position: fixed; z-index: 20; inset: 0; display: grid; place-items: center; padding: 20px; background: #122136a6; }
+.editor-backdrop { position: fixed; z-index: 100; inset: 0; display: grid; place-items: center; padding: 20px; background: #122136a6; }
 .listing-editor { display: flex; width: min(100%, 650px); max-height: min(92vh, 900px); flex-direction: column; overflow: hidden; border: 1px solid #e2ded5; background: #fcfbf8; box-shadow: 0 24px 90px #101b2c48; }
 .editor-heading { display: flex; align-items: center; justify-content: space-between; padding: 20px 24px 16px; border-bottom: 1px solid #e9e5dd; }
 .editor-heading h2 { margin: 7px 0 0; color: #1b2c41; font-size: 22px; letter-spacing: -.03em; }
 .editor-form { overflow-y: auto; padding: 19px 24px 24px; }
 .photo-dropzone { display: flex; min-height: 144px; flex-direction: column; align-items: center; justify-content: center; gap: 7px; border: 1px dashed #cfc7bb; background: #f6f3ed; color: #26364b; cursor: pointer; text-align: center; }
-.photo-dropzone > input { position: absolute; width: 1px; height: 1px; overflow: hidden; opacity: 0; }
+.photo-dropzone > input { display: none; }
 .upload-icon { display: grid; place-items: center; width: 35px; height: 35px; border-radius: 50%; background: #ebe1d5; color: #a16d49; }
 .photo-dropzone strong { font-size: 11px; }
 .photo-dropzone small { color: #838991; font-size: 9px; }
@@ -11102,4 +11102,333 @@ a[role="button"]:active {
   .rg-ai-gear-icon {
     animation: none;
   }
+}
+
+
+/* RE:GEARBAY 360-degree product gallery */
+.gallery-view-switch {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.gallery-view-switch button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 38px;
+  padding: 0 15px;
+  border: 1px solid var(--border, #dfe3e8);
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.gallery-view-switch button.selected {
+  background: #101820;
+  border-color: #101820;
+  color: #fff;
+}
+
+.gallery-image-360 {
+  cursor: grab;
+  touch-action: pan-y;
+}
+
+.gallery-image-360:active {
+  cursor: grabbing;
+}
+
+.gallery-360-hint {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 10px;
+  color: var(--muted, #68727d);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.gallery-360-hint span {
+  margin-left: 4px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* RE:GEARBAY seller 360-degree upload */
+.sell-360-upload {
+  display: grid;
+  gap: 14px;
+  padding: 18px;
+  border: 1px solid var(--border, #e1e5e9);
+  border-radius: 16px;
+  background: var(--surface, #fff);
+}
+
+.sell-360-heading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.sell-360-icon {
+  display: grid;
+  width: 42px;
+  height: 42px;
+  flex: 0 0 42px;
+  place-items: center;
+  border-radius: 12px;
+  background: #edf2f7;
+  color: #172b42;
+}
+
+.sell-360-heading h3 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.sell-360-heading p,
+.sell-360-help {
+  margin: 4px 0 0;
+  color: var(--muted, #68727d);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.sell-360-dropzone {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 12px;
+  min-height: 68px;
+  padding: 12px;
+  border: 1px dashed var(--border, #cbd2d9);
+  border-radius: 12px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+  text-align: left;
+}
+
+.sell-360-dropzone > svg {
+  flex: 0 0 auto;
+  color: var(--muted, #68727d);
+}
+
+.sell-360-dropzone > span:nth-of-type(1) {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+
+.sell-360-dropzone strong {
+  font-size: 13px;
+}
+
+.sell-360-dropzone small {
+  color: var(--muted, #68727d);
+  font-size: 11px;
+}
+
+.sell-360-count {
+  margin-left: auto;
+  white-space: nowrap;
+  font-size: 12px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.sell-360-preview {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
+  gap: 9px;
+}
+
+.sell-360-frame {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 1;
+  border: 1px solid var(--border, #e1e5e9);
+  border-radius: 10px;
+  background: #f3f5f7;
+}
+
+.sell-360-frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.sell-360-frame > span {
+  position: absolute;
+  bottom: 5px;
+  left: 5px;
+  padding: 2px 6px;
+  border-radius: 5px;
+  background: rgb(16 24 32 / 78%);
+  color: white;
+  font-size: 10px;
+}
+
+.sell-360-frame button {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  display: grid;
+  width: 25px;
+  height: 25px;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: rgb(16 24 32 / 82%);
+  color: white;
+  cursor: pointer;
+}
+
+.sell-360-frame button:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.sell-360-help {
+  margin: 0;
+}
+
+@media (max-width: 520px) {
+  .sell-360-upload {
+    padding: 13px;
+  }
+
+  .sell-360-preview {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+/* RE:GEARBAY admin 360-degree frame editor */
+.admin-360-upload {
+  display: grid;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid var(--border, #e1e5e9);
+  border-radius: 14px;
+  background: var(--surface, #fff);
+}
+
+.admin-360-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.admin-360-heading h3 {
+  margin: 0;
+  font-size: 15px;
+}
+
+.admin-360-heading p,
+.admin-360-help {
+  margin: 4px 0 0;
+  color: var(--muted, #68727d);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.admin-360-count {
+  white-space: nowrap;
+  font-size: 13px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.admin-360-dropzone {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 12px;
+  padding: 14px;
+  border: 1px dashed var(--border, #cbd2d9);
+  border-radius: 10px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+  text-align: left;
+}
+
+.admin-360-dropzone > span {
+  display: grid;
+  gap: 3px;
+}
+
+.admin-360-dropzone strong {
+  font-size: 13px;
+}
+
+.admin-360-dropzone small {
+  color: var(--muted, #68727d);
+  font-size: 11px;
+}
+
+.admin-360-frames {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(68px, 1fr));
+  gap: 9px;
+}
+
+.admin-360-frame {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 1;
+  border: 1px solid var(--border, #e1e5e9);
+  border-radius: 9px;
+  background: #f3f5f7;
+}
+
+.admin-360-frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.admin-360-frame > span {
+  position: absolute;
+  bottom: 5px;
+  left: 5px;
+  padding: 2px 6px;
+  border-radius: 5px;
+  background: rgb(16 24 32 / 78%);
+  color: white;
+  font-size: 10px;
+}
+
+.admin-360-frame button {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  display: grid;
+  width: 24px;
+  height: 24px;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: rgb(16 24 32 / 82%);
+  color: white;
+  cursor: pointer;
+}
+
+.admin-360-frame button:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.admin-360-help {
+  margin: 0;
 }

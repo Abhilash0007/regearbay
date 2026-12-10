@@ -5,6 +5,7 @@ import { products, user } from '@/lib/db/schema'
 import type { DeviceTestResults } from '@/lib/device-testing'
 
 const productFields = {
+  images360: products.images360,
   id: products.id,
   slug: products.slug,
   title: products.title,
@@ -32,6 +33,7 @@ const productFields = {
 }
 
 export type ProductView = {
+  images360: string[]
   id: string
   slug: string
   title: string

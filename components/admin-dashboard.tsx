@@ -1,7 +1,6 @@
 'use client'
-
 import { useRouter } from 'next/navigation'
-import { useRef, useState, type ChangeEvent, type FormEvent } from 'react'
+import { useRef, useState,useEffect, type ChangeEvent, type FormEvent } from 'react'
 import { ArrowRight, Check, CirclePlus, ImagePlus, LoaderCircle, MapPin, MessageCircle, Pencil, Plus, ShieldCheck, Trash2, UploadCloud, X } from 'lucide-react'
 import Link from 'next/link'
 import { deleteListing, reviewSellerListing, saveListing, setSellerVerification } from '@/app/actions/listings'
@@ -19,6 +18,7 @@ import { AdminVideoManager } from '@/components/admin-video-manager'
 import type { AdminProductVideoView } from '@/lib/videos'
 import { DeviceTestingForm } from '@/components/device-testing-form'
 import { readDeviceTestResults } from '@/lib/device-testing'
+import { uploadListingImages } from '@/lib/upload-listing-images'
 
 const conditions = ['Like new', 'Very good', 'Good', 'Fair']
 const rupees = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 })
@@ -226,41 +226,110 @@ export function AdminDashboard({ products, orders, notifications, videos, defaul
   )
 }
 
-function ListingEditor({ listing, initialStatus, defaultWhatsAppNumber, onClose, onSaved }: { listing: EditorListing; initialStatus: string; defaultWhatsAppNumber: string; onClose: () => void; onSaved: (savedStatus: string) => void }) {
+
+function ListingEditor({
+  listing,
+  initialStatus,
+  defaultWhatsAppNumber,
+  onClose,
+  onSaved,
+}: {
+  listing: EditorListing
+  initialStatus: string
+  defaultWhatsAppNumber: string
+  onClose: () => void
+  onSaved: (savedStatus: string) => void
+}) {
   const fileInputRef = useRef<HTMLInputElement>(null)
+  const framesInputRef = useRef<HTMLInputElement>(null)
+
   const [existingImages, setExistingImages] = useState(listing?.images ?? [])
   const [files, setFiles] = useState<File[]>([])
+  const [selectedFiles, setSelectedFiles] = useState('')
+
+  const [existingImages360, setExistingImages360] = useState(
+    listing?.images360 ?? [],
+  )
+  const [files360, setFiles360] = useState<File[]>([])
+  const [previews360, setPreviews360] = useState<string[]>([])
+
   const [error, setError] = useState('')
   const [isPending, setIsPending] = useState(false)
   const [status, setStatus] = useState(initialStatus)
   const [isFeatured, setIsFeatured] = useState(listing?.isFeatured ?? false)
-  const [shippingEnabled, setShippingEnabled] = useState(listing?.shippingEnabled ?? false)
-  const [selectedFiles, setSelectedFiles] = useState('')
+  const [shippingEnabled, setShippingEnabled] = useState(
+    listing?.shippingEnabled ?? false,
+  )
+
+  useEffect(() => {
+    const urls = files360.map((file) => URL.createObjectURL(file))
+    setPreviews360(urls)
+
+    return () => {
+      urls.forEach((url) => URL.revokeObjectURL(url))
+    }
+  }, [files360])
 
   function chooseFiles(event: ChangeEvent<HTMLInputElement>) {
     const selected = Array.from(event.currentTarget.files ?? [])
     const available = Math.max(0, 6 - existingImages.length)
     const accepted = selected.slice(0, available)
+
     setFiles(accepted)
     setSelectedFiles(accepted.map((file) => file.name).join(', '))
-    setError(accepted.length < selected.length ? 'You can use up to 6 photos per listing.' : '')
+
+    setError(
+      accepted.length < selected.length
+        ? 'You can use up to 6 regular photos per listing.'
+        : '',
+    )
+
+    event.currentTarget.value = ''
+  }
+
+  function choose360Files(event: ChangeEvent<HTMLInputElement>) {
+    const selected = Array.from(event.currentTarget.files ?? [])
+    const available = Math.max(
+      0,
+      36 - existingImages360.length - files360.length,
+    )
+    const accepted = selected.slice(0, available)
+
+    setFiles360((current) => [...current, ...accepted])
+
+    if (accepted.length < selected.length) {
+      setError('You can use up to 36 360° frames per listing.')
+    } else {
+      setError('')
+    }
+
+    event.currentTarget.value = ''
+  }
+
+  function remove360Frame(index: number) {
+    setExistingImages360((current) =>
+      current.filter((_, frameIndex) => frameIndex !== index),
+    )
+    setError('')
+  }
+
+  function removeNew360Frame(index: number) {
+    setFiles360((current) =>
+      current.filter((_, frameIndex) => frameIndex !== index),
+    )
+    setError('')
   }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     setError('')
     setIsPending(true)
+
     const formData = new FormData(event.currentTarget)
+
     try {
-      const uploadedImages: string[] = []
-      for (const file of files) {
-        const data = new FormData()
-        data.set('file', file)
-        const response = await fetch('/api/upload', { method: 'POST', body: data })
-        const result = await response.json()
-        if (!response.ok || !result.url) throw new Error(result.message || 'An image could not be uploaded.')
-        uploadedImages.push(result.url as string)
-      }
+      const uploadedImages = await uploadListingImages(files, 'listings')
+      const uploadedImages360 = await uploadListingImages(files360, 'listings')
 
       const result = await saveListing({
         id: listing?.id,
@@ -269,66 +338,503 @@ function ListingEditor({ listing, initialStatus, defaultWhatsAppNumber, onClose,
         category: String(formData.get('category') || ''),
         price: Number(formData.get('price')),
         stockCount: Number(formData.get('stockCount')),
-        compareAtPrice: formData.get('compareAtPrice') ? Number(formData.get('compareAtPrice')) : null,
+        compareAtPrice: formData.get('compareAtPrice')
+          ? Number(formData.get('compareAtPrice'))
+          : null,
         condition: String(formData.get('condition') || ''),
         ownershipType: String(formData.get('ownershipType') || 'pre_owned'),
         billAvailable: formData.get('billAvailable') === 'on',
         boxAvailable: formData.get('boxAvailable') === 'on',
         description: String(formData.get('description') || ''),
-        specifications: String(formData.get('specifications') || '').split('\n').map((item) => item.trim()).filter(Boolean),
+        specifications: String(formData.get('specifications') || '')
+          .split('\n')
+          .map((item) => item.trim())
+          .filter(Boolean),
         deviceTestResults: readDeviceTestResults(formData),
         whatsappNumber: String(formData.get('whatsappNumber') || ''),
         images: [...existingImages, ...uploadedImages],
+        images360: [...existingImages360, ...uploadedImages360],
         isFeatured,
         status,
         shippingEnabled,
         shippingFee: Number(formData.get('shippingFee') || 0),
         handlingDays: Number(formData.get('handlingDays') || 2),
       })
+
       if (!result.ok) throw new Error(result.message)
+
       onSaved(status)
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : 'The listing could not be saved. Please try again.')
+      setError(
+        caught instanceof Error
+          ? caught.message
+          : 'The listing could not be saved. Please try again.',
+      )
     } finally {
       setIsPending(false)
     }
   }
 
   return (
-    <div className="editor-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) onClose() }}>
-      <section className="listing-editor" role="dialog" aria-modal="true" aria-labelledby="editor-title">
-        <div className="editor-heading"><div><p className="section-kicker">{listing ? 'UPDATE THE GEAR EDIT' : 'ADD TO THE EDIT'}</p><h2 id="editor-title">{listing ? 'Edit listing' : 'New listing'}</h2></div><button className="icon-button" type="button" aria-label="Close editor" onClick={onClose}><X aria-hidden="true" /></button></div>
+    <div
+      className="editor-backdrop"
+      role="presentation"
+      onMouseDown={(event) => {
+        if (event.target === event.currentTarget) onClose()
+      }}
+    >
+      <section
+        className="listing-editor"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="editor-title"
+      >
+        <div className="editor-heading">
+          <div>
+            <p className="section-kicker">
+              {listing ? 'UPDATE THE GEAR EDIT' : 'ADD TO THE EDIT'}
+            </p>
+            <h2 id="editor-title">{listing ? 'Edit listing' : 'New listing'}</h2>
+          </div>
+          <button
+            className="icon-button"
+            type="button"
+            aria-label="Close editor"
+            onClick={onClose}
+          >
+            <X aria-hidden="true" />
+          </button>
+        </div>
+
         <form className="editor-form" onSubmit={handleSubmit}>
-          <label className="photo-dropzone"><input ref={fileInputRef} type="file" accept="image/jpeg,image/png,image/webp,image/avif" multiple onChange={chooseFiles} aria-label="Upload product photos" /><span className="upload-icon"><UploadCloud aria-hidden="true" /></span><strong>Add product photos</strong><small>JPG, PNG, WebP or AVIF · max 8 MB each · up to 6 photos</small><span className="button button-light"><ImagePlus aria-hidden="true" /> Choose photos</span>{selectedFiles && <span className="selected-files">{selectedFiles}</span>}</label>
-          {existingImages.length > 0 && <div className="existing-images" aria-label="Current listing photos">{existingImages.map((image, index) => <div className="existing-image" key={image}><img src={image} alt={`Listing photo ${index + 1}`} /><button type="button" aria-label={`Remove photo ${index + 1}`} onClick={() => setExistingImages((current) => current.filter((item) => item !== image))}><X aria-hidden="true" /></button></div>)}</div>}
-          <div className="editor-field-grid"><label className="form-label">Listing title<input name="title" required minLength={3} maxLength={100} defaultValue={listing?.title} placeholder="e.g. GoPro HERO11 Black" /></label><label className="form-label">Brand<input name="brand" required maxLength={60} defaultValue={listing?.brand} placeholder="e.g. GoPro" /></label></div>
-          <div className="editor-field-grid"><label className="form-label">Category<select name="category" defaultValue={listing?.category ?? listingCategories[0]}>{listingCategories.map((item) => <option key={item}>{item}</option>)}</select></label><label className="form-label">Condition<select name="condition" defaultValue={listing?.condition ?? conditions[1]}>{conditions.map((item) => <option key={item}>{item}</option>)}</select></label></div>
-          <div className="editor-field-grid"><label className="form-label">Item type<select name="ownershipType" defaultValue={listing?.ownershipType ?? 'pre_owned'}><option value="pre_owned">Pre-owned</option><option value="new">New</option></select></label><div className="listing-check-group"><label><input type="checkbox" name="billAvailable" defaultChecked={listing?.billAvailable ?? false} /> Original bill available</label><label><input type="checkbox" name="boxAvailable" defaultChecked={listing?.boxAvailable ?? false} /> Original box available</label></div></div>
-          <div className="editor-field-grid"><label className="form-label">Your price (₹)<input name="price" type="number" min="1" step="1" required defaultValue={listing?.price} placeholder="e.g. 18000" /></label><label className="form-label">Original price (₹)<input name="compareAtPrice" type="number" min="1" step="1" defaultValue={listing?.compareAtPrice ?? ''} placeholder="Optional" /></label></div>
-          <label className="form-label">Stock quantity<input name="stockCount" type="number" min="0" max="1000000" step="1" required defaultValue={listing?.stockCount ?? 1} /><small>Stock is reduced after successful payment. A zero balance automatically marks this listing out of stock.</small></label>
-          <label className="form-label">Description<textarea name="description" required minLength={12} maxLength={2000} rows={4} defaultValue={listing?.description} placeholder="Share what is included, how it works and any signs of use." /></label>
-          <label className="form-label">Key specifications <small>Optional. Add one per line as “Name: value”, such as “Resolution: 5.3K”.</small><textarea name="specifications" rows={4} maxLength={2600} defaultValue={listing?.specifications.join('\n')} placeholder={'RAM: 8 GB\nStorage: 256 GB\nProcessor: A16 Bionic'} /></label>
+          <div className="photo-dropzone">
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept="image/jpeg,image/png,image/webp,image/avif"
+              multiple
+              onChange={chooseFiles}
+              aria-label="Upload product photos"
+              hidden
+            />
+            <span className="upload-icon">
+              <UploadCloud aria-hidden="true" />
+            </span>
+            <strong>Add product photos</strong>
+            <small>
+              JPG, PNG, WebP or AVIF · max 8 MB each · up to 6 photos
+            </small>
+            <button
+              className="button button-light"
+              type="button"
+              onClick={() => fileInputRef.current?.click()}
+              disabled={isPending}
+            >
+              <ImagePlus aria-hidden="true" /> Choose photos
+            </button>
+            {selectedFiles && (
+              <span className="selected-files">{selectedFiles}</span>
+            )}
+          </div>
+
+          {existingImages.length > 0 && (
+            <div className="existing-images" aria-label="Current listing photos">
+              {existingImages.map((image, index) => (
+                <div className="existing-image" key={image}>
+                  <img src={image} alt={`Listing photo ${index + 1}`} />
+                  <button
+                    type="button"
+                    aria-label={`Remove photo ${index + 1}`}
+                    disabled={isPending}
+                    onClick={() =>
+                      setExistingImages((current) =>
+                        current.filter((item) => item !== image),
+                      )
+                    }
+                  >
+                    <X aria-hidden="true" />
+                  </button>
+                </div>
+              ))}
+            </div>
+          )}
+
+          <section className="admin-360-upload" aria-labelledby="admin-360-title">
+            <div className="admin-360-heading">
+              <div>
+                <h3 id="admin-360-title">360° product view</h3>
+                <p>
+                  Optional · Add up to 36 frames for interactive product rotation.
+                </p>
+              </div>
+              <span className="admin-360-count">
+                {existingImages360.length + files360.length}/36
+              </span>
+            </div>
+
+            <input
+              ref={framesInputRef}
+              type="file"
+              accept="image/jpeg,image/png,image/webp,image/avif"
+              multiple
+              onChange={choose360Files}
+              disabled={
+                existingImages360.length + files360.length >= 36 ||
+                isPending
+              }
+              aria-label="Upload 360-degree product frames"
+              hidden
+            />
+            <button
+              className="admin-360-dropzone"
+              type="button"
+              onClick={() => framesInputRef.current?.click()}
+              disabled={
+                existingImages360.length + files360.length >= 36 ||
+                isPending
+              }
+            >
+              <UploadCloud aria-hidden="true" />
+              <span>
+                <strong>Choose 360° frames</strong>
+                <small>JPG, PNG, WebP or AVIF · max 8 MB each</small>
+              </span>
+            </button>
+
+            {(existingImages360.length > 0 || previews360.length > 0) && (
+              <div className="admin-360-frames">
+                {existingImages360.map((image, index) => (
+                  <div className="admin-360-frame" key={image}>
+                    <img
+                      src={image}
+                      alt={`Existing 360-degree frame ${index + 1}`}
+                    />
+                    <span>{index + 1}</span>
+                    <button
+                      type="button"
+                      aria-label={`Remove existing 360-degree frame ${index + 1}`}
+                      disabled={isPending}
+                      onClick={() => remove360Frame(index)}
+                    >
+                      <X aria-hidden="true" />
+                    </button>
+                  </div>
+                ))}
+
+                {previews360.map((preview, index) => (
+                  <div className="admin-360-frame" key={`${preview}-${index}`}>
+                    <img
+                      src={preview}
+                      alt={`New 360-degree frame ${existingImages360.length + index + 1}`}
+                    />
+                    <span>{existingImages360.length + index + 1}</span>
+                    <button
+                      type="button"
+                      aria-label={`Remove new 360-degree frame ${index + 1}`}
+                      disabled={isPending}
+                      onClick={() => removeNew360Frame(index)}
+                    >
+                      <X aria-hidden="true" />
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            <p className="admin-360-help">
+              Select frames in rotation order, starting from the front of the
+              product. Existing frames are retained unless you remove them.
+            </p>
+          </section>
+
+          <div className="editor-field-grid">
+            <label className="form-label">
+              Listing title
+              <input
+                name="title"
+                required
+                minLength={3}
+                maxLength={100}
+                defaultValue={listing?.title}
+                placeholder="e.g. GoPro HERO11 Black"
+              />
+            </label>
+            <label className="form-label">
+              Brand
+              <input
+                name="brand"
+                required
+                maxLength={60}
+                defaultValue={listing?.brand}
+                placeholder="e.g. GoPro"
+              />
+            </label>
+          </div>
+
+          <div className="editor-field-grid">
+            <label className="form-label">
+              Category
+              <select
+                name="category"
+                defaultValue={listing?.category ?? listingCategories[0]}
+              >
+                {listingCategories.map((item) => (
+                  <option key={item}>{item}</option>
+                ))}
+              </select>
+            </label>
+            <label className="form-label">
+              Condition
+              <select
+                name="condition"
+                defaultValue={listing?.condition ?? conditions[1]}
+              >
+                {conditions.map((item) => (
+                  <option key={item}>{item}</option>
+                ))}
+              </select>
+            </label>
+          </div>
+
+          <div className="editor-field-grid">
+            <label className="form-label">
+              Item type
+              <select
+                name="ownershipType"
+                defaultValue={listing?.ownershipType ?? 'pre_owned'}
+              >
+                <option value="pre_owned">Pre-owned</option>
+                <option value="new">New</option>
+              </select>
+            </label>
+            <div className="listing-check-group">
+              <label>
+                <input
+                  type="checkbox"
+                  name="billAvailable"
+                  defaultChecked={listing?.billAvailable ?? false}
+                />{' '}
+                Original bill available
+              </label>
+              <label>
+                <input
+                  type="checkbox"
+                  name="boxAvailable"
+                  defaultChecked={listing?.boxAvailable ?? false}
+                />{' '}
+                Original box available
+              </label>
+            </div>
+          </div>
+
+          <div className="editor-field-grid">
+            <label className="form-label">
+              Your price (₹)
+              <input
+                name="price"
+                type="number"
+                min="1"
+                step="1"
+                required
+                defaultValue={listing?.price}
+                placeholder="e.g. 18000"
+              />
+            </label>
+            <label className="form-label">
+              Original price (₹)
+              <input
+                name="compareAtPrice"
+                type="number"
+                min="1"
+                step="1"
+                defaultValue={listing?.compareAtPrice ?? ''}
+                placeholder="Optional"
+              />
+            </label>
+          </div>
+
+          <label className="form-label">
+            Stock quantity
+            <input
+              name="stockCount"
+              type="number"
+              min="0"
+              max="1000000"
+              step="1"
+              required
+              defaultValue={listing?.stockCount ?? 1}
+            />
+            <small>
+              Stock is reduced after successful payment. A zero balance
+              automatically marks this listing out of stock.
+            </small>
+          </label>
+
+          <label className="form-label">
+            Description
+            <textarea
+              name="description"
+              required
+              minLength={12}
+              maxLength={2000}
+              rows={4}
+              defaultValue={listing?.description}
+              placeholder="Share what is included, how it works and any signs of use."
+            />
+          </label>
+
+          <label className="form-label">
+            Key specifications
+            <small>
+              Optional. Add one per line as “Name: value”, such as “Resolution:
+              5.3K”.
+            </small>
+            <textarea
+              name="specifications"
+              rows={4}
+              maxLength={2600}
+              defaultValue={listing?.specifications.join('\n')}
+              placeholder={'RAM: 8 GB\nStorage: 256 GB\nProcessor: A16 Bionic'}
+            />
+          </label>
+
           <DeviceTestingForm initialResults={listing?.deviceTestResults} />
-          <label className="form-label">Public WhatsApp contact<input name="whatsappNumber" type="tel" inputMode="tel" autoComplete="tel" maxLength={24} pattern="[+0-9 ()-]{8,24}" required={status === 'active'} defaultValue={listing?.whatsappNumber ?? defaultWhatsAppNumber} placeholder="+91 98765 43210" /><small>Customers use this number to contact the listing. For seller listings, it can be the seller’s number if they opted in, or the store number otherwise.</small></label>
-          <section className="editor-shipping-settings" aria-label="Nationwide shipping settings">
-            <label><input type="checkbox" checked={shippingEnabled} onChange={(event) => setShippingEnabled(event.target.checked)} /> Enable nationwide shipping and Buy Now</label>
+
+          <label className="form-label">
+            Public WhatsApp contact
+            <input
+              name="whatsappNumber"
+              type="tel"
+              inputMode="tel"
+              autoComplete="tel"
+              maxLength={24}
+              pattern="[+0-9 ()-]{8,24}"
+              required={status === 'active'}
+              defaultValue={listing?.whatsappNumber ?? defaultWhatsAppNumber}
+              placeholder="+91 98765 43210"
+            />
+            <small>
+              Customers use this number to contact the listing. For seller
+              listings, it can be the seller’s number if they opted in, or the
+              store number otherwise.
+            </small>
+          </label>
+
+          <section
+            className="editor-shipping-settings"
+            aria-label="Nationwide shipping settings"
+          >
+            <label>
+              <input
+                type="checkbox"
+                checked={shippingEnabled}
+                onChange={(event) =>
+                  setShippingEnabled(event.target.checked)
+                }
+              />{' '}
+              Enable nationwide shipping and Buy Now
+            </label>
+
             {shippingEnabled ? (
               <>
                 <div className="editor-field-grid">
-                  <label className="form-label">Shipping charge (₹)<input name="shippingFee" type="number" min="0" max="1000000" step="1" defaultValue={listing?.shippingFee ?? 0} required /></label>
-                  <label className="form-label">Dispatch handling (days)<input name="handlingDays" type="number" min="1" max="30" step="1" defaultValue={listing?.handlingDays ?? 2} required /></label>
+                  <label className="form-label">
+                    Shipping charge (₹)
+                    <input
+                      name="shippingFee"
+                      type="number"
+                      min="0"
+                      max="1000000"
+                      step="1"
+                      defaultValue={listing?.shippingFee ?? 0}
+                      required
+                    />
+                  </label>
+                  <label className="form-label">
+                    Dispatch handling (days)
+                    <input
+                      name="handlingDays"
+                      type="number"
+                      min="1"
+                      max="30"
+                      step="1"
+                      defaultValue={listing?.handlingDays ?? 2}
+                      required
+                    />
+                  </label>
                 </div>
-                <small>Buyers see the shipping charge before payment. Courier booking and rates are not integrated yet.</small>
+                <small>
+                  Buyers see the shipping charge before payment. Courier
+                  booking and rates are not integrated yet.
+                </small>
               </>
             ) : (
-              <small>Leave disabled if this item is available for Bengaluru local inspection and handover only.</small>
+              <small>
+                Leave disabled if this item is available for Bengaluru local
+                inspection and handover only.
+              </small>
             )}
           </section>
-          <div className="editor-field-grid"><label className="form-label">Listing status<select value={status} onChange={(event) => setStatus(event.target.value)}><option value="pending">Needs review</option><option value="active">Live on storefront</option>{(listing?.status === 'active' || listing?.status === 'out_of_stock') && <option value="out_of_stock">Out of stock</option>}<option value="draft">Keep as draft</option><option value="sold">Mark as sold</option><option value="rejected">Rejected</option></select></label><label className="feature-toggle"><input type="checkbox" checked={isFeatured} onChange={(event) => setIsFeatured(event.target.checked)} /><span><strong>Feature this find</strong><small>Give it a little extra attention</small></span></label></div>
+
+          <div className="editor-field-grid">
+            <label className="form-label">
+              Listing status
+              <select
+                value={status}
+                onChange={(event) => setStatus(event.target.value)}
+              >
+                <option value="pending">Needs review</option>
+                <option value="active">Live on storefront</option>
+                {(listing?.status === 'active' ||
+                  listing?.status === 'out_of_stock') && (
+                  <option value="out_of_stock">Out of stock</option>
+                )}
+                <option value="draft">Keep as draft</option>
+                <option value="sold">Mark as sold</option>
+                <option value="rejected">Rejected</option>
+              </select>
+            </label>
+
+            <label className="feature-toggle">
+              <input
+                type="checkbox"
+                checked={isFeatured}
+                onChange={(event) => setIsFeatured(event.target.checked)}
+              />
+              <span>
+                <strong>Feature this find</strong>
+                <small>Give it a little extra attention</small>
+              </span>
+            </label>
+          </div>
+
           {error && <p role="alert" className="form-error">{error}</p>}
-          <div className="editor-footer"><button className="button button-light" type="button" onClick={onClose}>Cancel</button><button className="button button-dark" type="submit" disabled={isPending}>{isPending ? <LoaderCircle className="spinner" aria-hidden="true" /> : <Check aria-hidden="true" />}{listing ? 'Save changes' : 'Publish listing'} <ArrowRight aria-hidden="true" /></button></div>
+
+          <div className="editor-footer">
+            <button
+              className="button button-light"
+              type="button"
+              onClick={onClose}
+            >
+              Cancel
+            </button>
+            <button
+              className="button button-dark"
+              type="submit"
+              disabled={isPending}
+            >
+              {isPending ? (
+                <LoaderCircle className="spinner" aria-hidden="true" />
+              ) : (
+                <Check aria-hidden="true" />
+              )}
+              {listing ? 'Save changes' : 'Publish listing'}{' '}
+              <ArrowRight aria-hidden="true" />
+            </button>
+          </div>
         </form>
       </section>
     </div>
   )
 }
+

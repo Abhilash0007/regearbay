@@ -121,8 +121,11 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
         <Link href="/#catalog" className="detail-back"><ArrowLeft size={16} /> Back to the gear edit</Link>
         <div className="detail-layout">
           <aside className="detail-gallery-column" aria-label="Product photos">
-            <ProductGallery title={product.title} images={product.images} />
-          </aside>
+<ProductGallery
+  title={product.title}
+  images={product.images}
+  images360={product.images360}
+/>          </aside>
           <section className="detail-info" aria-labelledby="product-title">
             <p className="section-kicker">{product.brand} <span className="meta-dot" /> {product.category}</p>
             <h1 id="product-title">{product.title}</h1>

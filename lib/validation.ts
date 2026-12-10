@@ -1,8 +1,10 @@
+
 import { z } from 'zod'
 import { listingCategories } from '@/lib/categories'
 import { deviceTestingGroups } from '@/lib/device-testing'
 
 const deviceTestIds = new Set<string>(deviceTestingGroups.flatMap((group) => group.items.map((item) => item.id)))
+
 const deviceTestResultsSchema = z.record(
   z.string(),
   z.enum(['passed', 'needs_attention', 'not_tested', 'not_applicable']),
@@ -21,6 +23,17 @@ const deviceTestResultsSchema = z.record(
   }
 })
 
+const blobImageUrlSchema = z.string().url().refine((value) => {
+  try {
+    const url = new URL(value)
+    return url.protocol === 'https:' && url.hostname.endsWith('.blob.vercel-storage.com')
+  } catch {
+    return false
+  }
+}, {
+  message: 'Image must be a valid Vercel Blob URL.',
+})
+
 const listingDetailsSchema = z.object({
   title: z.string().trim().min(3).max(100),
   brand: z.string().trim().min(1).max(60),
@@ -36,17 +49,13 @@ const listingDetailsSchema = z.object({
   specifications: z.array(z.string().trim().min(1).max(160)).max(16).default([]),
   deviceTestResults: deviceTestResultsSchema,
   images: z
-    .array(
-      z.string().url().refine((value) => {
-        try {
-          return new URL(value).protocol === 'https:' && new URL(value).hostname.endsWith('.blob.vercel-storage.com')
-        } catch {
-          return false
-        }
-      }),
-    )
+    .array(blobImageUrlSchema)
     .min(1)
     .max(6),
+  images360: z
+    .array(blobImageUrlSchema)
+    .max(36)
+    .default([]),
 })
 
 const validComparePrice = (data: { compareAtPrice: number | null; price: number }) =>

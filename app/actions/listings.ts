@@ -1,3 +1,4 @@
+
 'use server'
 
 import { del } from '@vercel/blob'
@@ -67,6 +68,7 @@ export async function submitSellerListing(input: unknown): Promise<ListingAction
       sellerWhatsappNumber: 'WhatsApp number with country code',
       sellerContactPublic: 'seller WhatsApp visibility choice',
       images: 'product photos (choose at least one, up to 6)',
+      images360: '360-degree photos (up to 36 frames)',
     }
     const invalidFields = [...new Set(parsed.error.issues.map(({ path }) => fieldLabels[String(path[0])] ?? 'listing details'))]
     return { ok: false, message: `Please check your ${invalidFields.join(', ')} and try again.` }
@@ -82,6 +84,7 @@ export async function submitSellerListing(input: unknown): Promise<ListingAction
     .replace(/[\u0300-\u036f]/g, '')
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-|-$/g, '') || 'gear'
+
   const listingId = randomUUID()
   const sellerWhatsappNumber = listing.sellerWhatsappNumber.replace(/\D/g, '')
 
@@ -109,6 +112,7 @@ export async function submitSellerListing(input: unknown): Promise<ListingAction
         whatsappNumber: listing.sellerContactPublic ? sellerWhatsappNumber : null,
         sellerWhatsappNumber,
         images: listing.images,
+        images360: listing.images360,
         isFeatured: false,
         status: 'pending',
         userId: session.user.id,
@@ -117,6 +121,7 @@ export async function submitSellerListing(input: unknown): Promise<ListingAction
       const adminEmail = process.env.ADMIN_EMAIL?.trim().toLowerCase()
       if (adminEmail) {
         const [adminUser] = await tx.select({ id: user.id }).from(user).where(eq(user.email, adminEmail)).limit(1)
+
         if (adminUser) {
           adminUserId = adminUser.id
           await tx.insert(notifications).values({
@@ -153,25 +158,39 @@ export async function saveListing(input: unknown): Promise<ListingActionResult> 
   }
 
   const parsed = listingSchema.safeParse(input)
-  if (!parsed.success) return { ok: false, message: 'Check the listing details, include a photo, and add a valid WhatsApp number before publishing.' }
+  if (!parsed.success) {
+    return { ok: false, message: 'Check the listing details, include a photo, and add a valid WhatsApp number before publishing.' }
+  }
 
   const listing = parsed.data
+
   if (listing.status === 'active' && listing.stockCount === 0) {
     return { ok: false, message: 'Add at least one item to stock before publishing this listing.' }
   }
+
   const whatsappNumber = listing.whatsappNumber.replace(/\D/g, '') || null
   const now = new Date()
 
   try {
     if (listing.id) {
       const [existing] = await db
-        .select({ id: products.id, slug: products.slug, images: products.images, status: products.status, userId: products.userId })
+        .select({
+          id: products.id,
+          slug: products.slug,
+          images: products.images,
+          images360: products.images360,
+          status: products.status,
+          userId: products.userId,
+        })
         .from(products)
         .where(eq(products.id, listing.id))
         .limit(1)
 
       if (!existing) return { ok: false, message: 'That listing could not be found.' }
+
       const removedImages = existing.images.filter((image) => !listing.images.includes(image))
+      const removedImages360 = existing.images360.filter((image) => !listing.images360.includes(image))
+      const removedBlobUrls = [...new Set([...removedImages, ...removedImages360])]
 
       await db.transaction(async (tx) => {
         const [updated] = await tx
@@ -192,6 +211,7 @@ export async function saveListing(input: unknown): Promise<ListingActionResult> 
             description: listing.description,
             whatsappNumber,
             images: listing.images,
+            images360: listing.images360,
             isFeatured: listing.isFeatured,
             status: listing.status,
             shippingEnabled: listing.shippingEnabled,
@@ -204,21 +224,26 @@ export async function saveListing(input: unknown): Promise<ListingActionResult> 
 
         if (!updated) throw new Error('LISTING_NOT_FOUND')
 
-        const isSellerDecision = existing.status === 'pending' && (listing.status === 'active' || listing.status === 'rejected')
+        const isSellerDecision = existing.status === 'pending'
+          && (listing.status === 'active' || listing.status === 'rejected')
+
         if (isSellerDecision && existing.userId !== session.user.id) {
           const approved = listing.status === 'active'
+
           await tx.insert(notifications).values({
             id: randomUUID(),
             userId: existing.userId,
             listingId: existing.id,
             kind: approved ? 'listing_approved' : 'listing_rejected',
             title: approved ? 'Your listing is live' : 'Your listing was not approved',
-            message: approved ? `“${listing.title}” is now live in the Bengaluru marketplace.` : `The admin declined “${listing.title}”. You can contact the store if you need more information.`,
+            message: approved
+              ? `“${listing.title}” is now live in the Bengaluru marketplace.`
+              : `The admin declined “${listing.title}”. You can contact the store if you need more information.`,
           })
         }
       })
 
-      if (removedImages.length) await del(removedImages)
+      if (removedBlobUrls.length) await del(removedBlobUrls)
     } else {
       const slugBase = listing.title
         .toLowerCase()
@@ -245,6 +270,7 @@ export async function saveListing(input: unknown): Promise<ListingActionResult> 
         description: listing.description,
         whatsappNumber,
         images: listing.images,
+        images360: listing.images360,
         isFeatured: listing.isFeatured,
         status: listing.status,
         shippingEnabled: listing.shippingEnabled,
@@ -258,6 +284,7 @@ export async function saveListing(input: unknown): Promise<ListingActionResult> 
     revalidatePath('/admin')
     revalidatePath('/my-listings')
     revalidatePath('/products/[slug]', 'page')
+
     return { ok: true }
   } catch {
     return { ok: false, message: 'The listing could not be saved. Please try again.' }
@@ -278,6 +305,7 @@ export async function setSellerVerification(sellerId: string, verified: boolean)
     sellerId: z.string().trim().min(1).max(200),
     verified: z.boolean(),
   }).safeParse({ sellerId, verified })
+
   if (!parsed.success) return { ok: false, message: 'That seller verification update is invalid.' }
 
   try {
@@ -285,13 +313,17 @@ export async function setSellerVerification(sellerId: string, verified: boolean)
       .set({ isSellerVerified: parsed.data.verified })
       .where(eq(user.id, parsed.data.sellerId))
       .returning({ id: user.id })
+
     if (!updatedSeller) return { ok: false, message: 'That seller could not be found.' }
 
     revalidatePath('/admin')
     revalidatePath('/products/[slug]', 'page')
     return { ok: true }
   } catch (error) {
-    console.error('[listings] Seller verification could not be updated.', error instanceof Error ? { message: error.message } : { type: 'unknown' })
+    console.error(
+      '[listings] Seller verification could not be updated.',
+      error instanceof Error ? { message: error.message } : { type: 'unknown' },
+    )
     return { ok: false, message: 'Seller verification could not be updated. Please try again.' }
   }
 }
@@ -301,10 +333,13 @@ export async function updateSellerContact(id: string, input: unknown): Promise<L
   if (configurationFailure) return configurationFailure
 
   const session = await getCurrentSession()
-  if (!session?.user || isAdminEmail(session.user.email)) return { ok: false, message: 'Sign in as the seller who submitted this listing.' }
+  if (!session?.user || isAdminEmail(session.user.email)) {
+    return { ok: false, message: 'Sign in as the seller who submitted this listing.' }
+  }
 
   const parsedId = z.string().uuid().safeParse(id)
   const parsedNumber = sellerWhatsappSchema.safeParse(input)
+
   if (!parsedId.success || !parsedNumber.success) {
     return { ok: false, message: 'Enter a valid WhatsApp number with its country code.' }
   }
@@ -327,7 +362,9 @@ export async function updateSellerContact(id: string, input: unknown): Promise<L
         .limit(1)
 
       if (!listing) throw new Error('LISTING_NOT_FOUND')
+
       addedForFirstTime = !listing.sellerWhatsappNumber
+
       const publicContactFollowsSeller = Boolean(listing.sellerWhatsappNumber)
         && listing.whatsappNumber === listing.sellerWhatsappNumber
 
@@ -341,8 +378,10 @@ export async function updateSellerContact(id: string, input: unknown): Promise<L
         .where(and(eq(products.id, parsedId.data), eq(products.userId, session.user.id)))
 
       const adminEmail = process.env.ADMIN_EMAIL?.trim().toLowerCase()
+
       if (addedForFirstTime && adminEmail) {
         const [adminUser] = await tx.select({ id: user.id }).from(user).where(eq(user.email, adminEmail)).limit(1)
+
         if (adminUser) {
           await tx.insert(notifications).values({
             id: randomUUID(),
@@ -359,6 +398,7 @@ export async function updateSellerContact(id: string, input: unknown): Promise<L
     revalidatePath('/my-listings')
     revalidatePath('/admin')
     revalidatePath('/products/[slug]', 'page')
+
     return { ok: true }
   } catch {
     return { ok: false, message: 'Your contact number could not be saved. Please try again.' }
@@ -377,18 +417,26 @@ export async function deleteListing(id: string): Promise<ListingActionResult> {
 
   try {
     const [listing] = await db
-      .select({ id: products.id, images: products.images })
+      .select({
+        id: products.id,
+        images: products.images,
+        images360: products.images360,
+      })
       .from(products)
       .where(eq(products.id, id))
       .limit(1)
 
     if (!listing) return { ok: false, message: 'That listing could not be found.' }
+
     await db.delete(products).where(eq(products.id, id))
-    if (listing.images.length) await del(listing.images)
+
+    const blobUrls = [...new Set([...listing.images, ...listing.images360])]
+    if (blobUrls.length) await del(blobUrls)
 
     revalidatePath('/')
     revalidatePath('/admin')
     revalidatePath('/my-listings')
+
     return { ok: true }
   } catch {
     return { ok: false, message: 'The listing could not be deleted. Please try again.' }
@@ -406,46 +454,70 @@ export async function reviewSellerListing(id: string, decision: 'approve' | 'rej
   }
 
   const parsedId = z.string().uuid().safeParse(id)
+
   if (!parsedId.success || (decision !== 'approve' && decision !== 'reject')) {
     return { ok: false, message: 'That listing could not be reviewed.' }
   }
 
   try {
     const [listing] = await db
-      .select({ id: products.id, slug: products.slug, whatsappNumber: products.whatsappNumber, userId: products.userId })
+      .select({
+        id: products.id,
+        slug: products.slug,
+        whatsappNumber: products.whatsappNumber,
+        userId: products.userId,
+      })
       .from(products)
       .where(and(eq(products.id, parsedId.data), eq(products.status, 'pending')))
       .limit(1)
 
     if (!listing) return { ok: false, message: 'That submission is no longer waiting for review.' }
-    if (decision === 'approve' && !listing.whatsappNumber) return { ok: false, message: 'Add a listing WhatsApp number before publishing.' }
+
+    if (decision === 'approve' && !listing.whatsappNumber) {
+      return { ok: false, message: 'Add a listing WhatsApp number before publishing.' }
+    }
 
     let didUpdate = false
+
     await db.transaction(async (tx) => {
       const [updated] = await tx
         .update(products)
-        .set({ status: decision === 'approve' ? 'active' : 'rejected', updatedAt: new Date() })
+        .set({
+          status: decision === 'approve' ? 'active' : 'rejected',
+          updatedAt: new Date(),
+        })
         .where(and(eq(products.id, parsedId.data), eq(products.status, 'pending')))
-        .returning({ id: products.id, userId: products.userId, title: products.title })
+        .returning({
+          id: products.id,
+          userId: products.userId,
+          title: products.title,
+        })
 
       if (!updated) return
+
       didUpdate = true
+
       await tx.insert(notifications).values({
         id: randomUUID(),
         userId: updated.userId,
         listingId: updated.id,
         kind: decision === 'approve' ? 'listing_approved' : 'listing_rejected',
         title: decision === 'approve' ? 'Your listing is live' : 'Your listing was not approved',
-        message: decision === 'approve' ? `“${updated.title}” is now live in the Bengaluru marketplace.` : `The admin declined “${updated.title}”. You can contact the store if you need more information.`,
+        message: decision === 'approve'
+          ? `“${updated.title}” is now live in the Bengaluru marketplace.`
+          : `The admin declined “${updated.title}”. You can contact the store if you need more information.`,
       })
     })
 
-    if (!didUpdate) return { ok: false, message: 'That submission is no longer waiting for review.' }
+    if (!didUpdate) {
+      return { ok: false, message: 'That submission is no longer waiting for review.' }
+    }
 
     revalidatePath('/')
     revalidatePath('/admin')
     revalidatePath('/my-listings')
     revalidatePath('/products/[slug]', 'page')
+
     return { ok: true }
   } catch {
     return { ok: false, message: 'The listing could not be updated. Please try again.' }

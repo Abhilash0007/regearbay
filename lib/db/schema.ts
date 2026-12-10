@@ -67,6 +67,7 @@ export const products = pgTable('products', {
   deviceTestResults: jsonb('device_test_results').$type<DeviceTestResults>().notNull().default({}),
   location: text('location').notNull().default('Bengaluru, Karnataka'),
   images: text('images').array().notNull().default(sql`ARRAY[]::text[]`),
+  images360: text('images_360').array().notNull().default(sql`ARRAY[]::text[]`),
   isFeatured: boolean('is_featured').notNull().default(false),
   status: text('status').notNull().default('active'),
   sellerPincode: text('seller_pincode'),
@@ -161,6 +162,71 @@ export const orders = pgTable('orders', {
   index('orders_checkout_group_idx').on(table.checkoutGroupId),
   index('orders_status_idx').on(table.status),
   uniqueIndex('orders_active_product_idx').on(table.productId).where(sql`${table.status} = 'pending_payment'`),
+])
+
+export const tradeInRequests = pgTable('trade_in_requests', {
+  id: text('id').primaryKey(),
+
+  // Customer and request details
+  userId: text('user_id')
+    .notNull()
+    .references(() => user.id, { onDelete: 'cascade' }),
+
+  requestType: text('request_type').notNull(), // sell | exchange
+  category: text('category').notNull(),
+  brand: text('brand').notNull(),
+  model: text('model').notNull(),
+  variant: text('variant'),
+  purchaseYear: integer('purchase_year'),
+
+  // Device condition
+  deviceCondition: text('device_condition').notNull(),
+  deviceIssues: text('device_issues'),
+  accessories: text('accessories').array().notNull().default(sql`ARRAY[]::text[]`),
+  billAvailable: boolean('bill_available').notNull().default(false),
+  boxAvailable: boolean('box_available').notNull().default(false),
+  photos: text('photos').array().notNull().default(sql`ARRAY[]::text[]`),
+
+  // Bengaluru contact and collection details
+  customerName: text('customer_name').notNull(),
+  customerPhone: text('customer_phone').notNull(),
+  pincode: text('pincode').notNull(),
+  area: text('area').notNull(),
+
+  // Exchange details
+  requestedProductId: text('requested_product_id')
+    .references(() => products.id, { onDelete: 'restrict' }),
+
+  // Admin valuation and inspection
+  status: text('status').notNull().default('submitted'),
+  estimatedOffer: integer('estimated_offer'),
+  finalOffer: integer('final_offer'),
+  adminNote: text('admin_note'),
+  reviewedById: text('reviewed_by_id')
+    .references(() => user.id, { onDelete: 'set null' }),
+
+  inspectionAt: timestamp('inspection_at', { withTimezone: true }),
+  offerAcceptedAt: timestamp('offer_accepted_at', { withTimezone: true }),
+  deviceReceivedAt: timestamp('device_received_at', { withTimezone: true }),
+  verifiedAt: timestamp('verified_at', { withTimezone: true }),
+  completedAt: timestamp('completed_at', { withTimezone: true }),
+
+  // Settlement tracking
+  settlementStatus: text('settlement_status').notNull().default('not_required'),
+  settlementMethod: text('settlement_method'),
+  settlementReference: text('settlement_reference'),
+
+  // Link to the resulting purchase, if exchanged
+  orderId: text('order_id')
+    .references(() => orders.id, { onDelete: 'set null' }),
+
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+}, (table) => [
+  index('trade_in_requests_user_created_idx').on(table.userId, table.createdAt),
+  index('trade_in_requests_status_created_idx').on(table.status, table.createdAt),
+  index('trade_in_requests_pincode_idx').on(table.pincode),
+  index('trade_in_requests_order_idx').on(table.orderId),
 ])
 
 export const paymentWebhookEvents = pgTable('payment_webhook_events', {

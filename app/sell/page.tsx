@@ -35,7 +35,7 @@ export default async function SellPage() {
           </div>
           <div className="sell-local-note"><ShieldCheck aria-hidden="true" /><p><strong>Made for Bengaluru.</strong><br />Your PIN code and WhatsApp number stay private to the admin. Public listings show Bengaluru and the store&apos;s contact number.</p></div>
         </section>
-        <SellListingForm />
+        <SellListingForm sellerId={session.user.id} />
       </div>
       <SiteFooter />
     </main>
