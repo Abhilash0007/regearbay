@@ -108,3 +108,36 @@ export const sellerListingSchema = listingDetailsSchema
 
 export type ListingInput = z.infer<typeof listingSchema>
 export type SellerListingInput = z.infer<typeof sellerListingSchema>
+
+export const tradeInRequestSchema = z.object({
+  requestType: z.enum(['sell', 'exchange']),
+  category: z.enum(listingCategories),
+  brand: z.string().trim().min(1).max(60),
+  model: z.string().trim().min(1).max(100),
+  variant: z.string().trim().max(100).nullable().default(null),
+  purchaseYear: z.number().int().min(1990).max(new Date().getFullYear()).nullable().default(null),
+
+  deviceCondition: z.enum(['Like new', 'Very good', 'Good', 'Fair', 'Not working']),
+  deviceIssues: z.string().trim().max(1000).default(''),
+
+  accessories: z.array(z.string().trim().min(1).max(50)).max(20).default([]),
+  billAvailable: z.boolean().default(false),
+  boxAvailable: z.boolean().default(false),
+
+  photos: z.array(blobImageUrlSchema).min(1).max(6),
+
+  customerName: z.string().trim().min(2).max(100),
+  customerPhone: sellerWhatsappSchema,
+  pincode: z.string().regex(/^\d{6}$/),
+  area: z.string().trim().min(2).max(120),
+
+  requestedProductId: z.string().trim().min(1).nullable().default(null),
+}).refine(
+  (data) => data.requestType !== 'exchange' || Boolean(data.requestedProductId),
+  {
+    path: ['requestedProductId'],
+    message: 'Select the product you want to exchange for.',
+  },
+)
+
+export type TradeInRequestInput = z.infer<typeof tradeInRequestSchema>

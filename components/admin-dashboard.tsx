@@ -19,7 +19,7 @@ import type { AdminProductVideoView } from '@/lib/videos'
 import { DeviceTestingForm } from '@/components/device-testing-form'
 import { readDeviceTestResults } from '@/lib/device-testing'
 import { uploadListingImages } from '@/lib/upload-listing-images'
-
+import { AdminTradeInManager } from '@/components/admin-trade-in-manager'
 const conditions = ['Like new', 'Very good', 'Good', 'Fair']
 const rupees = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 })
 
@@ -91,6 +91,9 @@ export function AdminDashboard({ products, orders, notifications, videos, defaul
         <aside className="admin-sidebar">
           <p className="admin-side-label">STORE MANAGEMENT</p>
           <div className="admin-side-active"><span className="side-active-dot" /> Listings</div>
+          <Link className="rental-admin-nav-link" href="#admin-trade-ins">
+  Trade-in requests
+</Link>
           <Link className="rental-admin-nav-link" href="/admin/rentals">Camera rentals</Link>
           <Link className="rental-admin-nav-link" href="#admin-videos">Videos &amp; Reels</Link>
           <div className="admin-sidebar-note"><ShieldCheck aria-hidden="true" /><span>Only your account can approve or publish submitted listings.</span></div>
@@ -117,6 +120,15 @@ export function AdminDashboard({ products, orders, notifications, videos, defaul
           <WhatsAppConnectionPanel status={whatsappStatus} />
           {notice && <p className="admin-notice" role="status">{notice}</p>}
           <SiteNotifications notifications={notifications} title="Store notifications" emptyText="New seller submissions and contact updates will appear here." />
+          <SiteNotifications
+  notifications={notifications}
+  title="Store notifications"
+  emptyText="New seller submissions and contact updates will appear here."
+/>
+
+<AdminTradeInManager />
+
+<AdminVideoManager products={products} videos={videos} />
           <AdminVideoManager products={products} videos={videos} />
           <SellerOrderManagement orders={orders} />
 

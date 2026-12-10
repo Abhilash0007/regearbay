@@ -205,7 +205,17 @@ useEffect(() => {
                     {session.user.name?.trim() || session.user.email?.split('@')[0] || 'Account'}
                   </span>
                 </Link>
-
+{!isAdminUser && (
+  <Link
+    className="m-hdr-pill-btn"
+    href="/my-trade-ins"
+    aria-label="View my trade-in requests"
+    title="My Trade-ins"
+  >
+    <PackageCheck size={15} aria-hidden="true" />
+    <span className="m-hdr-hide-xs">Trade-ins</span>
+  </Link>
+)}
                 {isAdminUser && (
                   <Link className="m-hdr-manage-btn" href="/admin">
                     <Store size={15} aria-hidden="true" /> Manage store
@@ -322,6 +332,11 @@ useEffect(() => {
               <Link href="/my-orders" onClick={() => setMenuOpen(false)}>
                 <PackageCheck size={16} /> My orders
               </Link>
+              {!isAdminUser && (
+  <Link href="/my-trade-ins" onClick={() => setMenuOpen(false)}>
+    <PackageCheck size={16} /> My trade-ins
+  </Link>
+)}
               {!isAdminUser && (
                 <Link href="/my-rentals" onClick={() => setMenuOpen(false)}>
                   <PackageCheck size={16} /> My rentals

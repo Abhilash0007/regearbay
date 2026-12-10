@@ -11432,3 +11432,1951 @@ a[role="button"]:active {
 .admin-360-help {
   margin: 0;
 }
+
+/* =========================================
+   RE:GEAR — CUSTOMER TRADE-IN HISTORY
+   ========================================= */
+
+.my-trade-ins-section {
+  width: 100%;
+  max-width: 1120px;
+  margin: 0 auto;
+}
+
+.my-trade-ins-list {
+  display: grid;
+  gap: 20px;
+}
+
+.my-trade-in-card {
+  min-width: 0;
+  padding: 24px;
+  background: #fff;
+  border: 1px solid #e9e5de;
+  border-radius: 16px;
+  box-shadow: 0 3px 14px rgba(22, 31, 48, 0.035);
+}
+
+.my-trade-in-card-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 18px;
+  margin-bottom: 20px;
+}
+
+.my-trade-in-device-heading {
+  min-width: 0;
+}
+
+.my-trade-in-device-heading .product-meta {
+  display: inline-block;
+  margin-bottom: 8px;
+  color: #94754a;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1.1px;
+}
+
+.my-trade-in-device-heading h2 {
+  margin: 0;
+  color: #17243a;
+  font-size: 21px;
+  font-weight: 750;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.my-trade-in-device-heading > p {
+  margin: 6px 0 0;
+  color: #737987;
+  font-size: 13px;
+}
+
+.my-trade-in-card .status-pill {
+  flex: 0 0 auto;
+  max-width: 240px;
+  white-space: normal;
+  text-align: center;
+  line-height: 1.4;
+}
+
+.my-trade-in-photos {
+  display: flex;
+  gap: 10px;
+  margin: 0 0 20px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+  scrollbar-width: thin;
+}
+
+.my-trade-in-photos a {
+  display: block;
+  flex: 0 0 88px;
+  width: 88px;
+  height: 88px;
+  overflow: hidden;
+  border: 1px solid #e9e5de;
+  border-radius: 10px;
+  background: #f6f5f2;
+}
+
+.my-trade-in-photos img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 180ms ease;
+}
+
+.my-trade-in-photos a:hover img {
+  transform: scale(1.06);
+}
+
+.my-trade-in-status-message {
+  display: flex;
+  align-items: flex-start;
+  gap: 13px;
+  padding: 16px;
+  border: 1px solid #eae6de;
+  border-radius: 12px;
+  background: #faf9f6;
+}
+
+.my-trade-in-status-icon {
+  display: grid;
+  flex: 0 0 36px;
+  width: 36px;
+  height: 36px;
+  place-items: center;
+  color: #94754a;
+  background: #f0eadd;
+  border-radius: 10px;
+}
+
+.my-trade-in-status-icon svg {
+  width: 19px;
+  height: 19px;
+}
+
+.my-trade-in-status-message strong {
+  display: block;
+  margin: 1px 0 4px;
+  color: #17243a;
+  font-size: 13px;
+  font-weight: 750;
+}
+
+.my-trade-in-status-message p {
+  margin: 0;
+  color: #737987;
+  font-size: 12px;
+  line-height: 1.65;
+}
+
+.my-trade-in-offer,
+.my-trade-in-estimate {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 5px;
+  margin-top: 16px;
+  padding: 18px;
+  border-radius: 12px;
+}
+
+.my-trade-in-offer {
+  border: 1px solid #e6d8bd;
+  background: #fbf8f1;
+}
+
+.my-trade-in-estimate {
+  border: 1px solid #e9e5de;
+  background: #f8f8f6;
+}
+
+.my-trade-in-offer > span,
+.my-trade-in-estimate > span {
+  color: #737987;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.35px;
+}
+
+.my-trade-in-offer > strong,
+.my-trade-in-estimate > strong {
+  color: #17243a;
+  font-size: 27px;
+  font-weight: 800;
+  letter-spacing: -0.7px;
+  font-variant-numeric: tabular-nums;
+}
+
+.my-trade-in-offer small,
+.my-trade-in-estimate small {
+  color: #777b83;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.my-trade-in-response {
+  margin-top: 16px;
+  padding: 18px;
+  border: 1px solid #e9e5de;
+  border-radius: 12px;
+  background: #fff;
+}
+
+.my-trade-in-response > p {
+  margin: 0 0 14px;
+  color: #525b69;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.my-trade-in-response-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.my-trade-in-response-buttons .button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 42px;
+}
+
+.my-trade-in-response-buttons .button svg {
+  width: 16px;
+  height: 16px;
+}
+
+.my-trade-in-response-buttons .button:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.my-trade-in-detail-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-top: 15px;
+  color: #626b79;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.my-trade-in-detail-row svg {
+  flex: 0 0 16px;
+  width: 16px;
+  height: 16px;
+  margin-top: 1px;
+  color: #94754a;
+}
+
+.my-trade-in-admin-note {
+  margin-top: 16px;
+  padding: 15px 16px;
+  border-left: 3px solid #b29362;
+  border-radius: 0 10px 10px 0;
+  background: #faf8f3;
+}
+
+.my-trade-in-admin-note strong {
+  display: block;
+  margin-bottom: 5px;
+  color: #17243a;
+  font-size: 12px;
+}
+
+.my-trade-in-admin-note p {
+  margin: 0;
+  color: #626b79;
+  font-size: 12px;
+  line-height: 1.65;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.my-trade-in-settlement {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin-top: 16px;
+  padding: 16px;
+  border: 1px solid #dce8df;
+  border-radius: 12px;
+  background: #f5f9f5;
+}
+
+.my-trade-in-settlement > svg {
+  flex: 0 0 21px;
+  width: 21px;
+  height: 21px;
+  color: #477b58;
+}
+
+.my-trade-in-settlement strong {
+  display: block;
+  margin-bottom: 4px;
+  color: #234a31;
+  font-size: 13px;
+}
+
+.my-trade-in-settlement p {
+  margin: 0;
+  color: #5e7062;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.my-trade-in-settlement small {
+  display: block;
+  margin-top: 7px;
+  color: #66766a;
+  font-size: 11px;
+  overflow-wrap: anywhere;
+}
+
+.my-trade-in-footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin-top: 20px;
+  padding-top: 14px;
+  border-top: 1px solid #eeeae4;
+  color: #9296a0;
+  font-size: 10px;
+}
+
+.my-trade-in-working {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 14px 0 0;
+  color: #737987;
+  font-size: 12px;
+}
+
+.my-trade-in-working .spinner,
+.my-trade-in-response-buttons .spinner {
+  animation: my-trade-in-spin 1s linear infinite;
+}
+
+@keyframes my-trade-in-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.my-trade-ins-help {
+  margin: 22px 0 0;
+  color: #777e89;
+  font-size: 12px;
+  line-height: 1.7;
+  text-align: center;
+}
+
+.my-trade-ins-help a {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-left: 4px;
+  color: #17243a;
+  font-weight: 750;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.my-trade-ins-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  max-width: 620px;
+  min-height: 320px;
+  margin: 30px auto;
+  padding: 36px 24px;
+  border: 1px dashed #dcd6cb;
+  border-radius: 18px;
+  background: #fff;
+  text-align: center;
+}
+
+.my-trade-ins-empty-icon {
+  display: grid;
+  width: 62px;
+  height: 62px;
+  margin-bottom: 18px;
+  place-items: center;
+  color: #94754a;
+  background: #f3eee4;
+  border-radius: 18px;
+}
+
+.my-trade-ins-empty-icon svg {
+  width: 28px;
+  height: 28px;
+}
+
+.my-trade-ins-empty h2 {
+  margin: 0;
+  color: #17243a;
+  font-size: 20px;
+  font-weight: 750;
+}
+
+.my-trade-ins-empty > p {
+  max-width: 390px;
+  margin: 10px 0 20px;
+  color: #777e89;
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.my-trade-ins-empty .button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-height: 44px;
+}
+
+/* Mobile */
+@media (max-width: 640px) {
+  .my-trade-ins-section {
+    width: 100%;
+  }
+
+  .my-trade-ins-list {
+    gap: 14px;
+  }
+
+  .my-trade-in-card {
+    padding: 16px;
+    border-radius: 13px;
+  }
+
+  .my-trade-in-card-top {
+    flex-direction: column;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+
+  .my-trade-in-device-heading h2 {
+    font-size: 18px;
+  }
+
+  .my-trade-in-card .status-pill {
+    align-self: flex-start;
+    max-width: 100%;
+  }
+
+  .my-trade-in-photos a {
+    flex-basis: 76px;
+    width: 76px;
+    height: 76px;
+  }
+
+  .my-trade-in-status-message {
+    gap: 10px;
+    padding: 13px;
+  }
+
+  .my-trade-in-status-icon {
+    flex-basis: 32px;
+    width: 32px;
+    height: 32px;
+  }
+
+  .my-trade-in-offer,
+  .my-trade-in-estimate {
+    padding: 15px;
+  }
+
+  .my-trade-in-offer > strong,
+  .my-trade-in-estimate > strong {
+    font-size: 24px;
+  }
+
+  .my-trade-in-response {
+    padding: 14px;
+  }
+
+  .my-trade-in-response-buttons {
+    display: grid;
+    grid-template-columns: 1fr;
+  }
+
+  .my-trade-in-response-buttons .button {
+    width: 100%;
+  }
+
+  .my-trade-in-footer {
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .my-trade-ins-empty {
+    min-height: 280px;
+    margin: 16px auto;
+    padding: 28px 18px;
+  }
+}
+
+/* =========================================
+   RE:GEAR — ADMIN TRADE-IN MANAGEMENT
+   ========================================= */
+
+.trade-in-admin-section {
+  width: 100%;
+  min-width: 0;
+  scroll-margin-top: 100px;
+}
+
+.trade-in-admin-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20px;
+  margin-bottom: 22px;
+}
+
+.trade-in-admin-heading h2 {
+  margin: 5px 0 7px;
+  color: #17243a;
+  font-size: 25px;
+  font-weight: 800;
+  letter-spacing: -0.6px;
+}
+
+.trade-in-admin-heading > div > p:last-child {
+  max-width: 600px;
+  margin: 0;
+  color: #777e89;
+  font-size: 13px;
+  line-height: 1.65;
+}
+
+.trade-in-admin-heading > button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex: 0 0 auto;
+  min-height: 40px;
+}
+
+.trade-in-admin-summary {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 22px;
+}
+
+.trade-in-admin-summary > div {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  padding: 18px 20px;
+  border: 1px solid #e9e5de;
+  border-radius: 13px;
+  background: #fff;
+}
+
+.trade-in-admin-summary span {
+  color: #777e89;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.trade-in-admin-summary strong {
+  color: #17243a;
+  font-size: 28px;
+  font-weight: 800;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.trade-in-admin-list {
+  display: grid;
+  gap: 18px;
+}
+
+.trade-in-admin-card {
+  min-width: 0;
+  padding: 22px;
+  border: 1px solid #e9e5de;
+  border-radius: 15px;
+  background: #fff;
+  box-shadow: 0 3px 14px rgba(22, 31, 48, 0.035);
+}
+
+.trade-in-admin-card-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 18px;
+}
+
+.trade-in-admin-card-heading > div {
+  min-width: 0;
+}
+
+.trade-in-admin-card-heading .product-meta {
+  display: inline-block;
+  margin-bottom: 7px;
+  color: #94754a;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1px;
+}
+
+.trade-in-admin-card-heading h3 {
+  margin: 0;
+  color: #17243a;
+  font-size: 19px;
+  font-weight: 800;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.trade-in-admin-card-heading > div > p {
+  margin: 5px 0 0;
+  color: #777e89;
+  font-size: 12px;
+}
+
+.trade-in-admin-card-heading .status-pill {
+  flex: 0 0 auto;
+  max-width: 220px;
+  white-space: normal;
+  text-align: center;
+  line-height: 1.4;
+}
+
+.trade-in-admin-photos {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 20px;
+  padding-bottom: 3px;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+
+.trade-in-admin-photos a {
+  display: block;
+  flex: 0 0 92px;
+  width: 92px;
+  height: 92px;
+  overflow: hidden;
+  border: 1px solid #e9e5de;
+  border-radius: 10px;
+  background: #f6f5f2;
+}
+
+.trade-in-admin-photos img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 180ms ease;
+}
+
+.trade-in-admin-photos a:hover img {
+  transform: scale(1.06);
+}
+
+.trade-in-admin-details {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1px;
+  overflow: hidden;
+  border: 1px solid #eae6de;
+  border-radius: 12px;
+  background: #eae6de;
+}
+
+.trade-in-admin-details > div {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+  min-height: 94px;
+  padding: 14px;
+  background: #faf9f6;
+}
+
+.trade-in-admin-details > div > span {
+  margin-bottom: 7px;
+  color: #9296a0;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.45px;
+  text-transform: uppercase;
+}
+
+.trade-in-admin-details strong {
+  color: #17243a;
+  font-size: 12px;
+  font-weight: 750;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.trade-in-admin-details small {
+  margin-top: 4px;
+  color: #777e89;
+  font-size: 11px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.trade-in-admin-details .review-seller-whatsapp {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 8px;
+  color: #17243a;
+  font-size: 11px;
+  font-weight: 750;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.trade-in-admin-details .review-seller-whatsapp svg {
+  width: 14px;
+  height: 14px;
+}
+
+.trade-in-admin-note {
+  margin-top: 14px;
+  padding: 13px 15px;
+  border-left: 3px solid #b29362;
+  border-radius: 0 9px 9px 0;
+  background: #faf8f3;
+}
+
+.trade-in-admin-note strong {
+  display: block;
+  margin-bottom: 5px;
+  color: #17243a;
+  font-size: 12px;
+  font-weight: 750;
+}
+
+.trade-in-admin-note p {
+  margin: 0;
+  color: #626b79;
+  font-size: 12px;
+  line-height: 1.65;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.trade-in-admin-offer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 14px 0 0;
+  padding: 12px 14px;
+  border: 1px solid #e9e5de;
+  border-radius: 10px;
+  background: #faf9f6;
+  color: #626b79;
+  font-size: 12px;
+}
+
+.trade-in-admin-offer strong {
+  color: #17243a;
+  font-size: 15px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.trade-in-admin-timestamp {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 14px 0 0;
+  color: #626b79;
+  font-size: 12px;
+}
+
+.trade-in-admin-timestamp svg {
+  width: 15px;
+  height: 15px;
+  color: #94754a;
+}
+
+.trade-in-admin-form {
+  display: grid;
+  gap: 15px;
+  margin-top: 18px;
+  padding: 19px;
+  border: 1px solid #e9e5de;
+  border-radius: 12px;
+  background: #faf9f6;
+}
+
+.trade-in-admin-form h4 {
+  margin: 0;
+  color: #17243a;
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.trade-in-admin-form > p {
+  margin: -7px 0 0;
+  color: #777e89;
+  font-size: 12px;
+  line-height: 1.65;
+}
+
+.trade-in-admin-form .editor-field-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 13px;
+}
+
+.trade-in-admin-form .form-label {
+  display: grid;
+  gap: 7px;
+  min-width: 0;
+  color: #454e5d;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.trade-in-admin-form input,
+.trade-in-admin-form select,
+.trade-in-admin-form textarea {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  min-height: 42px;
+  padding: 10px 12px;
+  border: 1px solid #dedbd4;
+  border-radius: 8px;
+  outline: none;
+  background: #fff;
+  color: #17243a;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  transition: border-color 160ms ease, box-shadow 160ms ease;
+}
+
+.trade-in-admin-form textarea {
+  min-height: 88px;
+  resize: vertical;
+  line-height: 1.6;
+}
+
+.trade-in-admin-form input:focus,
+.trade-in-admin-form select:focus,
+.trade-in-admin-form textarea:focus {
+  border-color: #a88a5d;
+  box-shadow: 0 0 0 3px rgba(168, 138, 93, 0.12);
+}
+
+.trade-in-admin-form > button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  justify-self: start;
+  gap: 8px;
+  min-height: 42px;
+}
+
+.trade-in-admin-form button:disabled,
+.trade-in-admin-actions button:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.trade-in-admin-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-top: 17px;
+  padding: 15px;
+  border: 1px solid #e9e5de;
+  border-radius: 11px;
+  background: #faf9f6;
+}
+
+.trade-in-admin-actions p {
+  flex: 1 1 260px;
+  margin: 0;
+  color: #626b79;
+  font-size: 12px;
+  line-height: 1.65;
+}
+
+.trade-in-admin-actions .button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 40px;
+}
+
+.trade-in-admin-actions .button svg,
+.trade-in-admin-form button svg {
+  width: 16px;
+  height: 16px;
+}
+
+.trade-in-admin-actions .review-reject {
+  color: #8c4545;
+  border-color: #ead8d8;
+}
+
+.trade-in-admin-complete {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-top: 17px;
+  padding: 13px 15px;
+  border: 1px solid #dce8df;
+  border-radius: 10px;
+  background: #f5f9f5;
+  color: #477b58;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.trade-in-admin-complete svg {
+  flex: 0 0 17px;
+  width: 17px;
+  height: 17px;
+}
+
+.trade-in-admin-working {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 14px 0 0;
+  color: #777e89;
+  font-size: 12px;
+}
+
+.trade-in-admin-working .spinner {
+  animation: trade-in-admin-spin 1s linear infinite;
+}
+
+@keyframes trade-in-admin-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.trade-in-admin-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 190px;
+  padding: 28px;
+  border: 1px dashed #dcd6cb;
+  border-radius: 14px;
+  background: #fff;
+  color: #94754a;
+  text-align: center;
+}
+
+.trade-in-admin-empty > svg {
+  width: 25px;
+  height: 25px;
+}
+
+.trade-in-admin-empty h3 {
+  margin: 12px 0 5px;
+  color: #17243a;
+  font-size: 16px;
+  font-weight: 800;
+}
+
+.trade-in-admin-empty p {
+  margin: 7px 0 0;
+  color: #777e89;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+/* Admin mobile layout */
+@media (max-width: 700px) {
+  .trade-in-admin-heading {
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .trade-in-admin-heading h2 {
+    font-size: 22px;
+  }
+
+  .trade-in-admin-heading > button {
+    align-self: flex-start;
+  }
+
+  .trade-in-admin-summary {
+    gap: 9px;
+  }
+
+  .trade-in-admin-summary > div {
+    padding: 13px 11px;
+    gap: 7px;
+  }
+
+  .trade-in-admin-summary span {
+    font-size: 10px;
+    line-height: 1.4;
+  }
+
+  .trade-in-admin-summary strong {
+    font-size: 23px;
+  }
+
+  .trade-in-admin-card {
+    padding: 15px;
+    border-radius: 12px;
+  }
+
+  .trade-in-admin-card-heading {
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .trade-in-admin-card-heading h3 {
+    font-size: 17px;
+  }
+
+  .trade-in-admin-card-heading .status-pill {
+    align-self: flex-start;
+    max-width: 100%;
+  }
+
+  .trade-in-admin-photos a {
+    flex-basis: 76px;
+    width: 76px;
+    height: 76px;
+  }
+
+  .trade-in-admin-details {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .trade-in-admin-details > div {
+    min-height: 88px;
+    padding: 11px;
+  }
+
+  .trade-in-admin-form {
+    padding: 14px;
+    gap: 13px;
+  }
+
+  .trade-in-admin-form .editor-field-grid {
+    grid-template-columns: 1fr;
+    gap: 13px;
+  }
+
+  .trade-in-admin-form > button {
+    width: 100%;
+  }
+
+  .trade-in-admin-actions {
+    align-items: stretch;
+    flex-direction: column;
+    padding: 13px;
+  }
+
+  .trade-in-admin-actions .button {
+    width: 100%;
+  }
+}
+
+@media (max-width: 380px) {
+  .trade-in-admin-summary {
+    grid-template-columns: 1fr;
+  }
+
+  .trade-in-admin-summary > div {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .trade-in-admin-details {
+    grid-template-columns: 1fr;
+  }
+
+  .trade-in-admin-details > div {
+    min-height: auto;
+  }
+}
+
+/* =========================================================
+   RE:GEAR — SELL OR EXCHANGE PAGE
+   ========================================================= */
+
+.trade-in-page {
+  min-height: 100vh;
+  background: #f7f6f2;
+  color: #172238;
+}
+
+.trade-in-shell {
+  width: min(1240px, calc(100% - 48px));
+  margin: 0 auto;
+  padding: 58px 0 84px;
+  display: grid;
+  grid-template-columns: minmax(0, 0.82fr) minmax(0, 1.18fr);
+  align-items: start;
+  gap: 54px;
+}
+
+/* Intro column */
+
+.trade-in-intro {
+  position: sticky;
+  top: 110px;
+  padding: 22px 0;
+}
+
+.trade-in-intro .section-kicker,
+.trade-in-form-card .section-kicker,
+.trade-in-success .section-kicker {
+  margin: 0 0 16px;
+  color: #a47c43;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 2px;
+  line-height: 1.5;
+}
+
+.trade-in-intro h1 {
+  margin: 0;
+  color: #172238;
+  font-size: clamp(38px, 4.5vw, 58px);
+  font-weight: 800;
+  line-height: 1.08;
+  letter-spacing: -2.5px;
+}
+
+.trade-in-intro h1 em {
+  color: #a47c43;
+  font-style: normal;
+}
+
+.trade-in-description {
+  max-width: 440px;
+  margin: 22px 0 30px;
+  color: #687386;
+  font-size: 15px;
+  line-height: 1.85;
+}
+
+.trade-in-benefits {
+  display: grid;
+  gap: 22px;
+  margin-top: 32px;
+}
+
+.trade-in-benefits > div {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+
+.trade-in-benefits > div > span {
+  width: 46px;
+  height: 46px;
+  flex: 0 0 46px;
+  display: grid;
+  place-items: center;
+  border: 1px solid #e8e1d5;
+  border-radius: 14px;
+  background: #fff;
+  color: #a47c43;
+}
+
+.trade-in-benefits > div > span svg {
+  width: 21px;
+  height: 21px;
+  stroke-width: 1.8;
+}
+
+.trade-in-benefits strong,
+.trade-in-benefits small {
+  display: block;
+}
+
+.trade-in-benefits strong {
+  color: #202c40;
+  font-size: 14px;
+  font-weight: 750;
+}
+
+.trade-in-benefits small {
+  margin-top: 5px;
+  color: #788294;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.trade-in-security-note,
+.trade-in-privacy-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 17px;
+  border: 1px solid #e7e3d9;
+  border-radius: 13px;
+  background: #fff;
+}
+
+.trade-in-security-note {
+  margin-top: 34px;
+}
+
+.trade-in-security-note > svg,
+.trade-in-privacy-note > svg {
+  width: 20px;
+  height: 20px;
+  flex: 0 0 20px;
+  margin-top: 2px;
+  color: #a47c43;
+}
+
+.trade-in-security-note p,
+.trade-in-privacy-note p {
+  margin: 0;
+  color: #788294;
+  font-size: 12px;
+  line-height: 1.75;
+}
+
+.trade-in-security-note strong,
+.trade-in-privacy-note strong {
+  color: #263248;
+  font-size: 13px;
+}
+
+/* Form card */
+
+.trade-in-form-card {
+  min-width: 0;
+  padding: 34px;
+  border: 1px solid #e9e5dc;
+  border-radius: 20px;
+  background: #fff;
+  box-shadow: 0 12px 40px rgb(30 40 55 / 5%);
+}
+
+.trade-in-form-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 18px;
+  padding-bottom: 25px;
+  border-bottom: 1px solid #eeeae3;
+}
+
+.trade-in-form-heading h2 {
+  margin: 0;
+  color: #172238;
+  font-size: 29px;
+  font-weight: 800;
+  letter-spacing: -1px;
+  line-height: 1.2;
+}
+
+.trade-in-form-heading > div > p:last-child {
+  margin: 9px 0 0;
+  color: #788294;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.trade-in-form-mark {
+  width: 46px;
+  height: 46px;
+  flex: 0 0 46px;
+  display: grid;
+  place-items: center;
+  border-radius: 14px;
+  background: #f5f0e7;
+  color: #a47c43;
+}
+
+.trade-in-form-mark svg {
+  width: 23px;
+  height: 23px;
+}
+
+/* Form layout */
+
+.trade-in-form {
+  display: grid;
+  gap: 20px;
+  padding-top: 25px;
+}
+
+.trade-in-form label {
+  min-width: 0;
+}
+
+.trade-in-type-field,
+.trade-in-accessories {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.trade-in-type-field legend,
+.trade-in-accessories legend {
+  margin-bottom: 12px;
+  color: #273449;
+  font-size: 13px;
+  font-weight: 750;
+}
+
+.trade-in-type-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.trade-in-type-options > label {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  min-width: 0;
+  padding: 17px;
+  border: 1px solid #e6e6e4;
+  border-radius: 13px;
+  background: #fff;
+  cursor: pointer;
+  transition: border-color 160ms ease, background 160ms ease, box-shadow 160ms ease;
+}
+
+.trade-in-type-options > label:hover {
+  border-color: #c9b28d;
+}
+
+.trade-in-type-options > label.is-selected {
+  border-color: #a47c43;
+  background: #fbf8f2;
+  box-shadow: 0 0 0 1px rgb(164 124 67 / 12%);
+}
+
+.trade-in-type-options input[type="radio"] {
+  width: 17px;
+  height: 17px;
+  flex: 0 0 17px;
+  margin: 2px 0 0;
+  accent-color: #a47c43;
+}
+
+.trade-in-type-options strong,
+.trade-in-type-options small {
+  display: block;
+}
+
+.trade-in-type-options strong {
+  color: #202c40;
+  font-size: 13px;
+  font-weight: 750;
+}
+
+.trade-in-type-options small {
+  margin-top: 5px;
+  color: #788294;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+/* Exchange selection */
+
+.trade-in-exchange-select {
+  display: grid;
+  gap: 10px;
+  padding: 17px;
+  border: 1px solid #e8e1d5;
+  border-radius: 13px;
+  background: #fbfaf7;
+}
+
+.trade-in-field-help {
+  display: block;
+  margin-top: 7px;
+  color: #858d9b;
+  font-size: 11px;
+  font-weight: 400;
+  line-height: 1.65;
+}
+
+.trade-in-section-heading {
+  padding-top: 9px;
+  padding-bottom: 2px;
+  border-bottom: 1px solid #eeeae3;
+}
+
+.trade-in-section-heading h3 {
+  margin: 0;
+  color: #202c40;
+  font-size: 16px;
+  font-weight: 800;
+}
+
+.trade-in-section-heading p {
+  margin: 6px 0 12px;
+  color: #858d9b;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.trade-in-field-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 15px;
+}
+
+/* Inputs */
+
+.trade-in-form .form-label {
+  display: block;
+  color: #344054;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+.trade-in-form .form-label input,
+.trade-in-form .form-label select,
+.trade-in-form .form-label textarea,
+.trade-in-pincode-control input {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  min-height: 46px;
+  margin-top: 8px;
+  padding: 11px 13px;
+  border: 1px solid #dedfdc;
+  border-radius: 9px;
+  outline: none;
+  background: #fff;
+  color: #202c40;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 450;
+  line-height: 1.5;
+  transition: border-color 160ms ease, box-shadow 160ms ease;
+}
+
+.trade-in-form .form-label textarea {
+  min-height: 100px;
+  resize: vertical;
+}
+
+.trade-in-form .form-label input::placeholder,
+.trade-in-form .form-label textarea::placeholder,
+.trade-in-pincode-control input::placeholder {
+  color: #a3a9b2;
+}
+
+.trade-in-form .form-label input:focus,
+.trade-in-form .form-label select:focus,
+.trade-in-form .form-label textarea:focus,
+.trade-in-pincode-control input:focus {
+  border-color: #a47c43;
+  box-shadow: 0 0 0 3px rgb(164 124 67 / 12%);
+}
+
+.trade-in-form .form-label select {
+  cursor: pointer;
+}
+
+.trade-in-form input:disabled,
+.trade-in-form button:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+/* Accessories and document options */
+
+.trade-in-accessory-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9px;
+}
+
+.trade-in-accessory-grid label,
+.trade-in-document-options label {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: #566174;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.5;
+  cursor: pointer;
+}
+
+.trade-in-accessory-grid label {
+  min-height: 40px;
+  padding: 9px 11px;
+  border: 1px solid #e9e9e6;
+  border-radius: 9px;
+  background: #fff;
+}
+
+.trade-in-accessory-grid label:has(input:checked) {
+  border-color: #c8b18b;
+  background: #fbf8f2;
+  color: #263248;
+}
+
+.trade-in-accessory-grid input,
+.trade-in-document-options input {
+  width: 16px;
+  height: 16px;
+  flex: 0 0 16px;
+  margin: 0;
+  accent-color: #a47c43;
+}
+
+.trade-in-document-options {
+  display: grid;
+  gap: 12px;
+  padding: 15px;
+  border: 1px solid #eceae5;
+  border-radius: 11px;
+  background: #fbfaf8;
+}
+
+/* Photo uploader */
+
+.trade-in-photo-upload {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 27px 18px;
+  border: 1.5px dashed #d8d2c6;
+  border-radius: 14px;
+  background: #fbfaf7;
+  text-align: center;
+}
+
+.trade-in-upload-icon {
+  width: 48px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+  border-radius: 14px;
+  background: #f0e9dc;
+  color: #a47c43;
+}
+
+.trade-in-upload-icon svg {
+  width: 23px;
+  height: 23px;
+}
+
+.trade-in-photo-upload > strong {
+  color: #263248;
+  font-size: 14px;
+  font-weight: 750;
+}
+
+.trade-in-photo-upload > small {
+  color: #858d9b;
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+.trade-in-photo-count {
+  color: #737e8f;
+  font-size: 11px;
+  font-weight: 650;
+}
+
+.trade-in-photo-upload .button {
+  margin-top: 4px;
+}
+
+.trade-in-photo-previews {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.trade-in-photo-preview {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 1;
+  border: 1px solid #e7e5df;
+  border-radius: 11px;
+  background: #f4f3ef;
+}
+
+.trade-in-photo-preview img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.trade-in-photo-preview button {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 27px;
+  height: 27px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: rgb(23 34 56 / 88%);
+  color: #fff;
+  cursor: pointer;
+}
+
+/* PIN verification */
+
+.trade-in-pincode-field {
+  display: grid;
+  gap: 8px;
+}
+
+.trade-in-pincode-field > .form-label {
+  margin: 0;
+}
+
+.trade-in-pincode-control {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 10px;
+}
+
+.trade-in-pincode-control input {
+  margin: 0;
+}
+
+.trade-in-pincode-control .button {
+  min-height: 46px;
+  white-space: nowrap;
+}
+
+.trade-in-pincode-success,
+.trade-in-pincode-error {
+  min-height: 0;
+  margin: 0;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.trade-in-pincode-success {
+  color: #24764d;
+}
+
+.trade-in-pincode-error {
+  color: #bd4545;
+}
+
+/* Privacy and inspection information */
+
+.trade-in-privacy-note {
+  background: #fbfaf7;
+}
+
+.trade-in-inspection-note {
+  padding: 16px;
+  border-left: 3px solid #b18b55;
+  border-radius: 0 10px 10px 0;
+  background: #f8f5ef;
+}
+
+.trade-in-inspection-note strong {
+  color: #344054;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.trade-in-inspection-note p {
+  margin: 7px 0 0;
+  color: #737e8f;
+  font-size: 11px;
+  line-height: 1.75;
+}
+
+/* Submit and shared button refinements */
+
+.trade-in-form .trade-in-submit {
+  width: 100%;
+  min-height: 52px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 3px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 750;
+}
+
+.trade-in-form .trade-in-submit:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.trade-in-form .spinner,
+.trade-in-success .spinner {
+  animation: trade-in-spin 1s linear infinite;
+}
+
+@keyframes trade-in-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.trade-in-form .form-error {
+  margin: 0;
+  padding: 12px 14px;
+  border: 1px solid #f0cece;
+  border-radius: 9px;
+  background: #fff5f5;
+  color: #b33b3b;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+/* Success screen */
+
+.trade-in-success {
+  align-self: start;
+  padding: 40px 32px;
+  border: 1px solid #e9e5dc;
+  border-radius: 20px;
+  background: #fff;
+  box-shadow: 0 12px 40px rgb(30 40 55 / 5%);
+  text-align: center;
+}
+
+.trade-in-success-icon {
+  width: 62px;
+  height: 62px;
+  display: grid;
+  place-items: center;
+  margin: 0 auto 22px;
+  border-radius: 50%;
+  background: #edf6ef;
+  color: #28774a;
+}
+
+.trade-in-success-icon svg {
+  width: 30px;
+  height: 30px;
+}
+
+.trade-in-success h2 {
+  margin: 0;
+  color: #172238;
+  font-size: 27px;
+  font-weight: 800;
+  letter-spacing: -0.8px;
+  line-height: 1.25;
+}
+
+.trade-in-success > p:not(.section-kicker) {
+  margin: 14px 0;
+  color: #737e8f;
+  font-size: 13px;
+  line-height: 1.8;
+}
+
+.trade-in-reference {
+  display: grid;
+  gap: 8px;
+  margin: 25px 0;
+  padding: 18px;
+  border: 1px solid #e8e1d5;
+  border-radius: 12px;
+  background: #fbf8f2;
+}
+
+.trade-in-reference small {
+  color: #858d9b;
+  font-size: 10px;
+  font-weight: 750;
+  letter-spacing: 1.3px;
+}
+
+.trade-in-reference strong {
+  color: #263248;
+  font-size: 16px;
+  overflow-wrap: anywhere;
+}
+
+.trade-in-success .trade-in-success-note {
+  padding: 13px;
+  border-radius: 9px;
+  background: #f8f5ef;
+  font-size: 11px;
+}
+
+.trade-in-success .button {
+  margin-top: 12px;
+}
+
+/* Responsive */
+
+@media (max-width: 1000px) {
+  .trade-in-shell {
+    grid-template-columns: minmax(0, 0.75fr) minmax(0, 1.25fr);
+    gap: 30px;
+  }
+
+  .trade-in-form-card {
+    padding: 25px;
+  }
+
+  .trade-in-intro h1 {
+    font-size: 43px;
+  }
+}
+
+@media (max-width: 760px) {
+  .trade-in-shell {
+    width: min(620px, calc(100% - 32px));
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+    padding: 32px 0 55px;
+  }
+
+  .trade-in-intro {
+    position: static;
+    padding: 0;
+  }
+
+  .trade-in-intro h1 {
+    font-size: clamp(38px, 9vw, 49px);
+  }
+
+  .trade-in-description {
+    margin: 14px 0 20px;
+    font-size: 13px;
+  }
+
+  .trade-in-benefits {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    margin-top: 24px;
+  }
+
+  .trade-in-benefits > div {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 9px;
+  }
+
+  .trade-in-benefits > div > span {
+    width: 39px;
+    height: 39px;
+    flex-basis: 39px;
+    border-radius: 11px;
+  }
+
+  .trade-in-benefits strong {
+    font-size: 11px;
+  }
+
+  .trade-in-benefits small {
+    font-size: 10px;
+  }
+
+  .trade-in-security-note {
+    margin-top: 22px;
+  }
+}
+
+@media (max-width: 480px) {
+  .trade-in-shell {
+    width: calc(100% - 24px);
+    padding-top: 25px;
+  }
+
+  .trade-in-intro h1 {
+    font-size: 39px;
+    letter-spacing: -1.8px;
+  }
+
+  .trade-in-benefits {
+    gap: 9px;
+  }
+
+  .trade-in-form-card {
+    padding: 19px 15px;
+    border-radius: 15px;
+  }
+
+  .trade-in-form-heading h2 {
+    font-size: 25px;
+  }
+
+  .trade-in-form-mark {
+    width: 39px;
+    height: 39px;
+    flex-basis: 39px;
+  }
+
+  .trade-in-type-options {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .trade-in-field-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 17px;
+  }
+
+  .trade-in-accessory-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .trade-in-photo-previews {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .trade-in-pincode-control {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .trade-in-pincode-control .button {
+    width: 100%;
+  }
+
+  .trade-in-success {
+    padding: 30px 19px;
+  }
+
+  .trade-in-success h2 {
+    font-size: 23px;
+  }
+}
