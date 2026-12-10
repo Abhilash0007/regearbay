@@ -13380,3 +13380,523 @@ a[role="button"]:active {
     font-size: 23px;
   }
 }
+
+/* =========================================
+   RE:GEAR ADMIN DASHBOARD NAVIGATION
+========================================= */
+
+.admin-sidebar {
+  align-self: start;
+  position: sticky;
+  top: 100px;
+  gap: 8px;
+}
+
+.admin-sidebar button.rental-admin-nav-link,
+.admin-sidebar button.admin-side-active {
+  width: 100%;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 10px;
+  padding: 11px 14px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background 180ms ease,
+    border-color 180ms ease,
+    color 180ms ease;
+}
+
+.admin-sidebar button.rental-admin-nav-link:hover,
+.admin-sidebar button.admin-side-active:hover,
+.admin-sidebar a.rental-admin-nav-link:hover {
+  background: rgba(20, 35, 55, 0.06);
+}
+
+.admin-sidebar button.rental-admin-nav-link.is-active,
+.admin-sidebar button.admin-side-active.is-active {
+  background: #172b43;
+  border-color: #172b43;
+  color: #fff;
+}
+
+.admin-sidebar button.rental-admin-nav-link > span {
+  margin-left: auto;
+  min-width: 22px;
+  height: 22px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 6px;
+  border-radius: 20px;
+  background: #e9b95e;
+  color: #172b43;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.admin-sidebar a.rental-admin-nav-link {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 11px 14px;
+  border-radius: 10px;
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 500;
+  transition: background 180ms ease;
+}
+
+.admin-sidebar button:focus-visible,
+.admin-sidebar a:focus-visible {
+  outline: 2px solid #bd9147;
+  outline-offset: 3px;
+}
+
+.admin-sidebar-note {
+  margin-top: 22px;
+}
+
+/* Section content spacing */
+
+.admin-main {
+  min-width: 0;
+}
+
+.admin-main > .admin-heading {
+  margin-bottom: 26px;
+}
+
+.admin-main > .admin-review-section {
+  margin-top: 0;
+}
+
+.admin-main .admin-list-heading {
+  margin-top: 28px;
+}
+
+/* Mobile navigation */
+
+@media (max-width: 760px) {
+  .admin-sidebar {
+    position: static;
+    width: 100%;
+    display: flex;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 0 14px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .admin-sidebar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .admin-sidebar .admin-side-label,
+  .admin-sidebar .admin-sidebar-note {
+    display: none;
+  }
+
+  .admin-sidebar button.rental-admin-nav-link,
+  .admin-sidebar button.admin-side-active,
+  .admin-sidebar a.rental-admin-nav-link {
+    flex: 0 0 auto;
+    width: auto;
+    min-height: 40px;
+    white-space: nowrap;
+    padding: 9px 13px;
+    font-size: 13px;
+  }
+
+  .admin-layout {
+    display: block;
+  }
+
+  .admin-main {
+    width: 100%;
+  }
+}
+
+@media (max-width: 480px) {
+  .admin-main > .admin-heading {
+    align-items: flex-start;
+    gap: 14px;
+    flex-direction: column;
+  }
+
+  .admin-main > .admin-heading .button {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
+/* RE:GEARBAY CUSTOMER ACCOUNT */
+
+.customer-account-page {
+  min-height: 70vh;
+  background: #f7f6f3;
+}
+
+.customer-account-shell {
+  width: min(1180px, calc(100% - 40px));
+  margin: 0 auto;
+  padding: 54px 0 90px;
+}
+
+.customer-account-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 38px;
+}
+
+.customer-account-heading h1 {
+  margin: 10px 0;
+  font-size: clamp(32px, 4vw, 46px);
+}
+
+.customer-account-heading > div > p:last-child {
+  max-width: 600px;
+  color: #73777e;
+  line-height: 1.7;
+}
+
+.customer-account-heading .button {
+  flex-shrink: 0;
+}
+
+.customer-account-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.customer-account-card {
+  display: flex;
+  align-items: center;
+  gap: 17px;
+  min-width: 0;
+  padding: 23px;
+  border: 1px solid #e9e5dd;
+  border-radius: 15px;
+  background: #fff;
+  color: #172b43;
+  text-decoration: none;
+  transition:
+    transform 180ms ease,
+    border-color 180ms ease,
+    box-shadow 180ms ease;
+}
+
+.customer-account-card:hover {
+  transform: translateY(-3px);
+  border-color: #c6a36c;
+  box-shadow: 0 10px 28px rgba(23, 43, 67, 0.07);
+}
+
+.customer-account-card-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 48px;
+  width: 48px;
+  height: 48px;
+  border-radius: 13px;
+  background: #f3efe7;
+  color: #9b753d;
+}
+
+.customer-account-card-copy {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.customer-account-card-copy strong {
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.customer-account-card-copy > span {
+  color: #777d85;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.customer-account-card-arrow {
+  flex-shrink: 0;
+  color: #9b753d;
+}
+
+@media (max-width: 700px) {
+  .customer-account-shell {
+    width: min(100% - 28px, 540px);
+    padding: 34px 0 60px;
+  }
+
+  .customer-account-heading {
+    align-items: stretch;
+    flex-direction: column;
+    margin-bottom: 26px;
+  }
+
+  .customer-account-heading .button {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .customer-account-grid {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .customer-account-card {
+    padding: 17px;
+    gap: 13px;
+  }
+}
+
+/* Customer account navigation */
+.customer-account-nav {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  margin: 0 0 30px;
+  padding: 8px;
+  overflow-x: auto;
+  background: #fff;
+  border: 1px solid #e9e6df;
+  border-radius: 14px;
+  scrollbar-width: thin;
+}
+
+.customer-account-nav-link {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 0 15px;
+  border-radius: 9px;
+  color: #555b66;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.customer-account-nav-link:hover {
+  background: #f5f3ef;
+  color: #17233b;
+}
+
+.customer-account-nav-link.is-active {
+  background: #17233b;
+  color: #fff;
+}
+
+@media (max-width: 600px) {
+  .customer-account-nav {
+    gap: 5px;
+    margin-bottom: 22px;
+    padding: 6px;
+    border-radius: 11px;
+  }
+
+  .customer-account-nav-link {
+    min-height: 39px;
+    padding: 0 12px;
+    font-size: 12px;
+  }
+
+  .customer-account-nav-link svg {
+    width: 15px;
+    height: 15px;
+  }
+}
+/* =========================================
+   HEADER ROW 1 — SPACING AND RESPONSIVE FIX
+   ========================================= */
+
+/* Desktop: balanced logo, search and actions */
+@media (min-width: 901px) {
+  .m-hdr-inner {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 16px;
+    min-width: 0;
+    padding: 9px 0;
+  }
+
+  .m-hdr-brand-group {
+    flex: 0 0 auto;
+  }
+
+  .m-hdr-logo-img {
+    width: 132px;
+    height: 48px;
+  }
+
+  .m-hdr-search {
+    flex: 1 1 300px;
+    width: auto;
+    min-width: 160px;
+    max-width: 560px;
+  }
+
+  .m-hdr-actions {
+    flex: 0 0 auto;
+    gap: 4px;
+    margin-left: auto;
+  }
+
+  .m-hdr-shop-btn {
+    min-width: 58px;
+    padding: 0 7px;
+    gap: 4px;
+  }
+
+  .m-hdr-pill-btn {
+    padding: 0 9px;
+  }
+
+  .m-hdr-sell-btn {
+    padding: 0 10px;
+  }
+
+  .m-hdr-pill-btn .m-hdr-hide-xs {
+    display: inline-block;
+    max-width: 85px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
+/* Smaller desktop and tablet */
+@media (min-width: 901px) and (max-width: 1100px) {
+  .m-hdr-inner {
+    gap: 9px;
+  }
+
+  .m-hdr-logo-img {
+    width: 105px;
+  }
+
+  .m-hdr-search {
+    min-width: 130px;
+  }
+
+  .m-hdr-actions {
+    gap: 3px;
+  }
+
+  .m-hdr-actions > a[href="/my-trade-ins"] {
+    display: none;
+  }
+
+  .m-hdr-signout-btn {
+    display: none;
+  }
+}
+
+/* Mobile: clean logo and compact action buttons */
+@media (max-width: 900px) {
+  .m-hdr-container {
+    padding-left: 10px;
+    padding-right: 10px;
+  }
+
+  .m-hdr-inner {
+    gap: 6px;
+  }
+
+  .m-hdr-brand-group {
+    min-width: 0;
+  }
+
+  .m-hdr-logo-img {
+    width: 65px;
+    height: 42px;
+  }
+
+  .m-hdr-actions {
+    gap: 4px;
+    min-width: 0;
+  }
+
+  .m-hdr-shop-btn,
+  .m-hdr-pill-btn,
+  .m-hdr-burger {
+    width: 35px;
+    min-width: 35px;
+    height: 35px;
+    padding: 0;
+    justify-content: center;
+  }
+
+  .m-hdr-actions > a[href="/my-trade-ins"] {
+    display: none;
+  }
+
+  .m-hdr-sell-btn {
+    height: 35px;
+    padding: 0 9px;
+    font-size: 10px;
+  }
+}
+
+/* Very small phones */
+@media (max-width: 380px) {
+  .m-hdr-container {
+    padding-left: 7px;
+    padding-right: 7px;
+  }
+
+  .m-hdr-inner {
+    column-gap: 4px;
+  }
+
+  .m-hdr-logo-img {
+    width: 58px;
+    height: 38px;
+  }
+
+  .m-hdr-actions {
+    gap: 3px;
+  }
+
+  .m-hdr-shop-btn,
+  .m-hdr-pill-btn,
+  .m-hdr-burger {
+    width: 32px;
+    min-width: 32px;
+    height: 33px;
+  }
+
+  .m-hdr-sell-btn {
+    height: 33px;
+    padding: 0 7px;
+    font-size: 9px;
+  }
+}
