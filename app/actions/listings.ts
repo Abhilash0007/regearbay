@@ -1,7 +1,6 @@
 
 'use server'
 
-import { del } from '@vercel/blob'
 import { and, eq } from 'drizzle-orm'
 import { randomUUID } from 'node:crypto'
 import { revalidatePath } from 'next/cache'
@@ -10,6 +9,7 @@ import { getCurrentSession, isAdminEmail, requireAdmin } from '@/lib/access'
 import { db } from '@/lib/db'
 import { getDatabaseConfigurationError } from '@/lib/db/config'
 import { notifications, products, user } from '@/lib/db/schema'
+import { deleteMediaFiles } from '@/lib/media-storage'
 import { lookupBengaluruPincode } from '@/lib/pincode'
 import { listingSchema, sellerListingSchema, sellerWhatsappSchema } from '@/lib/validation'
 import { sendAdminWhatsAppNotification } from '@/lib/whatsapp'
@@ -243,7 +243,7 @@ export async function saveListing(input: unknown): Promise<ListingActionResult> 
         }
       })
 
-      if (removedBlobUrls.length) await del(removedBlobUrls)
+      if (removedBlobUrls.length) await deleteMediaFiles(removedBlobUrls)
     } else {
       const slugBase = listing.title
         .toLowerCase()
@@ -430,8 +430,8 @@ export async function deleteListing(id: string): Promise<ListingActionResult> {
 
     await db.delete(products).where(eq(products.id, id))
 
-    const blobUrls = [...new Set([...listing.images, ...listing.images360])]
-    if (blobUrls.length) await del(blobUrls)
+    const mediaUrls = [...new Set([...listing.images, ...listing.images360])]
+    if (mediaUrls.length) await deleteMediaFiles(mediaUrls)
 
     revalidatePath('/')
     revalidatePath('/admin')

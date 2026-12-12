@@ -392,7 +392,15 @@ export function MarketplaceChat() {
         {isOpen ? (
           <X size={23} />
         ) : (
-        <Cog size={27} className="rg-ai-gear-icon" />
+          <>
+            <Cog size={27} className="rg-ai-gear-icon" />
+            <span className="rg-ai-launcher-badge" aria-hidden="true">
+              <svg viewBox="0 0 24 24" focusable="false">
+                <path d="M12 2.5 14.7 9.3 21.5 12l-6.8 2.7L12 21.5l-2.7-6.8L2.5 12l6.8-2.7L12 2.5Z" />
+                <path d="m19 2 .9 2.1L22 5l-2.1.9L19 8l-.9-2.1L16 5l2.1-.9L19 2Z" />
+              </svg>
+            </span>
+          </>
         )}
       </button>
     </aside>

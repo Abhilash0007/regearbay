@@ -63,7 +63,33 @@ function ProductShelf({
           <h3>{title}</h3>
           <p>{subtitle}</p>
         </div>
-        <span>{products.length} items</span>
+        <div className="product-shelf-heading-actions">
+          <span>{products.length} items</span>
+          <div className="product-shelf-controls">
+            <button
+              type="button"
+              aria-label={`Previous ${title} products`}
+              onClick={(event) => {
+                event.currentTarget.closest('.product-shelf')
+                  ?.querySelector('.product-shelf-track')
+                  ?.scrollBy({ left: -500, behavior: 'smooth' })
+              }}
+            >
+              <ChevronLeft size={18} />
+            </button>
+            <button
+              type="button"
+              aria-label={`Next ${title} products`}
+              onClick={(event) => {
+                event.currentTarget.closest('.product-shelf')
+                  ?.querySelector('.product-shelf-track')
+                  ?.scrollBy({ left: 500, behavior: 'smooth' })
+              }}
+            >
+              <ChevronRight size={18} />
+            </button>
+          </div>
+        </div>
       </div>
 
       <div className="product-shelf-track">
@@ -512,34 +538,11 @@ const slide = heroSlides[activeHero]
         <p>Quality gadgets, better prices.</p>
       </div>
 
-      <div className="home-featured-slider-controls">
-        <button
-          type="button"
-          aria-label="Previous products"
-          onClick={() => {
-            document.querySelector('.home-featured-slider-track')
-              ?.scrollBy({ left: -800, behavior: 'smooth' })
-          }}
-        >
-          <ChevronLeft size={20} />
-        </button>
-
-        <button
-          type="button"
-          aria-label="Next products"
-          onClick={() => {
-            document.querySelector('.home-featured-slider-track')
-              ?.scrollBy({ left: 800, behavior: 'smooth' })
-          }}
-        >
-          <ChevronRight size={20} />
-        </button>
-      </div>
     </div>
 
-    <div className="home-featured-slider-track">
+    <div className="home-featured-grid">
       {visibleProducts.map((product) => (
-        <div className="home-featured-slider-item" key={product.id}>
+        <div className="home-featured-grid-item" key={product.id}>
           <ProductCard
             product={product}
             isSelected={compareIds.includes(product.id)}

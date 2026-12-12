@@ -2,6 +2,7 @@
 import { z } from 'zod'
 import { listingCategories } from '@/lib/categories'
 import { deviceTestingGroups } from '@/lib/device-testing'
+import { MEDIA_ORIGIN } from '@/lib/media-config'
 
 const deviceTestIds = new Set<string>(deviceTestingGroups.flatMap((group) => group.items.map((item) => item.id)))
 
@@ -26,12 +27,17 @@ const deviceTestResultsSchema = z.record(
 const blobImageUrlSchema = z.string().url().refine((value) => {
   try {
     const url = new URL(value)
-    return url.protocol === 'https:' && url.hostname.endsWith('.blob.vercel-storage.com')
+    const isLegacyBlob = url.hostname.endsWith('.blob.vercel-storage.com')
+    const isHetznerImage = url.origin === MEDIA_ORIGIN &&
+      /^(?:\/listings\/[A-Za-z0-9][A-Za-z0-9._-]{0,180}|\/(?:seller-submissions|trade-in-submissions)\/[A-Za-z0-9_-]+\/[A-Za-z0-9][A-Za-z0-9._-]{0,180})$/.test(url.pathname) &&
+      !url.search &&
+      !url.hash
+    return url.protocol === 'https:' && (isLegacyBlob || isHetznerImage)
   } catch {
     return false
   }
 }, {
-  message: 'Image must be a valid Vercel Blob URL.',
+  message: 'Image must be a valid marketplace media URL.',
 })
 
 const listingDetailsSchema = z.object({

@@ -1,6 +1,6 @@
 'use client'
 
-import { upload } from '@vercel/blob/client'
+import { requestMediaUploadGrant, uploadFileWithGrant } from '@/lib/media-upload-client'
 
 const imageExtensions: Record<string, string> = {
   'image/avif': 'avif',
@@ -17,21 +17,16 @@ export async function uploadListingImages(
 
   for (const file of files) {
     const extension = imageExtensions[file.type]
-    if (!extension || file.size > 8 * 1024 * 1024) {
+    if (!extension || file.size === 0 || file.size > 8 * 1024 * 1024) {
       throw new Error('Choose a JPG, PNG, WebP, or AVIF image under 8 MB.')
     }
 
-    const blob = await upload(
-      `${folder}/${crypto.randomUUID()}.${extension}`,
-      file,
-      {
-        access: 'public',
-        handleUploadUrl: '/api/listings/upload',
-        contentType: file.type,
-      },
-    )
-
-    uploadedUrls.push(blob.url)
+    const grant = await requestMediaUploadGrant('/api/listings/upload', {
+      contentType: file.type,
+      size: file.size,
+      folder,
+    })
+    uploadedUrls.push(await uploadFileWithGrant(file, grant))
   }
 
   return uploadedUrls

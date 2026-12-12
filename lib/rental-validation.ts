@@ -1,8 +1,15 @@
 import { z } from 'zod'
+import { MEDIA_ORIGIN } from '@/lib/media-config'
 
 const imageSchema = z.string().url().refine((value) => {
   try {
-    return new URL(value).protocol === 'https:' && new URL(value).hostname.endsWith('.blob.vercel-storage.com')
+    const url = new URL(value)
+    const isHetznerImage = url.origin === MEDIA_ORIGIN &&
+      /^(?:\/listings\/[A-Za-z0-9][A-Za-z0-9._-]{0,180}|\/(?:seller-submissions|trade-in-submissions)\/[A-Za-z0-9_-]+\/[A-Za-z0-9][A-Za-z0-9._-]{0,180})$/.test(url.pathname) &&
+      !url.search &&
+      !url.hash
+    return url.protocol === 'https:' &&
+      (isHetznerImage || url.hostname.endsWith('.blob.vercel-storage.com'))
   } catch {
     return false
   }

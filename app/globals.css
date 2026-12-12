@@ -14023,9 +14023,7 @@ a[role="button"]:active {
     bottom: calc(10px + env(safe-area-inset-bottom));
   }
 
-  .rg-ai-panel {
-    height: min(620px, calc(100dvh - 176px - env(safe-area-inset-bottom)));
-  }
+
 }
 
 @media (max-width: 380px) {
@@ -15601,4 +15599,246 @@ a[role="button"]:active {
   .video-reels-home {
     display: none;
   }
+}
+/* RE:GEAR homepage — consistent two-column mobile product cards */
+@media (max-width: 650px) {
+  .product-shelves .product-shelf-track {
+    display: flex;
+    gap: 10px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding: 2px 0 12px;
+  }
+
+  .product-shelves .product-shelf-track::-webkit-scrollbar {
+    display: none;
+  }
+
+  .product-shelves .product-shelf-card {
+    flex: 0 0 calc((100% - 10px) / 2);
+    width: calc((100% - 10px) / 2);
+    min-width: 0;
+    height: auto;
+    scroll-snap-align: start;
+  }
+
+  .product-shelves .rg-product-card {
+    height: 100%;
+  }
+
+  .product-shelves .rgpc-image-wrap,
+  .home-featured-slider-track .rgpc-image-wrap {
+    aspect-ratio: 1 / 1;
+  }
+
+  .home-featured-slider-track {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    margin-right: -14px;
+    padding-right: 14px;
+  }
+
+  .home-featured-slider-item {
+    width: 100%;
+    min-width: 0;
+    flex: initial;
+    height: 100%;
+  }
+
+  .home-featured-slider-item > .rg-product-card {
+    height: 100%;
+  }
+}
+
+/* Homepage shelf navigation controls */
+.product-shelf-heading-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.product-shelf-controls {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.product-shelf-controls button {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  place-items: center;
+  border: 1px solid #dce3ec;
+  border-radius: 50%;
+  background: #fff;
+  color: #172b4d;
+  cursor: pointer;
+}
+
+.product-shelf-controls button:hover {
+  border-color: #1768c4;
+  background: #1768c4;
+  color: #fff;
+}
+
+/* Featured gadgets: normal vertical page grid */
+.home-featured-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-items: stretch;
+  gap: 16px;
+  overflow: visible;
+  padding: 3px 0 12px;
+}
+
+.home-featured-grid-item {
+  min-width: 0;
+  height: 100%;
+}
+
+.home-featured-grid-item > .rg-product-card {
+  height: 100%;
+}
+
+@media (max-width: 1024px) {
+  .home-featured-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 650px) {
+  .product-shelf-heading-actions {
+    gap: 8px;
+  }
+
+  .product-shelf-controls {
+    gap: 5px;
+  }
+
+  .product-shelf-controls button {
+    width: 31px;
+    height: 31px;
+  }
+
+  .home-featured-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+}
+
+/* Keep homepage shelf item counts compact on mobile */
+.product-shelf-heading-actions {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+
+.product-shelf-heading-actions > span {
+  display: inline-block;
+  flex: 0 0 auto;
+  white-space: nowrap;
+  font-size: 12px;
+  line-height: 1;
+  color: #64748b;
+}
+
+@media (max-width: 650px) {
+  .product-shelf-heading {
+    align-items: center;
+    gap: 8px;
+  }
+
+  .product-shelf-heading-actions {
+    gap: 6px;
+  }
+
+  .product-shelf-heading-actions > span {
+    font-size: 10px;
+  }
+
+  .product-shelf-controls {
+    flex: 0 0 auto;
+  }
+}
+
+/* Mobile drawer: independent scrolling above the floating bottom nav */
+@media (max-width: 900px) {
+  .m-hdr-drawer {
+    display: grid;
+    grid-auto-rows: max-content;
+    min-height: 0;
+    max-height: calc(100dvh - 190px - env(safe-area-inset-bottom));
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+    -webkit-overflow-scrolling: touch;
+    touch-action: pan-y;
+    padding-bottom: 24px;
+    scrollbar-width: thin;
+  }
+
+  .m-hdr-drawer > *,
+  .m-hdr-mobile-categories > div {
+    min-width: 0;
+  }
+}
+
+/* Final mobile drawer clearance: keep last menu item above bottom nav */
+@media (max-width: 650px) {
+  .m-hdr-drawer {
+    box-sizing: border-box;
+    max-height: calc(100dvh - 155px - env(safe-area-inset-bottom)) !important;
+    overflow-y: auto !important;
+    padding-bottom: 110px !important;
+    scroll-padding-bottom: 110px;
+    overscroll-behavior: contain;
+  }
+
+  .m-hdr-drawer > :last-child {
+    margin-bottom: 12px;
+  }
+}
+
+/* Small AI badge attached to the Gear AI launcher */
+.rg-ai-launcher .rg-ai-launcher-badge {
+  position: absolute;
+  top: -5px;
+  right: -7px;
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  width: 25px;
+  height: 17px;
+  border: 2px solid #fff;
+  border-radius: 999px;
+  background: #f5c451;
+  color: #172033;
+  font-size: 9px;
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: .3px;
+  box-shadow: 0 2px 6px rgba(23, 43, 77, .2);
+  pointer-events: none;
+}
+
+.rg-ai-launcher.is-open .rg-ai-launcher-badge {
+  display: none !important;
+}
+
+/* Sparkle symbol inside the Gear AI badge */
+.rg-ai-launcher .rg-ai-launcher-badge {
+  width: 25px;
+  height: 23px;
+}
+
+.rg-ai-launcher-badge svg {
+  width: 15px;
+  height: 15px;
+  fill: #172033;
+  display: block;
 }

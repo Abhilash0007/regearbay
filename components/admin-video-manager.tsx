@@ -1,10 +1,10 @@
 'use client'
 
-import { upload } from '@vercel/blob/client'
 import { useRouter } from 'next/navigation'
 import { useState, type ChangeEvent, type FormEvent } from 'react'
 import { Check, LoaderCircle, Play, Trash2, UploadCloud } from 'lucide-react'
 import { createProductVideo, deleteProductVideo } from '@/app/actions/videos'
+import { requestMediaUploadGrant, uploadFileWithGrant } from '@/lib/media-upload-client'
 import type { ProductView } from '@/lib/products'
 import type { AdminProductVideoView } from '@/lib/videos'
 
@@ -32,7 +32,11 @@ export function AdminVideoManager({ products, videos }: {
   function chooseVideo(event: ChangeEvent<HTMLInputElement>) {
     const selected = event.currentTarget.files?.[0] ?? null
     setError('')
-    if (selected && (!videoExtensions[selected.type] || selected.size > 100 * 1024 * 1024)) {
+    if (selected && (
+      !videoExtensions[selected.type] ||
+      selected.size === 0 ||
+      selected.size > 100 * 1024 * 1024
+    )) {
       setFile(null)
       setError('Choose an MP4, WebM, or MOV video under 100 MB.')
       event.currentTarget.value = ''
@@ -49,19 +53,13 @@ export function AdminVideoManager({ products, videos }: {
     setError('')
     setNotice('')
     try {
-      const blob = await upload(
-        `product-videos/${crypto.randomUUID()}.${videoExtensions[file.type]}`,
-        file,
-        {
-          access: 'public',
-          handleUploadUrl: '/api/admin/videos/upload',
-          contentType: file.type,
-          clientPayload: JSON.stringify({ productId }),
-          multipart: true,
-          onUploadProgress: ({ percentage }) => setProgress(Math.round(percentage)),
-        },
-      )
-      const result = await createProductVideo({ productId, videoUrl: blob.url, caption })
+      const grant = await requestMediaUploadGrant('/api/admin/videos/upload', {
+        productId,
+        contentType: file.type,
+        size: file.size,
+      })
+      const videoUrl = await uploadFileWithGrant(file, grant, setProgress)
+      const result = await createProductVideo({ productId, videoUrl, caption })
       if (!result.ok) {
         setError(result.message)
         return

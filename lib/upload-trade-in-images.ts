@@ -1,7 +1,7 @@
 
 'use client'
 
-import { upload } from '@vercel/blob/client'
+import { requestMediaUploadGrant, uploadFileWithGrant } from '@/lib/media-upload-client'
 
 const imageExtensions: Record<string, string> = {
   'image/avif': 'avif',
@@ -29,17 +29,12 @@ export async function uploadTradeInImages(
       )
     }
 
-    const blob = await upload(
-      `trade-in-submissions/${userId}/${crypto.randomUUID()}.${extension}`,
-      file,
-      {
-        access: 'public',
-        handleUploadUrl: '/api/listings/upload',
-        contentType: file.type,
-      },
-    )
-
-    uploadedUrls.push(blob.url)
+    const grant = await requestMediaUploadGrant('/api/listings/upload', {
+      contentType: file.type,
+      size: file.size,
+      folder: `trade-in-submissions/${userId}`,
+    })
+    uploadedUrls.push(await uploadFileWithGrant(file, grant))
   }
 
   return uploadedUrls

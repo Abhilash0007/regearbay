@@ -9,6 +9,7 @@ import { getCurrentSession, isAdminEmail, requireAdmin } from '@/lib/access'
 import { db } from '@/lib/db'
 import { getDatabaseConfigurationError } from '@/lib/db/config'
 import { notifications, products, tradeInRequests, user } from '@/lib/db/schema'
+import { MEDIA_ORIGIN } from '@/lib/media-config'
 import { lookupBengaluruPincode } from '@/lib/pincode'
 import { tradeInRequestSchema } from '@/lib/validation'
 
@@ -139,7 +140,7 @@ export async function submitTradeInRequest(
 
       return (
         url.protocol === 'https:' &&
-        url.hostname.endsWith('.blob.vercel-storage.com') &&
+        (url.origin === MEDIA_ORIGIN || url.hostname.endsWith('.blob.vercel-storage.com')) &&
         url.pathname.includes(`/trade-in-submissions/${session.user.id}/`)
       )
     } catch {

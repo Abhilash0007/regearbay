@@ -577,5 +577,6 @@ export function ProductGallery({
         </div>
       )}
     </div>
+    
   )
 }

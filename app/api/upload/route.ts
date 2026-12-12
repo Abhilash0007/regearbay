@@ -1,10 +1,10 @@
 
-import { put } from '@vercel/blob'
 import { randomUUID } from 'node:crypto'
 import { NextResponse, type NextRequest } from 'next/server'
 import { isAdminEmail } from '@/lib/access'
 import { auth } from '@/lib/auth'
 import { getDatabaseConfigurationError } from '@/lib/db/config'
+import { uploadMediaFile } from '@/lib/media-storage'
 import { hasValidRequestOrigin } from '@/lib/request-origin'
 
 const extensions: Record<string, string> = {
@@ -63,18 +63,19 @@ export async function POST(request: NextRequest) {
         : `seller-submissions/${session.user.id}`
     }
 
-    const blob = await put(`${folder}/${randomUUID()}.${extensions[file.type]}`, file, {
-      access: 'public',
-      addRandomSuffix: false,
-      contentType: file.type,
-      cacheControlMaxAge: 31536000,
-    })
-
-    return NextResponse.json({ url: blob.url })
-  } catch {
+    const url = await uploadMediaFile(
+      file,
+      `${folder}/${randomUUID()}.${extensions[file.type]}`,
+    )
+    return NextResponse.json({ url })
+  } catch (error) {
+    console.error(
+      '[media] Rental image upload failed.',
+      error instanceof Error ? { message: error.message } : { type: 'unknown' },
+    )
     return NextResponse.json(
       { message: 'Image upload failed. Please try again.' },
-      { status: 500 },
+      { status: 502 },
     )
   }
 }

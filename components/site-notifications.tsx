@@ -5,7 +5,24 @@ import { Bell, Check } from 'lucide-react'
 import { markNotificationRead } from '@/app/actions/notifications'
 import type { NotificationView } from '@/lib/notifications'
 
-const dateFormatter = new Intl.DateTimeFormat('en-IN', { dateStyle: 'medium', timeStyle: 'short' })
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+
+function formatNotificationDate(value: string | Date) {
+  const date = new Date(value)
+  if (Number.isNaN(date.getTime())) return ''
+
+  // Always format in IST, independently of the server/browser timezone.
+  const indiaDate = new Date(date.getTime() + 330 * 60 * 1000)
+  const day = indiaDate.getUTCDate()
+  const month = MONTHS[indiaDate.getUTCMonth()]
+  const year = indiaDate.getUTCFullYear()
+  const hour24 = indiaDate.getUTCHours()
+  const hour = hour24 % 12 || 12
+  const minute = String(indiaDate.getUTCMinutes()).padStart(2, '0')
+  const period = hour24 >= 12 ? 'pm' : 'am'
+
+  return `${day} ${month} ${year}, ${hour}:${minute} ${period}`
+}
 
 export function SiteNotifications({
   notifications,
@@ -50,7 +67,7 @@ export function SiteNotifications({
               <div className="notification-copy">
                 <div className="notification-title-row">
                   <h3>{item.title}</h3>
-                  <time dateTime={new Date(item.createdAt).toISOString()}>{dateFormatter.format(new Date(item.createdAt))}</time>
+                  <time dateTime={new Date(item.createdAt).toISOString()}>{formatNotificationDate(item.createdAt)}</time>
                 </div>
                 <p>{item.message}</p>
                 {!item.isRead && (

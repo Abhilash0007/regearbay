@@ -1,6 +1,5 @@
 'use server'
 
-import { del } from '@vercel/blob'
 import { and, desc, eq, inArray, sql } from 'drizzle-orm'
 import { revalidatePath } from 'next/cache'
 import { randomUUID } from 'node:crypto'
@@ -8,12 +7,26 @@ import { z } from 'zod'
 import { getCurrentSession, isAdminEmail } from '@/lib/access'
 import { db } from '@/lib/db'
 import { productVideoComments, productVideoLikes, productVideos, products, user } from '@/lib/db/schema'
+import { deleteMediaFiles } from '@/lib/media-storage'
+import { MEDIA_ORIGIN } from '@/lib/media-config'
 
 const videoIdSchema = z.string().uuid()
 const videoCommentSchema = z.string().trim().min(2).max(500)
 const createVideoSchema = z.object({
   productId: z.string().uuid(),
-  videoUrl: z.string().url().refine((value) => new URL(value).protocol === 'https:'),
+  videoUrl: z.string().url().refine((value) => {
+    try {
+      const url = new URL(value)
+      const isHetznerVideo = url.origin === MEDIA_ORIGIN &&
+        /^\/product-videos\/[A-Za-z0-9][A-Za-z0-9._-]{0,180}$/.test(url.pathname) &&
+        !url.search &&
+        !url.hash
+      return url.protocol === 'https:' &&
+        (isHetznerVideo || url.hostname.endsWith('.blob.vercel-storage.com'))
+    } catch {
+      return false
+    }
+  }),
   caption: z.string().trim().max(180),
 })
 
@@ -181,9 +194,7 @@ export async function createProductVideo(input: unknown): Promise<VideoActionRes
   } catch (error) {
     console.error('[videos] Video listing could not be saved.', error instanceof Error ? { message: error.message } : { type: 'unknown' })
     try {
-      if (new URL(parsed.data.videoUrl).hostname.endsWith('.public.blob.vercel-storage.com')) {
-        await del(parsed.data.videoUrl)
-      }
+      await deleteMediaFiles([parsed.data.videoUrl], 'videos')
     } catch (cleanupError) {
       console.error('[videos] Failed video upload could not be cleaned up.', cleanupError instanceof Error ? { message: cleanupError.message } : { type: 'unknown' })
     }
@@ -210,7 +221,7 @@ export async function deleteProductVideo(input: unknown): Promise<VideoActionRes
     revalidatePath('/admin')
 
     try {
-      await del(video.videoUrl)
+      await deleteMediaFiles([video.videoUrl], 'videos')
     } catch (error) {
       console.error('[videos] Removed video file could not be deleted.', error instanceof Error ? { message: error.message } : { type: 'unknown' })
       return { ok: true, message: 'Video removed from the feed; its stored file could not be deleted.' }
