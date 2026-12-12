@@ -160,9 +160,15 @@ export function TradeInForm({
     const requestedProductId = String(
       formData.get('requestedProductId') || '',
     )
+    const customerPhone = String(formData.get('customerPhone') || '').trim()
 
     if (requestType === 'exchange' && !requestedProductId) {
       setError('Select the RE:GEAR product you want to exchange for.')
+      return
+    }
+
+    if (!customerPhone) {
+      setError('Enter your mobile / WhatsApp number to submit your request.')
       return
     }
 
@@ -189,7 +195,7 @@ export function TradeInForm({
         boxAvailable: formData.get('boxAvailable') === 'on',
         photos,
         customerName: String(formData.get('customerName') || ''),
-        customerPhone: String(formData.get('customerPhone') || ''),
+        customerPhone,
         pincode,
         area: String(formData.get('area') || ''),
         requestedProductId:
@@ -530,12 +536,13 @@ export function TradeInForm({
         </label>
 
         <label className="form-label">
-          WhatsApp number
+          Mobile / WhatsApp number (required)
           <input
             name="customerPhone"
             type="tel"
             inputMode="tel"
             autoComplete="tel"
+            aria-required="true"
             required
             maxLength={24}
             pattern="[+0-9 ()-]{8,24}"

@@ -31,7 +31,7 @@ export function SellListingForm({ sellerId }: { sellerId: string }) {
   const [pincodeError, setPincodeError] = useState('')
 
   const [files, setFiles] = useState<File[]>([])
-  const [fileNames, setFileNames] = useState('')
+  const [previews, setPreviews] = useState<string[]>([])
 
   const [files360, setFiles360] = useState<File[]>([])
   const [previews360, setPreviews360] = useState<string[]>([])
@@ -40,6 +40,15 @@ export function SellListingForm({ sellerId }: { sellerId: string }) {
   const [isVerifying, setIsVerifying] = useState(false)
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [submitted, setSubmitted] = useState(false)
+
+  useEffect(() => {
+    const urls = files.map((file) => URL.createObjectURL(file))
+    setPreviews(urls)
+
+    return () => {
+      urls.forEach((url) => URL.revokeObjectURL(url))
+    }
+  }, [files])
 
   // Create and clean up local previews for the selected 360-degree frames.
   useEffect(() => {
@@ -66,7 +75,6 @@ export function SellListingForm({ sellerId }: { sellerId: string }) {
     const accepted = selected.slice(0, 6)
 
     setFiles(accepted)
-    setFileNames(accepted.map((file) => file.name).join(', '))
     setError(
       accepted.length < selected.length
         ? 'Choose up to 6 regular photos for your listing.'
@@ -74,6 +82,11 @@ export function SellListingForm({ sellerId }: { sellerId: string }) {
     )
 
     event.currentTarget.value = ''
+  }
+
+  function removePhoto(index: number) {
+    setFiles((current) => current.filter((_, fileIndex) => fileIndex !== index))
+    setError('')
   }
 
   function handle360FilesChange(event: ChangeEvent<HTMLInputElement>) {
@@ -138,6 +151,12 @@ export function SellListingForm({ sellerId }: { sellerId: string }) {
     const formData = new FormData(event.currentTarget)
     const price = Number(formData.get('price'))
     const compareAtPrice = String(formData.get('compareAtPrice') || '')
+    const sellerWhatsappNumber = String(formData.get('sellerWhatsappNumber') || '').trim()
+
+    if (!sellerWhatsappNumber) {
+      setError('Enter your mobile / WhatsApp number to submit your listing.')
+      return
+    }
 
     if (compareAtPrice && Number(compareAtPrice) <= price) {
       setError('Original price must be higher than the asking price.')
@@ -175,7 +194,7 @@ export function SellListingForm({ sellerId }: { sellerId: string }) {
           .filter(Boolean),
         deviceTestResults: readDeviceTestResults(formData),
         pincode,
-        sellerWhatsappNumber: String(formData.get('sellerWhatsappNumber') || ''),
+        sellerWhatsappNumber,
         sellerContactPublic: formData.get('sellerContactPublic') === 'on',
         images,
         images360,
@@ -251,8 +270,30 @@ export function SellListingForm({ sellerId }: { sellerId: string }) {
           >
             <ImagePlus aria-hidden="true" /> Choose photos
           </button>
-          {fileNames && <span className="selected-files">{fileNames}</span>}
+          <span className="selected-files">{files.length}/6 photos selected</span>
         </div>
+
+        {previews.length > 0 && (
+          <div
+            className="sell-photo-previews"
+            role="group"
+            aria-label="Selected listing photos"
+          >
+            {previews.map((preview, index) => (
+              <div className="sell-photo-preview" key={preview}>
+                <img src={preview} alt={`Listing photo ${index + 1}`} />
+                <button
+                  type="button"
+                  aria-label={`Remove listing photo ${index + 1}`}
+                  onClick={() => removePhoto(index)}
+                  disabled={isSubmitting}
+                >
+                  <X size={15} aria-hidden="true" />
+                </button>
+              </div>
+            ))}
+          </div>
+        )}
 
         <section className="sell-360-upload" aria-labelledby="sell-360-title">
           <div className="sell-360-heading">
@@ -370,12 +411,13 @@ export function SellListingForm({ sellerId }: { sellerId: string }) {
         </div>
 
         <label className="form-label">
-          Your WhatsApp number
+          Your mobile / WhatsApp number (required)
           <input
             name="sellerWhatsappNumber"
             type="tel"
             inputMode="tel"
             autoComplete="tel"
+            aria-required="true"
             maxLength={24}
             pattern="[+0-9 ()-]{8,24}"
             placeholder="+91 98765 43210"

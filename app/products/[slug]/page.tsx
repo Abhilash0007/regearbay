@@ -219,16 +219,18 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
           inspection or local collection, contact the seller on WhatsApp.
         </p>
         {whatsappUrl && (
-          <a
-            className="button button-whatsapp detail-whatsapp"
-            href={whatsappUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <MessageCircle size={17} />
-            WhatsApp Seller
-            <ArrowRight size={16} />
-          </a>
+          <div className="detail-purchase-actions detail-whatsapp-only">
+            <a
+              className="button button-whatsapp detail-whatsapp"
+              href={whatsappUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <MessageCircle size={17} />
+              WhatsApp Seller
+              <ArrowRight size={16} />
+            </a>
+          </div>
         )}
       </>
     )}

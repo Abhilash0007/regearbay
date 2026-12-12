@@ -299,6 +299,10 @@ button:disabled { cursor: not-allowed; opacity: .62; }
 .sell-form-mark svg { width: 17px; height: 17px; }
 .sell-form { display: flex; flex-direction: column; gap: 13px; padding-top: 19px; }
 .sell-form .photo-dropzone { min-height: 130px; }
+.sell-photo-previews { display: grid; grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); gap: 8px; }
+.sell-photo-preview { position: relative; overflow: hidden; aspect-ratio: 1; border: 1px solid #e7e5df; border-radius: 8px; background: #f4f3ef; }
+.sell-photo-preview img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.sell-photo-preview button { position: absolute; top: 5px; right: 5px; display: grid; width: 27px; height: 27px; place-items: center; padding: 0; border: 0; border-radius: 50%; background: rgb(23 34 56 / 88%); color: #fff; cursor: pointer; }
 .sell-field-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 13px; }
 .sell-form input:not([type=file]), .sell-form select, .sell-form textarea { width: 100%; min-height: 41px; border: 1px solid #e0dcd4; border-radius: 3px; padding: 9px 10px; background: #fff; color: #26364a; font-size: 11px; font-weight: 400; }
 .sell-form textarea { resize: vertical; line-height: 1.6; }
@@ -15841,4 +15845,37 @@ a[role="button"]:active {
   height: 15px;
   fill: #172033;
   display: block;
+}
+
+/* Mobile sticky WhatsApp-only purchase bar */
+.detail-purchase-actions.detail-whatsapp-only {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+@media (max-width: 760px) {
+  .detail-page .detail-purchase-actions.detail-whatsapp-only {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+
+  .detail-page .detail-purchase-actions.detail-whatsapp-only > .detail-whatsapp {
+    grid-column: 1;
+    width: 100% !important;
+  }
+}
+
+/* Keep Gear AI above the sticky purchase bar on mobile product pages */
+@media (max-width: 760px) {
+  .detail-page ~ .rg-ai-chat,
+  body:has(.detail-page) .rg-ai-chat {
+    bottom: calc(100px + env(safe-area-inset-bottom)) !important;
+    right: 14px !important;
+    z-index: 1100 !important;
+  }
+}
+
+/* Product detail: allow the final content to scroll above sticky CTAs */
+@media (max-width: 760px) {
+  .detail-page .detail-shell {
+    padding-bottom: calc(140px + env(safe-area-inset-bottom)) !important;
+  }
 }
