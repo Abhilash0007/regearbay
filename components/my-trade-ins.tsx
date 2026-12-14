@@ -10,11 +10,15 @@ import {
   LoaderCircle,
   MessageCircle,
   PackageCheck,
+  Pencil,
+  Save,
   ShieldCheck,
+  Trash2,
   Smartphone,
   XCircle,
 } from 'lucide-react'
-import { respondToTradeInOffer } from '@/app/actions/trade-in'
+import { deleteMyTradeInRequest, respondToTradeInOffer, updateMyTradeInRequest } from '@/app/actions/trade-in'
+import { listingCategories } from '@/lib/categories'
 import type { getMyTradeInRequests } from '@/app/actions/trade-in'
 
 type TradeInRows = Awaited<ReturnType<typeof getMyTradeInRequests>>
@@ -57,6 +61,8 @@ export function MyTradeIns({ requests }: { requests: TradeInRows }) {
   const [busyId, setBusyId] = useState('')
   const [notice, setNotice] = useState('')
   const [error, setError] = useState('')
+  const [editingId, setEditingId] = useState('')
+  const [editBusy, setEditBusy] = useState(false)
 
   async function handleResponse(requestId: string, response: 'accept' | 'decline') {
     if (
@@ -86,6 +92,82 @@ export function MyTradeIns({ requests }: { requests: TradeInRows }) {
       router.refresh()
     } catch {
       setError('We could not save your response. Please try again.')
+    } finally {
+      setBusyId('')
+    }
+  }
+
+
+  async function handleEditSubmit(
+    event: React.FormEvent<HTMLFormElement>,
+    requestId: string,
+    requestedProductId: string | null,
+  ) {
+    event.preventDefault()
+    const form = new FormData(event.currentTarget)
+
+    const purchaseYearValue = String(form.get('purchaseYear') ?? '').trim()
+    const payload = {
+      requestId,
+      requestType: String(form.get('requestType')),
+      category: String(form.get('category')),
+      brand: String(form.get('brand') ?? ''),
+      model: String(form.get('model') ?? ''),
+      variant: String(form.get('variant') ?? '').trim() || null,
+      purchaseYear: purchaseYearValue ? Number(purchaseYearValue) : null,
+      deviceCondition: String(form.get('deviceCondition')),
+      deviceIssues: String(form.get('deviceIssues') ?? ''),
+      accessories: form.getAll('accessories').map(String),
+      billAvailable: form.has('billAvailable'),
+      boxAvailable: form.has('boxAvailable'),
+      customerName: String(form.get('customerName') ?? ''),
+      customerPhone: String(form.get('customerPhone') ?? ''),
+      pincode: String(form.get('pincode') ?? ''),
+      area: String(form.get('area') ?? ''),
+      requestedProductId,
+    }
+
+    setEditBusy(true)
+    setNotice('')
+    setError('')
+
+    try {
+      const result = await updateMyTradeInRequest(payload)
+      if (!result.ok) {
+        setError(result.message)
+        return
+      }
+
+      setNotice('Your trade-in request has been updated.')
+      setEditingId('')
+      router.refresh()
+    } catch {
+      setError('Could not update your request. Please try again.')
+    } finally {
+      setEditBusy(false)
+    }
+  }
+
+  async function handleDelete(requestId: string) {
+    if (!window.confirm('Delete this trade-in request? This action cannot be undone.')) {
+      return
+    }
+
+    setBusyId(requestId)
+    setNotice('')
+    setError('')
+
+    try {
+      const result = await deleteMyTradeInRequest({ requestId })
+      if (!result.ok) {
+        setError(result.message)
+        return
+      }
+
+      setNotice('Your trade-in request has been deleted.')
+      router.refresh()
+    } catch {
+      setError('Could not delete your request. Please try again.')
     } finally {
       setBusyId('')
     }
@@ -135,6 +217,32 @@ export function MyTradeIns({ requests }: { requests: TradeInRows }) {
                 </span>
               </div>
 
+              {request.status === 'submitted' && (
+                <div className="my-trade-in-customer-actions">
+                  <button
+                    type="button"
+                    className="button button-light"
+                    disabled={isBusy || editBusy}
+                    onClick={() => {
+                      setError('')
+                      setEditingId(editingId === request.id ? '' : request.id)
+                    }}
+                  >
+                    <Pencil size={15} /> {editingId === request.id ? 'Close editor' : 'Edit request'}
+                  </button>
+                  <button
+                    type="button"
+                    className="button button-light my-trade-in-delete"
+                    disabled={isBusy || editBusy}
+                    onClick={() => void handleDelete(request.id)}
+                  >
+                    {isBusy ? <LoaderCircle className="spinner" /> : <Trash2 size={15} />}
+                    Delete
+                  </button>
+                </div>
+              )}
+
+
               {request.photos.length > 0 && (
                 <div className="my-trade-in-photos">
                   {request.photos.map((photo, index) => (
@@ -150,6 +258,145 @@ export function MyTradeIns({ requests }: { requests: TradeInRows }) {
                   ))}
                 </div>
               )}
+
+              {editingId === request.id && request.status === 'submitted' && (
+                <form
+                  className="my-trade-in-edit-form"
+                  onSubmit={(event) => void handleEditSubmit(
+                    event,
+                    request.id,
+                    request.requestedProductId,
+                  )}
+                >
+                  <h3>Edit your device details</h3>
+                  <input type="hidden" name="requestType" value={request.requestType} />
+                  <input type="hidden" name="requestedProductId" value={request.requestedProductId ?? ''} />
+
+                  <div className="my-trade-in-edit-grid">
+                    <label>
+                      Category
+                      <select name="category" defaultValue={request.category} required>
+                        {listingCategories.map((category) => (
+                          <option key={category} value={category}>{category}</option>
+                        ))}
+                      </select>
+                    </label>
+                    <label>
+                      Brand
+                      <input name="brand" defaultValue={request.brand} maxLength={60} required />
+                    </label>
+                    <label>
+                      Model
+                      <input name="model" defaultValue={request.model} maxLength={100} required />
+                    </label>
+                    <label>
+                      Variant
+                      <input name="variant" defaultValue={request.variant ?? ''} maxLength={100} />
+                    </label>
+                    <label>
+                      Purchase year
+                      <input
+                        name="purchaseYear"
+                        type="number"
+                        min="1990"
+                        max={new Date().getFullYear()}
+                        defaultValue={request.purchaseYear ?? ''}
+                      />
+                    </label>
+                    <label>
+                      Device condition
+                      <select name="deviceCondition" defaultValue={request.deviceCondition} required>
+                        {['Like new', 'Very good', 'Good', 'Fair', 'Not working'].map((condition) => (
+                          <option key={condition} value={condition}>{condition}</option>
+                        ))}
+                      </select>
+                    </label>
+                  </div>
+
+                  <label className="my-trade-in-edit-full">
+                    Device issues or defects
+                    <textarea
+                      name="deviceIssues"
+                      defaultValue={request.deviceIssues ?? ''}
+                      maxLength={1000}
+                      rows={3}
+                    />
+                  </label>
+
+                  <fieldset className="my-trade-in-edit-options">
+                    <legend>Included accessories</legend>
+                    {[
+                      'Original charger',
+                      'Cable',
+                      'Earphones',
+                      'Memory card',
+                      'Battery',
+                      'Protective case',
+                      'Other accessories',
+                    ].map((accessory) => (
+                      <label key={accessory}>
+                        <input
+                          type="checkbox"
+                          name="accessories"
+                          value={accessory}
+                          defaultChecked={request.accessories.includes(accessory)}
+                        />
+                        {accessory}
+                      </label>
+                    ))}
+                  </fieldset>
+
+                  <div className="my-trade-in-edit-options">
+                    <label>
+                      <input type="checkbox" name="billAvailable" defaultChecked={request.billAvailable} />
+                      Original bill available
+                    </label>
+                    <label>
+                      <input type="checkbox" name="boxAvailable" defaultChecked={request.boxAvailable} />
+                      Original box available
+                    </label>
+                  </div>
+
+                  <div className="my-trade-in-edit-grid">
+                    <label>
+                      Customer name
+                      <input name="customerName" defaultValue={request.customerName} maxLength={100} required />
+                    </label>
+                    <label>
+                      Phone number
+                      <input name="customerPhone" defaultValue={request.customerPhone} required />
+                    </label>
+                    <label>
+                      Bengaluru PIN code
+                      <input name="pincode" defaultValue={request.pincode} inputMode="numeric" maxLength={6} required />
+                    </label>
+                    <label>
+                      Area / locality
+                      <input name="area" defaultValue={request.area} maxLength={120} required />
+                    </label>
+                  </div>
+
+                  <p className="my-trade-in-edit-note">
+                    Your existing device photos and exchange selection will be retained.
+                  </p>
+
+                  <div className="my-trade-in-edit-buttons">
+                    <button type="submit" className="button button-dark" disabled={editBusy}>
+                      {editBusy ? <LoaderCircle className="spinner" /> : <Save size={16} />}
+                      Save changes
+                    </button>
+                    <button
+                      type="button"
+                      className="button button-light"
+                      disabled={editBusy}
+                      onClick={() => setEditingId('')}
+                    >
+                      Cancel
+                    </button>
+                  </div>
+                </form>
+              )}
+
 
               <div className="my-trade-in-status-message">
                 <div className="my-trade-in-status-icon">
@@ -213,6 +460,15 @@ export function MyTradeIns({ requests }: { requests: TradeInRows }) {
                 </div>
               )}
 
+              <details className="my-trade-in-details">
+                <summary>
+                  <span>View request details</span>
+                  <span className="my-trade-in-details-hint">Inspection, messages and reference</span>
+                </summary>
+                <div className="my-trade-in-details-content">
+                  <p className="my-trade-in-details-status">
+                    {statusDescriptions[request.status] ?? 'Your request is being processed.'}
+                  </p>
               {request.inspectionAt && (
                 <div className="my-trade-in-detail-row">
                   <Clock3 aria-hidden="true" />
@@ -266,6 +522,8 @@ export function MyTradeIns({ requests }: { requests: TradeInRows }) {
                   Submitted {new Date(request.createdAt).toLocaleDateString('en-IN')}
                 </span>
               </div>
+                </div>
+              </details>
 
               {isBusy && (
                 <p className="my-trade-in-working">

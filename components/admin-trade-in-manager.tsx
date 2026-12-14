@@ -47,6 +47,7 @@ export function AdminTradeInManager() {
   const [busyId, setBusyId] = useState('')
   const [notice, setNotice] = useState('')
   const [error, setError] = useState('')
+  const [openDetailsId, setOpenDetailsId] = useState('')
 
   async function loadRequests() {
     setLoading(true)
@@ -242,6 +243,57 @@ export function AdminTradeInManager() {
                     </a>
                   ))}
                 </div>
+
+                <div className="trade-in-admin-card-actions">
+                  <button
+                    type="button"
+                    className="button button-dark"
+                    onClick={() => setOpenDetailsId(request.id)}
+                  >
+                    View details &amp; manage
+                  </button>
+                  {phone && (
+                    <a
+                      className="button button-light"
+                      href={`https://wa.me/${phone}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      <MessageCircle aria-hidden="true" />
+                      WhatsApp
+                    </a>
+                  )}
+                </div>
+
+                {openDetailsId === request.id && (
+                  <div
+                    className="trade-in-admin-modal-backdrop"
+                    role="presentation"
+                    onClick={() => setOpenDetailsId('')}
+                  >
+                    <section
+                      className="trade-in-admin-modal"
+                      role="dialog"
+                      aria-modal="true"
+                      aria-labelledby={`trade-in-modal-title-${request.id}`}
+                      onClick={(event) => event.stopPropagation()}
+                    >
+                      <header className="trade-in-admin-modal-header">
+                        <div>
+                          <span className="product-meta">TRADE-IN REQUEST</span>
+                          <h3 id={`trade-in-modal-title-${request.id}`}>
+                            {request.brand} {request.model}
+                          </h3>
+                        </div>
+                        <button
+                          type="button"
+                          className="icon-button"
+                          aria-label="Close request details"
+                          onClick={() => setOpenDetailsId('')}
+                        >
+                          <X aria-hidden="true" />
+                        </button>
+                      </header>
 
                 <div className="trade-in-admin-details">
                   <div>
@@ -530,6 +582,9 @@ export function AdminTradeInManager() {
                     <LoaderCircle className="spinner" aria-hidden="true" />
                     Updating request…
                   </p>
+                )}
+                    </section>
+                  </div>
                 )}
               </article>
             )

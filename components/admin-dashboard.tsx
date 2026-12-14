@@ -1,7 +1,15 @@
 'use client'
 import { useRouter } from 'next/navigation'
 import { useRef, useState,useEffect, type ChangeEvent, type FormEvent } from 'react'
-import { ArrowRight, Check, CirclePlus, ImagePlus, LoaderCircle, MapPin, MessageCircle, Pencil, Plus, ShieldCheck, Trash2, UploadCloud, X } from 'lucide-react'
+import { ArrowRight, Check, CirclePlus, ImagePlus, LoaderCircle, MapPin, MessageCircle, Pencil, Plus, ShieldCheck, Trash2, UploadCloud, X,
+  LayoutDashboard,
+  Package,
+  ClipboardList,
+  RefreshCw,
+  ShoppingCart,
+  Play,
+  Camera,
+} from 'lucide-react'
 import Link from 'next/link'
 import { deleteListing, reviewSellerListing, saveListing, setSellerVerification } from '@/app/actions/listings'
 import type { ProductView } from '@/lib/products'
@@ -108,6 +116,7 @@ return (
           className={`admin-side-active ${activeSection === 'overview' ? 'is-active' : ''}`}
           onClick={() => setActiveSection('overview')}
         >
+          <LayoutDashboard className="admin-nav-icon" size={17} strokeWidth={1.8} aria-hidden="true" />
           Overview
         </button>
 
@@ -116,6 +125,7 @@ return (
           className={`rental-admin-nav-link ${activeSection === 'products' ? 'is-active' : ''}`}
           onClick={() => setActiveSection('products')}
         >
+          <Package className="admin-nav-icon" size={17} strokeWidth={1.8} aria-hidden="true" />
           Products
         </button>
 
@@ -124,6 +134,7 @@ return (
           className={`rental-admin-nav-link ${activeSection === 'submissions' ? 'is-active' : ''}`}
           onClick={() => setActiveSection('submissions')}
         >
+          <ClipboardList className="admin-nav-icon" size={17} strokeWidth={1.8} aria-hidden="true" />
           Seller submissions
           {pendingListings.length > 0 && (
             <span>{pendingListings.length}</span>
@@ -135,6 +146,7 @@ return (
           className={`rental-admin-nav-link ${activeSection === 'trade-ins' ? 'is-active' : ''}`}
           onClick={() => setActiveSection('trade-ins')}
         >
+          <RefreshCw className="admin-nav-icon" size={17} strokeWidth={1.8} aria-hidden="true" />
           Trade-in requests
         </button>
 
@@ -143,6 +155,7 @@ return (
           className={`rental-admin-nav-link ${activeSection === 'orders' ? 'is-active' : ''}`}
           onClick={() => setActiveSection('orders')}
         >
+          <ShoppingCart className="admin-nav-icon" size={17} strokeWidth={1.8} aria-hidden="true" />
           Orders
         </button>
 
@@ -151,6 +164,7 @@ return (
           className={`rental-admin-nav-link ${activeSection === 'videos' ? 'is-active' : ''}`}
           onClick={() => setActiveSection('videos')}
         >
+          <Play className="admin-nav-icon" size={17} strokeWidth={1.8} aria-hidden="true" />
           Videos &amp; Reels
         </button>
 
@@ -159,10 +173,12 @@ return (
           className={`rental-admin-nav-link ${activeSection === 'whatsapp' ? 'is-active' : ''}`}
           onClick={() => setActiveSection('whatsapp')}
         >
+          <MessageCircle className="admin-nav-icon" size={17} strokeWidth={1.8} aria-hidden="true" />
           WhatsApp settings
         </button>
 
         <Link className="rental-admin-nav-link" href="/admin/rentals">
+          <Camera className="admin-nav-icon" size={17} strokeWidth={1.8} aria-hidden="true" />
           Camera rentals
         </Link>
 

@@ -56,10 +56,13 @@ export function SiteHeader({ isAdminUser = false }: { isAdminUser?: boolean }) {
       ticking = true
 
       window.requestAnimationFrame(() => {
-        const nextScrolled = window.scrollY > 80
+        const currentScrollY = window.scrollY
 
+        // Separate enter/exit thresholds prevent flickering near the boundary.
         setIsScrolled((current) =>
-          current === nextScrolled ? current : nextScrolled
+          current
+            ? currentScrollY > 55
+            : currentScrollY > 110
         )
 
         ticking = false

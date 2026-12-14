@@ -192,6 +192,200 @@ export async function submitTradeInRequest(
   }
 }
 
+
+/**
+ * Customer: edit a request only while it is awaiting the first seller review.
+ */
+export async function updateMyTradeInRequest(
+  input: unknown,
+): Promise<AdminTradeInActionResult> {
+  try {
+    const configurationError = getDatabaseConfigurationError()
+    if (configurationError) {
+      return { ok: false, message: configurationError }
+    }
+
+    const session = await getCurrentSession()
+    if (!session?.user || isAdminEmail(session.user.email)) {
+      return { ok: false, message: 'Sign in with your customer account to edit this request.' }
+    }
+
+    const envelope = z.object({
+      requestId: requestIdSchema,
+    }).passthrough().safeParse(input)
+
+    if (!envelope.success) {
+      return { ok: false, message: 'Invalid trade-in request details.' }
+    }
+
+    const [existing] = await db
+      .select()
+      .from(tradeInRequests)
+      .where(and(
+        eq(tradeInRequests.id, envelope.data.requestId),
+        eq(tradeInRequests.userId, session.user.id),
+        eq(tradeInRequests.status, 'submitted'),
+      ))
+      .limit(1)
+
+    if (!existing) {
+      return {
+        ok: false,
+        message: 'This request can no longer be edited. It may already be under review.',
+      }
+    }
+
+    const parsed = tradeInRequestSchema.safeParse({
+      ...envelope.data,
+      photos: existing.photos,
+    })
+
+    if (!parsed.success) {
+      const fields = [...new Set(
+        parsed.error.issues.map(({ path }) => String(path[0] || 'details')),
+      )]
+      return {
+        ok: false,
+        message: `Please check your ${fields.join(', ')} and try again.`,
+      }
+    }
+
+    const request = parsed.data
+    const pincodeLookup = await lookupBengaluruPincode(request.pincode)
+
+    if (pincodeLookup === 'invalid') {
+      return { ok: false, message: 'That PIN code could not be found. Check the six digits and try again.' }
+    }
+    if (pincodeLookup === 'outside') {
+      return { ok: false, message: 'Only Bengaluru, Karnataka PIN codes are accepted.' }
+    }
+    if (pincodeLookup === 'unavailable') {
+      return { ok: false, message: 'We could not verify that PIN code right now. Please try again.' }
+    }
+
+    if (request.requestType === 'exchange' && request.requestedProductId) {
+      const [product] = await db
+        .select({ id: products.id })
+        .from(products)
+        .where(and(
+          eq(products.id, request.requestedProductId),
+          eq(products.status, 'active'),
+        ))
+        .limit(1)
+
+      if (!product) {
+        return { ok: false, message: 'The selected exchange product is no longer available.' }
+      }
+    }
+
+    const allowedPhotoUrls = request.photos.every((photo) => {
+      try {
+        const url = new URL(photo)
+        return (
+          url.protocol === 'https:' &&
+          (url.origin === MEDIA_ORIGIN || url.hostname.endsWith('.blob.vercel-storage.com')) &&
+          url.pathname.includes(`/trade-in-submissions/${session.user.id}/`)
+        )
+      } catch {
+        return false
+      }
+    })
+
+    if (!allowedPhotoUrls) {
+      return { ok: false, message: 'The existing device photos could not be verified. Please contact RE:GEAR.' }
+    }
+
+    const [updated] = await db
+      .update(tradeInRequests)
+      .set({
+        requestType: request.requestType,
+        category: request.category,
+        brand: request.brand,
+        model: request.model,
+        variant: request.variant,
+        purchaseYear: request.purchaseYear,
+        deviceCondition: request.deviceCondition,
+        deviceIssues: request.deviceIssues,
+        accessories: request.accessories,
+        billAvailable: request.billAvailable,
+        boxAvailable: request.boxAvailable,
+        customerName: request.customerName,
+        customerPhone: request.customerPhone.replace(/\D/g, ''),
+        pincode: request.pincode,
+        area: request.area,
+        requestedProductId: request.requestType === 'exchange'
+          ? request.requestedProductId
+          : null,
+        updatedAt: new Date(),
+      })
+      .where(and(
+        eq(tradeInRequests.id, envelope.data.requestId),
+        eq(tradeInRequests.userId, session.user.id),
+        eq(tradeInRequests.status, 'submitted'),
+      ))
+      .returning({ id: tradeInRequests.id })
+
+    if (!updated) {
+      return {
+        ok: false,
+        message: 'This request has entered seller review and can no longer be edited.',
+      }
+    }
+
+    refreshTradeInPages()
+    return { ok: true }
+  } catch (error) {
+    console.error('[trade-in] Customer edit failed.', error)
+    return { ok: false, message: 'Could not update this trade-in request. Please try again.' }
+  }
+}
+
+/**
+ * Customer: delete a request only before seller review begins.
+ */
+export async function deleteMyTradeInRequest(
+  input: unknown,
+): Promise<AdminTradeInActionResult> {
+  try {
+    const configurationError = getDatabaseConfigurationError()
+    if (configurationError) {
+      return { ok: false, message: configurationError }
+    }
+
+    const session = await getCurrentSession()
+    if (!session?.user || isAdminEmail(session.user.email)) {
+      return { ok: false, message: 'Sign in with your customer account to delete this request.' }
+    }
+
+    const parsed = z.object({ requestId: requestIdSchema }).safeParse(input)
+    if (!parsed.success) {
+      return { ok: false, message: 'Invalid trade-in request.' }
+    }
+
+    const [deleted] = await db
+      .delete(tradeInRequests)
+      .where(and(
+        eq(tradeInRequests.id, parsed.data.requestId),
+        eq(tradeInRequests.userId, session.user.id),
+        eq(tradeInRequests.status, 'submitted'),
+      ))
+      .returning({ id: tradeInRequests.id })
+
+    if (!deleted) {
+      return {
+        ok: false,
+        message: 'This request can no longer be deleted. It may already be under review.',
+      }
+    }
+
+    refreshTradeInPages()
+    return { ok: true }
+  } catch (error) {
+    console.error('[trade-in] Customer delete failed.', error)
+    return { ok: false, message: 'Could not delete this trade-in request. Please try again.' }
+  }
+}
+
 /**
  * Customer: fetch only the signed-in customer's trade-in requests.
  */

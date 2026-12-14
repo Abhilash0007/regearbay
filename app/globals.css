@@ -13677,60 +13677,94 @@ a[role="button"]:active {
   }
 }
 
-/* Customer account navigation */
+/* RE:GEAR premium customer account navigation */
 .customer-account-nav {
   display: flex;
-  align-items: center;
-  gap: 8px;
+  align-items: stretch;
+  gap: 5px;
   width: 100%;
   margin: 0 0 30px;
-  padding: 8px;
+  padding: 7px;
   overflow-x: auto;
-  background: #fff;
-  border: 1px solid #e9e6df;
-  border-radius: 14px;
-  scrollbar-width: thin;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  background: #fcfbf8;
+  border: 1px solid #e7e2d9;
+  border-radius: 10px;
+  box-shadow: 0 4px 16px rgba(23, 35, 59, 0.035);
+}
+
+.customer-account-nav::-webkit-scrollbar {
+  display: none;
 }
 
 .customer-account-nav-link {
+  position: relative;
   display: inline-flex;
-  flex: 0 0 auto;
+  flex: 1 0 auto;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  min-height: 42px;
+  min-height: 43px;
   padding: 0 15px;
-  border-radius: 9px;
-  color: #555b66;
-  font-size: 13px;
-  font-weight: 600;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  color: #68717e;
+  font-size: 12px;
+  font-weight: 650;
+  letter-spacing: 0.05px;
   text-decoration: none;
   white-space: nowrap;
-  transition: background 0.2s ease, color 0.2s ease;
+  transition: color 180ms ease, background 180ms ease,
+    border-color 180ms ease, transform 180ms ease;
+}
+
+.customer-account-nav-link svg {
+  flex: 0 0 auto;
+  color: #89919b;
+  transition: color 180ms ease;
 }
 
 .customer-account-nav-link:hover {
-  background: #f5f3ef;
+  color: #17233b;
+  background: #f3f0e9;
+}
+
+.customer-account-nav-link:hover svg {
   color: #17233b;
 }
 
 .customer-account-nav-link.is-active {
-  background: #17233b;
   color: #fff;
+  background: #17233b;
+  border-color: #17233b;
+  box-shadow: 0 2px 6px rgba(23, 35, 59, 0.13);
 }
 
-@media (max-width: 600px) {
+.customer-account-nav-link.is-active svg {
+  color: #ffe500;
+}
+
+.customer-account-nav-link:focus-visible {
+  outline: 2px solid #b58a35;
+  outline-offset: 2px;
+}
+
+@media (max-width: 700px) {
   .customer-account-nav {
-    gap: 5px;
-    margin-bottom: 22px;
-    padding: 6px;
-    border-radius: 11px;
+    justify-content: flex-start;
+    gap: 4px;
+    margin-bottom: 21px;
+    padding: 5px;
+    border-radius: 9px;
   }
 
   .customer-account-nav-link {
-    min-height: 39px;
+    flex: 0 0 auto;
+    min-height: 40px;
+    gap: 7px;
     padding: 0 12px;
-    font-size: 12px;
+    font-size: 11px;
   }
 
   .customer-account-nav-link svg {
@@ -13738,6 +13772,14 @@ a[role="button"]:active {
     height: 15px;
   }
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .customer-account-nav-link,
+  .customer-account-nav-link svg {
+    transition: none;
+  }
+}
+
 /* =========================================
    HEADER ROW 1 — SPACING AND RESPONSIVE FIX
    ========================================= */
@@ -15877,5 +15919,1360 @@ a[role="button"]:active {
 @media (max-width: 760px) {
   .detail-page .detail-shell {
     padding-bottom: calc(140px + env(safe-area-inset-bottom)) !important;
+  }
+}
+
+/* Customer trade-in edit and delete controls */
+.my-trade-in-customer-actions,
+.my-trade-in-edit-buttons {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.my-trade-in-customer-actions .button,
+.my-trade-in-edit-buttons .button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 40px;
+}
+
+.my-trade-in-customer-actions .my-trade-in-delete {
+  color: #b42318;
+  border-color: rgba(180, 35, 24, 0.25);
+}
+
+.my-trade-in-edit-form {
+  display: grid;
+  gap: 18px;
+  margin-top: 18px;
+  padding: 20px;
+  border: 1px solid var(--border-color, #e5e7eb);
+  border-radius: 14px;
+  background: var(--surface-secondary, #f8fafc);
+}
+
+.my-trade-in-edit-form h3 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.my-trade-in-edit-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.my-trade-in-edit-form label {
+  display: grid;
+  gap: 7px;
+  min-width: 0;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.my-trade-in-edit-form input:not([type="checkbox"]),
+.my-trade-in-edit-form select,
+.my-trade-in-edit-form textarea {
+  width: 100%;
+  min-width: 0;
+  min-height: 43px;
+  padding: 10px 12px;
+  border: 1px solid var(--border-color, #d1d5db);
+  border-radius: 9px;
+  background: var(--background, #fff);
+  color: var(--foreground, #111827);
+  font: inherit;
+  font-weight: 400;
+}
+
+.my-trade-in-edit-form textarea {
+  resize: vertical;
+}
+
+.my-trade-in-edit-full {
+  width: 100%;
+}
+
+.my-trade-in-edit-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 20px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.my-trade-in-edit-options legend {
+  margin-bottom: 10px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.my-trade-in-edit-options label,
+.my-trade-in-edit-options > label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 500;
+}
+
+.my-trade-in-edit-options input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  accent-color: #2563eb;
+}
+
+.my-trade-in-edit-note {
+  margin: 0;
+  color: var(--muted-foreground, #64748b);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.my-trade-in-edit-buttons {
+  margin-top: 0;
+}
+
+@media (max-width: 600px) {
+  .my-trade-in-edit-form {
+    padding: 14px;
+    gap: 15px;
+  }
+
+  .my-trade-in-edit-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  .my-trade-in-customer-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .my-trade-in-customer-actions .button,
+  .my-trade-in-edit-buttons .button {
+    width: 100%;
+  }
+
+  .my-trade-in-edit-buttons {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+/* =========================================
+   RE:GEAR CUSTOMER TRADE-IN — COMPACT CARDS
+   Applies to pending and seller-reviewed requests
+   ========================================= */
+
+.my-trade-ins-list {
+  gap: 12px;
+}
+
+.my-trade-in-card {
+  min-width: 0;
+  padding: 17px 19px;
+  border: 1px solid #e9e7e2;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 3px 12px rgba(20, 32, 50, 0.035);
+}
+
+.my-trade-in-card-top {
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.my-trade-in-device-heading .product-meta {
+  margin-bottom: 4px;
+  font-size: 9px;
+  letter-spacing: 0.8px;
+}
+
+.my-trade-in-device-heading h2 {
+  font-size: 17px;
+  line-height: 1.3;
+}
+
+.my-trade-in-device-heading > p {
+  margin-top: 3px;
+  font-size: 11px;
+}
+
+.my-trade-in-card .status-pill {
+  max-width: 190px;
+  padding: 5px 9px;
+  font-size: 10px;
+  line-height: 1.3;
+  border-radius: 20px;
+}
+
+.my-trade-in-photos {
+  gap: 7px;
+  margin: 0 0 12px;
+  padding-bottom: 2px;
+}
+
+.my-trade-in-photos a {
+  flex-basis: 66px;
+  width: 66px;
+  height: 66px;
+  border-radius: 8px;
+}
+
+.my-trade-in-customer-actions {
+  gap: 8px;
+  margin: 0 0 12px;
+}
+
+.my-trade-in-customer-actions .button {
+  min-height: 34px;
+  padding: 7px 11px;
+  font-size: 11px;
+}
+
+.my-trade-in-edit-form {
+  position: relative;
+  z-index: 0;
+  clear: both;
+  width: 100%;
+  min-width: 0;
+  margin: 12px 0 14px;
+  padding: 15px;
+  gap: 13px;
+  border-color: #e8e5de;
+  border-radius: 11px;
+  background: #fafaf9;
+  box-sizing: border-box;
+}
+
+.my-trade-in-edit-form h3 {
+  font-size: 14px;
+}
+
+.my-trade-in-edit-grid {
+  gap: 10px;
+}
+
+.my-trade-in-edit-form label {
+  gap: 5px;
+  font-size: 11px;
+}
+
+.my-trade-in-edit-form input:not([type="checkbox"]),
+.my-trade-in-edit-form select,
+.my-trade-in-edit-form textarea {
+  min-height: 38px;
+  padding: 8px 10px;
+  font-size: 12px;
+  border-radius: 8px;
+  box-sizing: border-box;
+}
+
+.my-trade-in-edit-form textarea {
+  min-height: 65px;
+}
+
+.my-trade-in-edit-options {
+  gap: 9px 15px;
+}
+
+.my-trade-in-edit-options legend {
+  margin-bottom: 7px;
+  font-size: 11px;
+}
+
+.my-trade-in-edit-options label {
+  font-size: 11px;
+}
+
+.my-trade-in-edit-buttons {
+  gap: 8px;
+}
+
+.my-trade-in-edit-buttons .button {
+  min-height: 36px;
+  padding: 8px 12px;
+  font-size: 11px;
+}
+
+.my-trade-in-edit-note {
+  font-size: 10px;
+}
+
+.my-trade-in-status-message {
+  gap: 10px;
+  padding: 11px 12px;
+  border-radius: 10px;
+}
+
+.my-trade-in-status-icon {
+  flex-basis: 29px;
+  width: 29px;
+  height: 29px;
+  border-radius: 8px;
+}
+
+.my-trade-in-status-icon svg {
+  width: 16px;
+  height: 16px;
+}
+
+.my-trade-in-status-message strong {
+  margin-bottom: 2px;
+  font-size: 11px;
+}
+
+.my-trade-in-status-message p {
+  font-size: 11px;
+  line-height: 1.45;
+}
+
+.my-trade-in-offer,
+.my-trade-in-estimate {
+  gap: 3px;
+  margin-top: 10px;
+  padding: 12px 14px;
+  border-radius: 10px;
+}
+
+.my-trade-in-offer > span,
+.my-trade-in-estimate > span {
+  font-size: 10px;
+}
+
+.my-trade-in-offer > strong,
+.my-trade-in-estimate > strong {
+  font-size: 22px;
+}
+
+.my-trade-in-offer small,
+.my-trade-in-estimate small {
+  font-size: 10px;
+}
+
+.my-trade-in-response {
+  margin-top: 10px;
+  padding: 12px;
+  border-radius: 10px;
+}
+
+.my-trade-in-response > p {
+  margin-bottom: 9px;
+  font-size: 11px;
+}
+
+.my-trade-in-response-buttons {
+  gap: 8px;
+}
+
+.my-trade-in-response-buttons .button {
+  min-height: 36px;
+  padding: 8px 12px;
+  font-size: 11px;
+}
+
+.my-trade-in-detail-row {
+  gap: 8px;
+  margin-top: 9px;
+  font-size: 11px;
+  line-height: 1.45;
+}
+
+.my-trade-in-detail-row svg {
+  width: 14px;
+  height: 14px;
+  flex-basis: 14px;
+}
+
+.my-trade-in-admin-note {
+  margin-top: 10px;
+  padding: 10px 12px;
+}
+
+.my-trade-in-admin-note strong {
+  margin-bottom: 3px;
+  font-size: 11px;
+}
+
+.my-trade-in-admin-note p {
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.my-trade-in-settlement {
+  gap: 9px;
+  margin-top: 10px;
+  padding: 11px 12px;
+  border-radius: 10px;
+}
+
+.my-trade-in-settlement > svg {
+  flex-basis: 18px;
+  width: 18px;
+  height: 18px;
+}
+
+.my-trade-in-settlement strong {
+  margin-bottom: 2px;
+  font-size: 11px;
+}
+
+.my-trade-in-settlement p {
+  font-size: 11px;
+  line-height: 1.45;
+}
+
+.my-trade-in-settlement small {
+  margin-top: 4px;
+  font-size: 10px;
+}
+
+.my-trade-in-footer {
+  gap: 6px 12px;
+  margin-top: 12px;
+  padding-top: 9px;
+  font-size: 9px;
+}
+
+.my-trade-in-working {
+  margin-top: 8px;
+  font-size: 11px;
+}
+
+/* Mobile compact layout */
+@media (max-width: 640px) {
+  .my-trade-ins-list {
+    gap: 10px;
+  }
+
+  .my-trade-in-card {
+    padding: 13px;
+    border-radius: 12px;
+  }
+
+  .my-trade-in-card-top {
+    flex-direction: row;
+    align-items: flex-start;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+
+  .my-trade-in-device-heading {
+    flex: 1 1 auto;
+  }
+
+  .my-trade-in-device-heading h2 {
+    font-size: 15px;
+  }
+
+  .my-trade-in-card .status-pill {
+    flex: 0 1 auto;
+    max-width: 125px;
+    font-size: 9px;
+    padding: 4px 7px;
+  }
+
+  .my-trade-in-photos a {
+    flex-basis: 58px;
+    width: 58px;
+    height: 58px;
+  }
+
+  .my-trade-in-customer-actions {
+    display: flex;
+    margin-bottom: 10px;
+  }
+
+  .my-trade-in-customer-actions .button {
+    flex: 1 1 0;
+    min-width: 0;
+    min-height: 33px;
+    padding: 6px 7px;
+    font-size: 10px;
+  }
+
+  .my-trade-in-edit-form {
+    padding: 12px;
+    gap: 11px;
+  }
+
+  .my-trade-in-edit-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
+  }
+
+  .my-trade-in-edit-buttons {
+    display: flex;
+  }
+
+  .my-trade-in-edit-buttons .button {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  .my-trade-in-status-message {
+    padding: 10px;
+  }
+
+  .my-trade-in-offer,
+  .my-trade-in-estimate {
+    padding: 10px 12px;
+  }
+
+  .my-trade-in-offer > strong,
+  .my-trade-in-estimate > strong {
+    font-size: 20px;
+  }
+
+  .my-trade-in-response {
+    padding: 10px;
+  }
+
+  .my-trade-in-response-buttons {
+    display: flex;
+    flex-wrap: wrap;
+  }
+
+  .my-trade-in-response-buttons .button {
+    flex: 1 1 110px;
+    width: auto;
+  }
+
+  .my-trade-in-footer {
+    flex-direction: row;
+    justify-content: space-between;
+  }
+}
+
+@media (max-width: 380px) {
+  .my-trade-in-card-top {
+    flex-wrap: wrap;
+  }
+
+  .my-trade-in-card .status-pill {
+    max-width: 100%;
+  }
+
+  .my-trade-in-edit-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+
+/* RE:GEAR — final compact customer trade-in card layout */
+.my-trade-in-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 18px;
+  row-gap: 10px;
+  padding: 16px 18px;
+}
+
+.my-trade-in-card-top {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+
+.my-trade-in-customer-actions {
+  grid-column: 1;
+  grid-row: 2;
+  align-self: center;
+  margin: 0;
+}
+
+.my-trade-in-photos {
+  grid-column: 2;
+  grid-row: 2;
+  justify-content: flex-end;
+  align-self: center;
+  max-width: 42vw;
+  margin: 0;
+  padding: 0;
+  overflow-x: auto;
+}
+
+.my-trade-in-card:not(:has(.my-trade-in-customer-actions)) .my-trade-in-photos {
+  grid-column: 1 / -1;
+  justify-content: flex-start;
+  max-width: 100%;
+}
+
+.my-trade-in-status-message {
+  display: none;
+}
+
+.my-trade-in-edit-form,
+.my-trade-in-offer,
+.my-trade-in-estimate,
+.my-trade-in-response,
+.my-trade-in-details,
+.my-trade-in-working {
+  grid-column: 1 / -1;
+  min-width: 0;
+}
+
+.my-trade-in-offer,
+.my-trade-in-estimate {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  column-gap: 12px;
+  row-gap: 2px;
+  margin-top: 0;
+  padding: 10px 13px;
+}
+
+.my-trade-in-offer > span,
+.my-trade-in-estimate > span {
+  grid-column: 1;
+}
+
+.my-trade-in-offer > strong,
+.my-trade-in-estimate > strong {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  font-size: 20px;
+}
+
+.my-trade-in-offer small,
+.my-trade-in-estimate small {
+  grid-column: 1;
+}
+
+.my-trade-in-response {
+  margin-top: 0;
+}
+
+.my-trade-in-details {
+  margin-top: 0;
+  border-top: 1px solid #eeeae3;
+}
+
+.my-trade-in-details > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 34px;
+  cursor: pointer;
+  list-style: none;
+  color: #344054;
+  font-size: 11px;
+  font-weight: 650;
+}
+
+.my-trade-in-details > summary::-webkit-details-marker {
+  display: none;
+}
+
+.my-trade-in-details > summary::after {
+  content: "+";
+  flex: 0 0 auto;
+  font-size: 17px;
+  color: #667085;
+}
+
+.my-trade-in-details[open] > summary::after {
+  content: "−";
+}
+
+.my-trade-in-details-hint {
+  margin-left: auto;
+  color: #98a2b3;
+  font-size: 10px;
+  font-weight: 400;
+  text-align: right;
+}
+
+.my-trade-in-details-content {
+  padding-top: 5px;
+}
+
+.my-trade-in-details-status {
+  margin: 0 0 10px;
+  color: #667085;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.my-trade-in-footer {
+  margin-top: 12px;
+}
+
+@media (max-width: 640px) {
+  .my-trade-in-card {
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 9px;
+    row-gap: 9px;
+    padding: 13px;
+  }
+
+  .my-trade-in-card-top {
+    grid-column: 1 / -1;
+  }
+
+  .my-trade-in-customer-actions {
+    grid-column: 1;
+    grid-row: 2;
+    flex-wrap: wrap;
+    align-self: center;
+  }
+
+  .my-trade-in-photos {
+    grid-column: 2;
+    grid-row: 2;
+    max-width: 43vw;
+    justify-content: flex-end;
+  }
+
+  .my-trade-in-card:not(:has(.my-trade-in-customer-actions)) .my-trade-in-photos {
+    grid-column: 1 / -1;
+    justify-content: flex-start;
+    max-width: 100%;
+  }
+
+  .my-trade-in-customer-actions .button {
+    flex: 0 1 auto;
+    white-space: nowrap;
+  }
+
+  .my-trade-in-details-hint {
+    display: none;
+  }
+
+  .my-trade-in-offer,
+  .my-trade-in-estimate {
+    padding: 10px;
+  }
+}
+
+@media (max-width: 380px) {
+  .my-trade-in-card {
+    column-gap: 6px;
+    padding: 11px;
+  }
+
+  .my-trade-in-customer-actions {
+    gap: 5px;
+  }
+
+  .my-trade-in-customer-actions .button {
+    padding-inline: 7px;
+    font-size: 10px;
+  }
+
+  .my-trade-in-photos {
+    max-width: 40vw;
+  }
+}
+
+
+/* RE:GEAR HEADER SMOOTH COMPACT TRANSITION */
+
+/* Keep category layout stable while icons fade away. */
+.m-hdr-category-icon {
+  flex: 0 0 28px;
+  margin-right: 0;
+  transition:
+    opacity 260ms ease,
+    transform 260ms ease,
+    margin-right 260ms ease;
+}
+
+.m-hdr-category-scroll.is-scrolled .m-hdr-category-icon {
+  display: flex !important;
+  width: 28px;
+  margin-right: -28px;
+  opacity: 0;
+  transform: translateY(-3px) scale(0.88);
+  pointer-events: none;
+}
+
+.m-hdr-category-scroll.is-scrolled .m-hdr-category-name,
+.m-hdr-mobile-category-scroll.is-scrolled .m-hdr-category-name {
+  transition:
+    font-size 260ms ease,
+    color 260ms ease;
+}
+
+/* Mobile: override old display:none rules so icons fade smoothly. */
+@media (max-width: 760px) {
+  .m-hdr-mobile-category-scroll .m-hdr-category-icon {
+    display: flex !important;
+    flex: 0 0 26px;
+    width: 26px;
+    height: 26px;
+    margin-right: 0;
+    transition:
+      opacity 260ms ease,
+      transform 260ms ease,
+      margin-right 260ms ease;
+  }
+
+  .m-hdr-mobile-category-scroll.is-scrolled .m-hdr-category-icon {
+    display: flex !important;
+    width: 26px;
+    height: 26px;
+    margin-right: -26px;
+    opacity: 0;
+    transform: translateY(-3px) scale(0.88);
+    pointer-events: none;
+  }
+
+  .m-hdr-mobile-category-scroll,
+  .m-hdr-mobile-category-scroll .m-hdr-category-item {
+    transition:
+      padding 260ms ease,
+      gap 260ms ease,
+      flex-basis 260ms ease;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .m-hdr-category-icon,
+  .m-hdr-category-name,
+  .m-hdr-mobile-category-scroll,
+  .m-hdr-mobile-category-scroll .m-hdr-category-item {
+    transition: none !important;
+  }
+}
+
+/* Admin navigation — match the customer account navigation */
+.admin-sidebar {
+  background: #fcfbf8;
+  border-right: 1px solid #e7e2d9;
+}
+
+.admin-sidebar button.rental-admin-nav-link,
+.admin-sidebar button.admin-side-active,
+.admin-sidebar a.rental-admin-nav-link {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: 43px;
+  padding: 0 15px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  background: transparent;
+  color: #68717e;
+  font-size: 12px;
+  font-weight: 650;
+  text-align: left;
+  text-decoration: none;
+  transition: color 180ms ease, background 180ms ease,
+    border-color 180ms ease;
+}
+
+.admin-sidebar button.rental-admin-nav-link:hover,
+.admin-sidebar button.admin-side-active:hover,
+.admin-sidebar a.rental-admin-nav-link:hover {
+  background: #f3f0e9;
+  color: #17233b;
+}
+
+.admin-sidebar button.rental-admin-nav-link.is-active,
+.admin-sidebar button.admin-side-active.is-active {
+  border-color: #17233b;
+  background: #17233b;
+  color: #fff;
+  box-shadow: 0 2px 6px rgba(23, 35, 59, .13);
+}
+
+.admin-sidebar button.rental-admin-nav-link.is-active > span {
+  background: #ffe500;
+  color: #17233b;
+}
+
+.admin-sidebar button:focus-visible,
+.admin-sidebar a:focus-visible {
+  outline: 2px solid #b58a35;
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .admin-sidebar button.rental-admin-nav-link,
+  .admin-sidebar button.admin-side-active,
+  .admin-sidebar a.rental-admin-nav-link {
+    transition: none;
+  }
+}
+
+/* Compact admin trade-in cards */
+.trade-in-admin-card {
+  padding: 17px;
+  border-color: #e5e0d7;
+  border-radius: 12px;
+  background: #fcfbf8;
+  box-shadow: 0 4px 16px rgba(23, 35, 59, .045);
+}
+
+.trade-in-admin-card-heading {
+  margin-bottom: 12px;
+}
+
+.trade-in-admin-card-heading h3 {
+  font-size: 17px;
+}
+
+.trade-in-admin-photos {
+  margin-bottom: 13px;
+}
+
+.trade-in-admin-photos a {
+  flex-basis: 76px;
+  width: 76px;
+  height: 76px;
+  border-radius: 8px;
+}
+
+.trade-in-admin-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.trade-in-admin-card-actions .button {
+  min-height: 37px;
+  padding: 0 13px;
+  border-radius: 7px;
+  font-size: 11px;
+  text-decoration: none;
+}
+
+.trade-in-admin-card-actions .button-dark {
+  background: #17233b;
+  color: #fff;
+}
+
+.trade-in-admin-card-actions .button-dark:hover {
+  background: #263b5a;
+}
+
+.trade-in-admin-card-actions .button-light {
+  border: 1px solid #e2ddd3;
+  background: #f5f2eb;
+  color: #354458;
+}
+
+/* Trade-in details popup */
+.trade-in-admin-modal-backdrop {
+  position: fixed;
+  z-index: 1200;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow-y: auto;
+  padding: 22px;
+  background: rgba(13, 22, 36, .68);
+  backdrop-filter: blur(4px);
+}
+
+.trade-in-admin-modal {
+  width: min(760px, 100%);
+  max-height: min(90vh, 900px);
+  overflow-y: auto;
+  padding: 22px;
+  border: 1px solid #e4e0d8;
+  border-radius: 14px;
+  background: #fcfbf8;
+  box-shadow: 0 24px 80px rgba(0, 0, 0, .28);
+}
+
+.trade-in-admin-modal-header {
+  position: sticky;
+  z-index: 2;
+  top: -22px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin: -22px -22px 18px;
+  padding: 17px 22px;
+  border-bottom: 1px solid #e8e3da;
+  background: #fcfbf8;
+}
+
+.trade-in-admin-modal-header .product-meta {
+  color: #92783e;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: .13em;
+}
+
+.trade-in-admin-modal-header h3 {
+  margin: 5px 0 0;
+  color: #17233b;
+  font-size: 19px;
+  line-height: 1.3;
+}
+
+.trade-in-admin-modal-header .icon-button {
+  flex: 0 0 auto;
+  border-radius: 8px;
+}
+
+.trade-in-admin-modal .trade-in-admin-details {
+  margin-top: 0;
+}
+
+.trade-in-admin-modal .trade-in-admin-form {
+  border-color: #e5e0d7;
+  border-radius: 10px;
+  background: #f7f5ef;
+}
+
+.trade-in-admin-modal .trade-in-admin-form .button-dark {
+  background: #17233b;
+}
+
+@media (max-width: 700px) {
+  .admin-listing {
+    align-items: flex-start;
+    gap: 10px;
+    padding: 11px;
+  }
+
+  .admin-listing-image {
+    flex-basis: 58px;
+    width: 58px;
+    height: 58px;
+  }
+
+  .admin-listing-actions {
+    gap: 4px;
+  }
+
+  .admin-listing-actions .icon-button {
+    width: 31px;
+    height: 31px;
+  }
+
+  .trade-in-admin-card {
+    padding: 13px;
+  }
+
+  .trade-in-admin-card-heading {
+    gap: 9px;
+  }
+
+  .trade-in-admin-card-heading h3 {
+    font-size: 15px;
+  }
+
+  .trade-in-admin-photos a {
+    flex-basis: 66px;
+    width: 66px;
+    height: 66px;
+  }
+
+  .trade-in-admin-modal-backdrop {
+    align-items: flex-end;
+    padding: 8px;
+  }
+
+  .trade-in-admin-modal {
+    width: 100%;
+    max-height: 92vh;
+    padding: 16px;
+    border-radius: 14px 14px 9px 9px;
+  }
+
+  .trade-in-admin-modal-header {
+    top: -16px;
+    margin: -16px -16px 15px;
+    padding: 14px 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .admin-sidebar button.rental-admin-nav-link,
+  .admin-sidebar button.admin-side-active,
+  .admin-sidebar a.rental-admin-nav-link,
+  .admin-listing {
+    transition: none;
+  }
+}
+
+/* Mobile admin navigation — same treatment as customer account navbar */
+@media (max-width: 760px) {
+  .admin-sidebar {
+    position: static;
+    display: flex;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    align-items: stretch;
+    justify-content: flex-start;
+    gap: 4px;
+    width: 100%;
+    margin: 0 0 21px;
+    padding: 5px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+    border: 1px solid #e7e2d9;
+    border-radius: 9px;
+    background: #fcfbf8;
+    box-shadow: 0 4px 16px rgba(23, 35, 59, .035);
+  }
+
+  .admin-sidebar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .admin-sidebar .admin-side-label,
+  .admin-sidebar .admin-sidebar-note {
+    display: none;
+  }
+
+  .admin-sidebar button.rental-admin-nav-link,
+  .admin-sidebar button.admin-side-active,
+  .admin-sidebar a.rental-admin-nav-link {
+    position: relative;
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    width: auto;
+    min-height: 40px;
+    gap: 7px;
+    padding: 0 12px;
+    border: 1px solid transparent;
+    border-radius: 7px;
+    background: transparent;
+    color: #68717e;
+    font-size: 11px;
+    font-weight: 650;
+    letter-spacing: .05px;
+    line-height: 1;
+    text-align: center;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: color 180ms ease, background 180ms ease,
+      border-color 180ms ease, transform 180ms ease;
+  }
+
+  .admin-sidebar button.rental-admin-nav-link:hover,
+  .admin-sidebar button.admin-side-active:hover,
+  .admin-sidebar a.rental-admin-nav-link:hover {
+    background: #f3f0e9;
+    color: #17233b;
+  }
+
+  .admin-sidebar button.rental-admin-nav-link.is-active,
+  .admin-sidebar button.admin-side-active.is-active {
+    border-color: #17233b;
+    background: #17233b;
+    color: #fff;
+    box-shadow: 0 2px 6px rgba(23, 35, 59, .13);
+    text-shadow: 0 0 9px rgba(255, 229, 0, .38);
+  }
+
+  .admin-sidebar button.rental-admin-nav-link.is-active > span {
+    background: #ffe500;
+    color: #17233b;
+  }
+
+  .admin-layout {
+    display: block;
+  }
+
+  .admin-main {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .admin-sidebar button.rental-admin-nav-link,
+  .admin-sidebar button.admin-side-active,
+  .admin-sidebar a.rental-admin-nav-link {
+    transition: none;
+  }
+}
+
+/* Admin navigation icons — match customer account navigation */
+.admin-sidebar .admin-nav-icon {
+  flex: 0 0 auto;
+  width: 17px;
+  height: 17px;
+  color: #89919b;
+  transition: color 180ms ease;
+}
+
+.admin-sidebar button.rental-admin-nav-link.is-active .admin-nav-icon,
+.admin-sidebar button.admin-side-active.is-active .admin-nav-icon,
+.admin-sidebar a.rental-admin-nav-link.is-active .admin-nav-icon {
+  color: #ffe500;
+}
+
+@media (max-width: 760px) {
+  .admin-sidebar .admin-nav-icon {
+    width: 15px;
+    height: 15px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .admin-sidebar .admin-nav-icon {
+    transition: none;
+  }
+}
+
+/* Admin navbar surface — match customer account navbar */
+@media (min-width: 761px) {
+  .admin-sidebar {
+    background: #fcfbf8 !important;
+    border: 1px solid #e7e2d9 !important;
+    border-radius: 10px;
+    box-shadow: 0 4px 16px rgba(23, 35, 59, 0.035);
+  }
+}
+
+/* Keep mobile admin navbar surface identical to customer navigation */
+@media (max-width: 760px) {
+  .admin-sidebar {
+    background: #fcfbf8 !important;
+    border: 1px solid #e7e2d9 !important;
+    border-radius: 9px;
+    box-shadow: 0 4px 16px rgba(23, 35, 59, 0.035);
+  }
+
+  .admin-sidebar button.rental-admin-nav-link.is-active,
+  .admin-sidebar button.admin-side-active.is-active {
+    text-shadow: none;
+  }
+}
+
+/* Exact customer-account navbar treatment for mobile admin navigation */
+@media (max-width: 760px) {
+  .admin-layout {
+    width: calc(100% - 40px);
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .admin-sidebar {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    align-items: stretch;
+    justify-content: flex-start;
+    gap: 4px;
+    width: 100%;
+    margin: 0 0 21px;
+    padding: 5px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+    background: #fcfbf8 !important;
+    border: 1px solid #e7e2d9 !important;
+    border-radius: 9px;
+    box-shadow: 0 4px 16px rgba(23, 35, 59, 0.035);
+  }
+
+  .admin-sidebar button.rental-admin-nav-link,
+  .admin-sidebar button.admin-side-active,
+  .admin-sidebar a.rental-admin-nav-link {
+    position: relative;
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    width: auto;
+    min-height: 40px;
+    padding: 0 12px;
+    border: 1px solid transparent;
+    border-radius: 7px;
+    background: transparent;
+    color: #68717e;
+    font-size: 11px;
+    font-weight: 650;
+    letter-spacing: 0.05px;
+    line-height: normal;
+    text-align: center;
+    text-decoration: none;
+    white-space: nowrap;
+    text-shadow: none;
+  }
+
+  .admin-sidebar button.rental-admin-nav-link:hover,
+  .admin-sidebar button.admin-side-active:hover,
+  .admin-sidebar a.rental-admin-nav-link:hover {
+    background: #f3f0e9;
+    color: #17233b;
+  }
+
+  .admin-sidebar button.rental-admin-nav-link.is-active,
+  .admin-sidebar button.admin-side-active.is-active {
+    border-color: #17233b;
+    background: #17233b;
+    color: #fff;
+    box-shadow: 0 2px 6px rgba(23, 35, 59, 0.13);
+  }
+
+  .admin-sidebar .admin-nav-icon {
+    width: 15px;
+    height: 15px;
+    color: #89919b;
+  }
+
+  .admin-sidebar button.is-active .admin-nav-icon {
+    color: #ffe500;
+  }
+
+  .admin-sidebar .admin-side-label,
+  .admin-sidebar .admin-sidebar-note {
+    display: none;
+  }
+}
+
+/* Match mobile admin navigation position to customer account shell */
+@media (max-width: 760px) {
+  .admin-page {
+    background: #f7f6f3;
+  }
+
+  /* Match customer shell: 40px total side gap and 54px top padding */
+  .admin-layout {
+    width: 100%;
+    margin: 0;
+    padding-top: 54px;
+    box-sizing: border-box;
+  }
+
+  .admin-sidebar {
+    box-sizing: border-box;
+    width: calc(100% - 40px);
+    max-width: 1180px;
+    margin: 0 auto 21px;
+  }
+}
+
+/* Match the customer shell's narrower mobile measurements */
+@media (max-width: 700px) {
+  .admin-layout {
+    padding-top: 0;
+  }
+
+  .admin-sidebar {
+    width: min(calc(100% - 28px), 540px);
+    margin: 34px auto 21px;
   }
 }
