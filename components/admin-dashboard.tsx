@@ -33,7 +33,7 @@ const rupees = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'IN
 
 type EditorListing = ProductView | null
 
-export function AdminDashboard({ products, orders, notifications, videos, defaultWhatsAppNumber, whatsappStatus }: { products: ProductView[]; orders: (typeof orderTable.$inferSelect)[]; notifications: NotificationView[]; videos: AdminProductVideoView[]; defaultWhatsAppNumber: string; whatsappStatus: WhatsAppConnectionStatus }) {
+export function AdminDashboard({ products, orders, notifications, videos, defaultWhatsAppNumber, whatsappStatus, whatsappClickTotal, whatsappClickLast7Days }: { products: ProductView[]; orders: (typeof orderTable.$inferSelect)[]; notifications: NotificationView[]; videos: AdminProductVideoView[]; defaultWhatsAppNumber: string; whatsappStatus: WhatsAppConnectionStatus; whatsappClickTotal: number; whatsappClickLast7Days: number }) {
   const router = useRouter()
   const [editing, setEditing] = useState<EditorListing>(null)
   const [editorInitialStatus, setEditorInitialStatus] = useState('active')
@@ -58,6 +58,52 @@ const [activeSection, setActiveSection] =
   const activeCount = products.filter((product) => product.status === 'active').length
   const outOfStockCount = products.filter((product) => product.status === 'out_of_stock').length
   const draftCount = products.filter((product) => product.status === 'draft').length
+
+  // Store analytics are calculated from the seller's existing order records.
+  const paidOrders = orders.filter(
+    (order) =>
+      order.paymentStatus === 'successful' &&
+      !order.refundRequested &&
+      !['refund_pending', 'refunded', 'cancelled'].includes(order.status),
+  )
+  const collectedSalesPaise = paidOrders.reduce(
+    (total, order) => total + order.totalAmount,
+    0,
+  )
+  const checkoutCount = new Set(
+    paidOrders.map((order) => order.checkoutGroupId || order.id),
+  ).size
+  const unitsSold = paidOrders.reduce((total, order) => total + order.quantity, 0)
+  const fulfilmentCount = paidOrders.filter((order) =>
+    ['seller_confirmation', 'preparing', 'shipped', 'out_for_delivery'].includes(order.status),
+  ).length
+
+  const salesLast7Days = Array.from({ length: 7 }, (_, index) => {
+    const date = new Date()
+    date.setHours(0, 0, 0, 0)
+    date.setDate(date.getDate() - (6 - index))
+
+    const nextDate = new Date(date)
+    nextDate.setDate(nextDate.getDate() + 1)
+
+    const amount = paidOrders
+      .filter((order) => {
+        const createdAt = new Date(order.createdAt)
+        return createdAt >= date && createdAt < nextDate
+      })
+      .reduce((total, order) => total + order.totalAmount, 0)
+
+    return {
+      label: new Intl.DateTimeFormat('en-IN', { weekday: 'short' }).format(date),
+      amount: amount / 100,
+    }
+  })
+
+  const maxDailySales = Math.max(...salesLast7Days.map((day) => day.amount), 1)
+  const recentOrders = orders.slice(0, 5)
+  const inventoryValue = products
+    .filter((product) => product.status === 'active')
+    .reduce((total, product) => total + product.price * product.stockCount, 0)
 
   async function handleDelete(product: ProductView) {
     if (!window.confirm(`Delete “${product.title}” and its photos? This cannot be undone.`)) return
@@ -107,13 +153,11 @@ return (
   <main className="admin-page">
     <SiteHeader isAdminUser />
 
-    <div className="admin-layout">
-      <aside className="admin-sidebar">
-        <p className="admin-side-label">STORE MANAGEMENT</p>
-
-        <button
+    <div className="admin-dashboard-shell">
+      <nav className="customer-account-nav admin-dashboard-nav" aria-label="Admin sections">
+<button
           type="button"
-          className={`admin-side-active ${activeSection === 'overview' ? 'is-active' : ''}`}
+          className={`customer-account-nav-link ${activeSection === 'overview' ? 'is-active' : ''}`}
           onClick={() => setActiveSection('overview')}
         >
           <LayoutDashboard className="admin-nav-icon" size={17} strokeWidth={1.8} aria-hidden="true" />
@@ -122,7 +166,7 @@ return (
 
         <button
           type="button"
-          className={`rental-admin-nav-link ${activeSection === 'products' ? 'is-active' : ''}`}
+          className={`customer-account-nav-link ${activeSection === 'products' ? 'is-active' : ''}`}
           onClick={() => setActiveSection('products')}
         >
           <Package className="admin-nav-icon" size={17} strokeWidth={1.8} aria-hidden="true" />
@@ -131,7 +175,7 @@ return (
 
         <button
           type="button"
-          className={`rental-admin-nav-link ${activeSection === 'submissions' ? 'is-active' : ''}`}
+          className={`customer-account-nav-link ${activeSection === 'submissions' ? 'is-active' : ''}`}
           onClick={() => setActiveSection('submissions')}
         >
           <ClipboardList className="admin-nav-icon" size={17} strokeWidth={1.8} aria-hidden="true" />
@@ -143,7 +187,7 @@ return (
 
         <button
           type="button"
-          className={`rental-admin-nav-link ${activeSection === 'trade-ins' ? 'is-active' : ''}`}
+          className={`customer-account-nav-link ${activeSection === 'trade-ins' ? 'is-active' : ''}`}
           onClick={() => setActiveSection('trade-ins')}
         >
           <RefreshCw className="admin-nav-icon" size={17} strokeWidth={1.8} aria-hidden="true" />
@@ -152,7 +196,7 @@ return (
 
         <button
           type="button"
-          className={`rental-admin-nav-link ${activeSection === 'orders' ? 'is-active' : ''}`}
+          className={`customer-account-nav-link ${activeSection === 'orders' ? 'is-active' : ''}`}
           onClick={() => setActiveSection('orders')}
         >
           <ShoppingCart className="admin-nav-icon" size={17} strokeWidth={1.8} aria-hidden="true" />
@@ -161,7 +205,7 @@ return (
 
         <button
           type="button"
-          className={`rental-admin-nav-link ${activeSection === 'videos' ? 'is-active' : ''}`}
+          className={`customer-account-nav-link ${activeSection === 'videos' ? 'is-active' : ''}`}
           onClick={() => setActiveSection('videos')}
         >
           <Play className="admin-nav-icon" size={17} strokeWidth={1.8} aria-hidden="true" />
@@ -170,27 +214,20 @@ return (
 
         <button
           type="button"
-          className={`rental-admin-nav-link ${activeSection === 'whatsapp' ? 'is-active' : ''}`}
+          className={`customer-account-nav-link ${activeSection === 'whatsapp' ? 'is-active' : ''}`}
           onClick={() => setActiveSection('whatsapp')}
         >
           <MessageCircle className="admin-nav-icon" size={17} strokeWidth={1.8} aria-hidden="true" />
           WhatsApp settings
         </button>
 
-        <Link className="rental-admin-nav-link" href="/admin/rentals">
+        <Link className="customer-account-nav-link" href="/admin/rentals">
           <Camera className="admin-nav-icon" size={17} strokeWidth={1.8} aria-hidden="true" />
           Camera rentals
         </Link>
+</nav>
 
-        <div className="admin-sidebar-note">
-          <ShieldCheck aria-hidden="true" />
-          <span>
-            Only your account can approve or publish submitted listings.
-          </span>
-        </div>
-      </aside>
-
-      <section className="admin-main" aria-labelledby="admin-title">
+      <section className="admin-main admin-dashboard-main" aria-labelledby="admin-title">
         {notice && (
           <p className="admin-notice" role="status">
             {notice}
@@ -242,6 +279,149 @@ return (
                 <strong>{products.length.toString().padStart(2, '0')}</strong>
               </div>
             </div>
+
+            <section className="admin-analytics" aria-label="Store performance analytics">
+              <div className="admin-analytics-heading">
+                <div>
+                  <p className="section-kicker">PERFORMANCE</p>
+                  <h2>Sales at a glance</h2>
+                  <p>Based on successfully paid orders for this store.</p>
+                </div>
+                <span className="admin-analytics-period">LAST 7 DAYS</span>
+              </div>
+
+              <div className="admin-analytics-stats">
+                <article className="admin-analytics-stat admin-analytics-stat-featured">
+                  <span>Sales collected</span>
+                  <strong>{rupees.format(collectedSalesPaise / 100)}</strong>
+                  <small>Excludes refunded payments</small>
+                </article>
+                <article className="admin-analytics-stat">
+                  <span>Paid checkouts</span>
+                  <strong>{checkoutCount.toLocaleString('en-IN')}</strong>
+                  <small>Grouped multi-item checkouts</small>
+                </article>
+                <article className="admin-analytics-stat">
+                  <span>Units sold</span>
+                  <strong>{unitsSold.toLocaleString('en-IN')}</strong>
+                  <small>Across paid order items</small>
+                </article>
+                <article className="admin-analytics-stat">
+                  <span>To fulfil</span>
+                  <strong>{fulfilmentCount.toLocaleString('en-IN')}</strong>
+                  <small>Paid items not yet delivered</small>
+                </article>
+                <article className="admin-analytics-stat admin-whatsapp-analytics-stat">
+                  <span>WhatsApp enquiries</span>
+                  <strong>{whatsappClickTotal.toLocaleString('en-IN')}</strong>
+                  <small>{whatsappClickLast7Days.toLocaleString('en-IN')} clicks in the last 7 days</small>
+                  <small>Product-page button clicks, not confirmed messages</small>
+                </article>
+              </div>
+
+              <div className="admin-analytics-grid">
+                <section className="admin-analytics-panel admin-sales-panel">
+                  <div className="admin-panel-heading">
+                    <div>
+                      <h3>Sales activity</h3>
+                      <p>Daily paid sales · last seven days</p>
+                    </div>
+                    <strong>{rupees.format(salesLast7Days.reduce((sum, day) => sum + day.amount, 0))}</strong>
+                  </div>
+
+                  <div className="admin-sales-chart" role="img" aria-label={
+                    'Daily sales for the last seven days: ' +
+                    salesLast7Days.map((day) => `${day.label} ${rupees.format(day.amount)}`).join(', ')
+                  }>
+                    {salesLast7Days.map((day) => (
+                      <div className="admin-sales-day" key={day.label + salesLast7Days.indexOf(day)}>
+                        <span className="admin-sales-value">
+                          {day.amount > 0 ? rupees.format(day.amount) : '—'}
+                        </span>
+                        <div className="admin-sales-bar-track">
+                          <div
+                            className="admin-sales-bar"
+                            style={{ height: `${day.amount > 0 ? Math.max(5, (day.amount / maxDailySales) * 100) : 0}%` }}
+                          />
+                        </div>
+                        <span className="admin-sales-label">{day.label}</span>
+                      </div>
+                    ))}
+                  </div>
+                </section>
+
+                <section className="admin-analytics-panel admin-inventory-panel">
+                  <div className="admin-panel-heading">
+                    <div>
+                      <h3>Inventory health</h3>
+                      <p>Current catalogue snapshot</p>
+                    </div>
+                    <Package size={19} aria-hidden="true" />
+                  </div>
+
+                  <div className="admin-inventory-total">
+                    <strong>{products.length.toLocaleString('en-IN')}</strong>
+                    <span>Total listings</span>
+                  </div>
+
+                  <div className="admin-inventory-row">
+                    <span><i className="inventory-dot inventory-dot-live" /> Live listings</span>
+                    <strong>{activeCount}</strong>
+                  </div>
+                  <div className="admin-inventory-row">
+                    <span><i className="inventory-dot inventory-dot-stock" /> Out of stock</span>
+                    <strong>{outOfStockCount}</strong>
+                  </div>
+                  <div className="admin-inventory-row">
+                    <span><i className="inventory-dot inventory-dot-review" /> Awaiting review</span>
+                    <strong>{pendingListings.length}</strong>
+                  </div>
+                  <div className="admin-inventory-row">
+                    <span><i className="inventory-dot inventory-dot-draft" /> Drafts</span>
+                    <strong>{draftCount}</strong>
+                  </div>
+
+                  <div className="admin-inventory-value">
+                    <span>Listed stock value</span>
+                    <strong>{rupees.format(inventoryValue)}</strong>
+                    <small>Active listing price × available stock</small>
+                  </div>
+                </section>
+              </div>
+
+              <section className="admin-analytics-panel admin-recent-orders">
+                <div className="admin-panel-heading">
+                  <div>
+                    <h3>Recent orders</h3>
+                    <p>Latest store order items</p>
+                  </div>
+                  <button type="button" className="admin-text-action" onClick={() => setActiveSection('orders')}>
+                    View all <ArrowRight size={15} aria-hidden="true" />
+                  </button>
+                </div>
+
+                {recentOrders.length ? (
+                  <div className="admin-recent-order-list">
+                    {recentOrders.map((order) => (
+                      <article className="admin-recent-order" key={order.id}>
+                        <div className="admin-recent-order-main">
+                          <strong>{order.productTitle}</strong>
+                          <span>
+                            {order.customerName} · {new Intl.DateTimeFormat('en-IN', { day: 'numeric', month: 'short' }).format(new Date(order.createdAt))}
+                          </span>
+                        </div>
+                        <div className="admin-recent-order-side">
+                          <strong>{rupees.format(order.totalAmount / 100)}</strong>
+                          <span className={`status-pill status-${order.status}`}>{order.status.replaceAll('_', ' ')}</span>
+                        </div>
+                      </article>
+                    ))}
+                  </div>
+                ) : (
+                  <p className="admin-analytics-empty">Your latest orders will appear here when customers check out.</p>
+                )}
+              </section>
+            </section>
 
             <SiteNotifications
               notifications={notifications}

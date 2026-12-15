@@ -2,6 +2,9 @@
   "name": "my-project",
   "version": "0.1.0",
   "private": true,
+  "engines": {
+    "node": ">=20.9.0"
+  },
   "packageManager": "pnpm@12.3.4",
   "scripts": {
     "dev": "next dev",
@@ -13,7 +16,8 @@
     "db:migrate:shopping-lists": "node scripts/migrate-shopping-lists.mjs",
     "db:migrate:product-specifications": "node scripts/migrate-product-specifications.mjs",
     "db:migrate:product-videos": "node scripts/migrate-product-videos.mjs",
-    "db:migrate:product-trust-and-questions": "node scripts/migrate-product-trust-and-questions.mjs"
+    "db:migrate:product-trust-and-questions": "node scripts/migrate-product-trust-and-questions.mjs",
+    "db:migrate:whatsapp-clicks": "node scripts/migrate-whatsapp-clicks.mjs"
   },
   "dependencies": {
     "@ai-sdk/google": "^4.0.126",

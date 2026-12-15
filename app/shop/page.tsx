@@ -7,6 +7,9 @@ import { SiteFooter } from '@/components/site-footer'
 import { getDatabaseConfigurationError } from '@/lib/db/config'
 import { getActiveProducts } from '@/lib/products'
 import type { ProductView } from '@/lib/products'
+
+export const dynamic = 'force-dynamic'
+
 export const metadata: Metadata = {
   title: 'Shop Pre-Owned Gadgets in Bengaluru | RE:GEARBAY',
   description:

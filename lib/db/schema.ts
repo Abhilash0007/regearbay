@@ -301,3 +301,13 @@ export const cameraRentalBookings = pgTable('camera_rental_bookings', {
   index('camera_rental_bookings_user_created_idx').on(table.userId, table.createdAt),
   index('camera_rental_bookings_status_idx').on(table.status),
 ])
+
+
+export const productWhatsappClickEvents = pgTable('product_whatsapp_click_events', {
+  id: text('id').primaryKey(),
+  productId: text('product_id').notNull().references(() => products.id, { onDelete: 'cascade' }),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+}, (table) => [
+  index('product_whatsapp_click_events_created_idx').on(table.createdAt),
+  index('product_whatsapp_click_events_product_created_idx').on(table.productId, table.createdAt),
+])

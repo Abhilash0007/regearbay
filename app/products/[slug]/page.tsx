@@ -19,6 +19,7 @@ import { getProductVideoForProduct } from '@/lib/videos'
 import { getProductQuestions } from '@/lib/product-questions'
 import { getWhatsAppPhoneNumber } from '@/lib/phone'
 import { DetailStickyActions } from '@/components/detail-sticky-actions'
+import { ProductWhatsAppLink } from '@/components/product-whatsapp-link'
 const rupees = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 })
 const specificationLabels: Record<string, string[]> = {
   Smartphones: ['Processor', 'RAM', 'Storage', 'Display', 'Camera', 'Battery'],
@@ -199,15 +200,14 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
         </div>
 
         {whatsappUrl ? (
-          <a
+          <ProductWhatsAppLink
             className="button button-whatsapp detail-whatsapp"
             href={whatsappUrl}
-            target="_blank"
-            rel="noopener noreferrer"
+            productId={product.id}
           >
             <MessageCircle size={17} />
             <span>WhatsApp Seller</span>
-          </a>
+          </ProductWhatsAppLink>
         ) : (
           <p className="form-error">WhatsApp contact is not configured yet.</p>
         )}
@@ -220,16 +220,15 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
         </p>
         {whatsappUrl && (
           <div className="detail-purchase-actions detail-whatsapp-only">
-            <a
+            <ProductWhatsAppLink
               className="button button-whatsapp detail-whatsapp"
               href={whatsappUrl}
-              target="_blank"
-              rel="noopener noreferrer"
+              productId={product.id}
             >
               <MessageCircle size={17} />
               WhatsApp Seller
               <ArrowRight size={16} />
-            </a>
+            </ProductWhatsAppLink>
           </div>
         )}
       </>
