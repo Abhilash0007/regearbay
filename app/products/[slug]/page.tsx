@@ -20,6 +20,7 @@ import { getProductQuestions } from '@/lib/product-questions'
 import { getWhatsAppPhoneNumber } from '@/lib/phone'
 import { DetailStickyActions } from '@/components/detail-sticky-actions'
 import { ProductWhatsAppLink } from '@/components/product-whatsapp-link'
+import { RecentlyViewedTracker } from '@/components/recently-viewed-tracker'
 const rupees = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 })
 const specificationLabels: Record<string, string[]> = {
   Smartphones: ['Processor', 'RAM', 'Storage', 'Display', 'Camera', 'Battery'],
@@ -116,8 +117,8 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
   ]
 
   return (
-    <main className="detail-page">
-      <SiteHeader isAdminUser={isAdminEmail(session?.user.email)} />
+<main className="detail-page">
+      <RecentlyViewedTracker productId={product.id} />      <SiteHeader isAdminUser={isAdminEmail(session?.user.email)} />
       <div className="detail-shell">
         <Link href="/#catalog" className="detail-back"><ArrowLeft size={16} /> Back to the gear edit</Link>
         <div className="detail-layout">

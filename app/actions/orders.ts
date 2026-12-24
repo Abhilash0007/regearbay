@@ -1,11 +1,12 @@
 'use server'
 
+import { randomUUID } from 'node:crypto'
 import { and, eq, inArray } from 'drizzle-orm'
 import { revalidatePath } from 'next/cache'
 import { z } from 'zod'
 import { getCurrentSession } from '@/lib/access'
 import { db } from '@/lib/db'
-import { orders, products } from '@/lib/db/schema'
+import { notifications, orders, products } from '@/lib/db/schema'
 import { lookupIndiaPincode } from '@/lib/pincode'
 import { requestRazorpayRefund } from '@/lib/razorpay'
 import { sellerConfiguredShippingProvider } from '@/lib/shipping'
@@ -73,12 +74,27 @@ export async function acceptSellerOrder(orderId: string): Promise<{ ok: true } |
 
   let updatedId: string | undefined
   try {
-    const [updated] = await db.update(orders).set({ status: 'preparing', updatedAt: new Date() }).where(and(
-      eq(orders.id, parsedId.data),
-      eq(orders.sellerId, session.user.id),
-      eq(orders.status, 'seller_confirmation'),
-    )).returning({ id: orders.id })
-    updatedId = updated?.id
+    await db.transaction(async (tx) => {
+      const [updated] = await tx.update(orders)
+        .set({ status: 'preparing', updatedAt: new Date() })
+        .where(and(
+          eq(orders.id, parsedId.data),
+          eq(orders.sellerId, session.user.id),
+          eq(orders.status, 'seller_confirmation'),
+        ))
+        .returning({ id: orders.id, buyerId: orders.buyerId, productTitle: orders.productTitle })
+      if (!updated) return
+
+      updatedId = updated.id
+      await tx.insert(notifications).values({
+        id: randomUUID(),
+        userId: updated.buyerId,
+        listingId: updated.id,
+        kind: 'order_update',
+        title: 'Your order was accepted',
+        message: `The seller accepted your order for ${updated.productTitle} and is preparing it.`,
+      })
+    })
   } catch (error) {
     console.error('[orders] Seller could not accept the order.', error instanceof Error ? { message: error.message } : { type: 'unknown' })
     return { ok: false, message: 'The order could not be accepted. Please try again.' }
@@ -225,6 +241,32 @@ export async function updateSellerShipment(input: unknown): Promise<{ ok: true }
         trackingUrl: parsed.data.trackingUrl ?? order.trackingUrl,
         updatedAt: new Date(),
       }).where(eq(orders.id, order.id))
+
+      if (order.status !== parsed.data.status) {
+        const statusMessages = {
+          shipped: {
+            title: 'Your order has shipped',
+            message: `The seller shipped your order for ${order.productTitle}.`,
+          },
+          out_for_delivery: {
+            title: 'Your order is out for delivery',
+            message: `Your order for ${order.productTitle} is out for delivery.`,
+          },
+          delivered: {
+            title: 'Your order was delivered',
+            message: `Your order for ${order.productTitle} has been marked as delivered.`,
+          },
+        } as const
+        const update = statusMessages[parsed.data.status]
+        await tx.insert(notifications).values({
+          id: randomUUID(),
+          userId: order.buyerId,
+          listingId: order.id,
+          kind: 'order_update',
+          title: update.title,
+          message: update.message,
+        })
+      }
     })
   } catch (error) {
     const message = error instanceof Error ? error.message : ''

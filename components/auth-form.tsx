@@ -6,6 +6,17 @@ import { FormEvent, useState } from 'react'
 import { ArrowLeft, ArrowRight, LoaderCircle, LockKeyhole, Mail, UserRound } from 'lucide-react'
 import { authClient } from '@/lib/auth-client'
 import { PasswordField } from '@/components/password-field'
+import { PASSWORD_POLICY_MESSAGE } from '@/lib/password-policy'
+
+function getAuthErrorMessage(code: string | undefined, isSignUp: boolean) {
+  if (code === 'PASSWORD_POLICY') return PASSWORD_POLICY_MESSAGE
+  if (code === 'INVALID_EMAIL_OR_PASSWORD') return 'The email address or password is incorrect.'
+  if (code === 'USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL') return 'An account already uses this email address. Sign in or use a different email.'
+  return isSignUp
+    ? 'We couldn’t create your account with those details. Please try again.'
+    : 'We couldn’t sign you in. Please try again.'
+}
+
 function GoogleIcon() {
   return (
     <svg viewBox="0 0 48 48" width="19" height="19" aria-hidden="true">
@@ -41,7 +52,7 @@ export function AuthForm({ mode, nextPath }: { mode: 'sign-in' | 'sign-up'; next
           })
 
       if (result.error) {
-        setErrorMessage(isSignUp ? 'We couldn’t create your account with those details. Please try again.' : 'Those sign-in details didn’t work. Check them and try again.')
+        setErrorMessage(getAuthErrorMessage(result.error.code, isSignUp))
         return
       }
 
@@ -76,7 +87,24 @@ export function AuthForm({ mode, nextPath }: { mode: 'sign-in' | 'sign-up'; next
         <p className="section-kicker">{isSignUp ? 'JOIN THE GOOD GEAR CYCLE' : 'WELCOME BACK'}</p>
         <h1 id="auth-title">{isSignUp ? 'Create your account.' : 'Good to see you.'}</h1>
         <p className="auth-intro">{isSignUp ? 'Create an account to list your gadgets and manage your marketplace activity.' : 'Sign in to manage your listings and keep up with your marketplace activity.'}</p>
-        <form className="auth-form" onSubmit={handleSubmit}>
+        <form
+          className="auth-form"
+          onSubmit={handleSubmit}
+          onInvalid={(event) => {
+            const target = event.target
+            if (!(target instanceof HTMLInputElement)) return
+
+            if (target.name === 'password' && isSignUp) {
+              setErrorMessage(PASSWORD_POLICY_MESSAGE)
+            } else if (target.name === 'email') {
+              setErrorMessage('Enter a valid email address.')
+            } else if (target.name === 'name') {
+              setErrorMessage('Enter your name using at least 2 characters.')
+            } else {
+              setErrorMessage('Enter your password to continue.')
+            }
+          }}
+        >
           {isSignUp && <label className="form-label">Your name<span className="input-wrap"><UserRound size={17} /><input name="name" autoComplete="name" required minLength={2} maxLength={80} placeholder="e.g. Asha Rao" /></span></label>}
           <label className="form-label">Email address<span className="input-wrap"><Mail size={17} /><input name="email" type="email" autoComplete="email" required maxLength={254} placeholder="you@example.com" /></span></label>
           <PasswordField

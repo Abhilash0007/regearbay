@@ -8,6 +8,7 @@ export const user = pgTable('user', {
   email: text('email').notNull().unique(),
   emailVerified: boolean('emailVerified').notNull().default(false),
   image: text('image'),
+  phone: text('phone'),
   isSellerVerified: boolean('is_seller_verified').notNull().default(false),
   createdAt: timestamp('createdAt').notNull().defaultNow(),
   updatedAt: timestamp('updatedAt').notNull().defaultNow(),
@@ -257,10 +258,11 @@ export const wishlistItems = pgTable('wishlist_items', {
 export const notifications = pgTable('notifications', {
   id: text('id').primaryKey(),
   userId: text('user_id').notNull(),
-  listingId: text('listing_id').notNull(),
+  listingId: text('listing_id'),
   kind: text('kind').notNull(),
   title: text('title').notNull(),
   message: text('message').notNull(),
+  imageUrl: text('image_url'),
   isRead: boolean('is_read').notNull().default(false),
   createdAt: timestamp('created_at').notNull().defaultNow(),
 })

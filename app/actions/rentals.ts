@@ -88,10 +88,45 @@ export async function updateCameraRentalBookingStatus(input: unknown): Promise<R
 
   try {
     const currentStatuses = parsed.data.status === 'completed' ? ['approved'] : ['pending']
-    const [updated] = await db.update(cameraRentalBookings)
-      .set({ status: parsed.data.status, updatedAt: new Date() })
-      .where(and(eq(cameraRentalBookings.id, parsed.data.id), inArray(cameraRentalBookings.status, currentStatuses)))
-      .returning({ id: cameraRentalBookings.id })
+    const updated = await db.transaction(async (tx) => {
+      const [booking] = await tx.update(cameraRentalBookings)
+        .set({ status: parsed.data.status, updatedAt: new Date() })
+        .where(and(eq(cameraRentalBookings.id, parsed.data.id), inArray(cameraRentalBookings.status, currentStatuses)))
+        .returning({
+          id: cameraRentalBookings.id,
+          userId: cameraRentalBookings.userId,
+          rentalId: cameraRentalBookings.rentalId,
+        })
+      if (!booking) return null
+
+      const [rental] = await tx.select({ title: cameraRentals.title })
+        .from(cameraRentals)
+        .where(eq(cameraRentals.id, booking.rentalId))
+        .limit(1)
+      const statusCopy = {
+        approved: {
+          title: 'Camera rental approved',
+          message: `Your booking for ${rental?.title ?? 'the camera rental'} has been approved.`,
+        },
+        declined: {
+          title: 'Camera rental request declined',
+          message: `Your booking for ${rental?.title ?? 'the camera rental'} could not be approved. Please contact the store if you need help.`,
+        },
+        completed: {
+          title: 'Camera rental completed',
+          message: `Your booking for ${rental?.title ?? 'the camera rental'} has been marked complete.`,
+        },
+      }[parsed.data.status]
+      await tx.insert(notifications).values({
+        id: randomUUID(),
+        userId: booking.userId,
+        listingId: booking.id,
+        kind: 'camera_rental_update',
+        title: statusCopy.title,
+        message: statusCopy.message,
+      })
+      return booking
+    })
     if (!updated) return { ok: false, message: 'This booking has already been resolved or could not be found.' }
     revalidatePath('/admin/rentals')
     revalidatePath('/my-rentals')

@@ -7,7 +7,7 @@ type MediaOperation = 'upload' | 'delete'
 type MediaKind = 'images' | 'videos'
 
 const imagePathPattern =
-  /^(?:listings\/[A-Za-z0-9][A-Za-z0-9._-]{0,180}|(?:seller-submissions|trade-in-submissions)\/[A-Za-z0-9_-]+\/[A-Za-z0-9][A-Za-z0-9._-]{0,180})$/
+  /^(?:listings\/[A-Za-z0-9][A-Za-z0-9._-]{0,180}|notifications\/[A-Za-z0-9][A-Za-z0-9._-]{0,180}|(?:seller-submissions|trade-in-submissions)\/[A-Za-z0-9_-]+\/[A-Za-z0-9][A-Za-z0-9._-]{0,180})$/
 const videoPathPattern = /^product-videos\/[A-Za-z0-9][A-Za-z0-9._-]{0,180}$/
 
 function getSecret() {

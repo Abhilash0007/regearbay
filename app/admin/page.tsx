@@ -11,6 +11,7 @@ import { getAdminProductVideos } from '@/lib/videos'
 import { getSellerOrders } from '@/lib/orders'
 import { getNotificationsForUser } from '@/lib/notifications'
 import { getWhatsAppConnectionStatus } from '@/lib/whatsapp'
+import { getAdminCustomerPage } from '@/lib/admin-customers'
 
 export default async function AdminPage() {
   if (getDatabaseConfigurationError()) return <DatabaseUnavailable />
@@ -21,7 +22,7 @@ export default async function AdminPage() {
 
   const sevenDaysAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000)
 
-  const [products, orders, notifications, whatsappStatus, videos, whatsappTotal, whatsappLast7Days] = await Promise.all([
+  const [products, orders, notifications, whatsappStatus, videos, whatsappTotal, whatsappLast7Days, customerPage] = await Promise.all([
     getAdminProducts(),
     getSellerOrders(session.user.id),
     getNotificationsForUser(session.user.id),
@@ -29,6 +30,7 @@ export default async function AdminPage() {
     getAdminProductVideos(),
     db.select({ total: count() }).from(productWhatsappClickEvents),
     db.select({ total: count() }).from(productWhatsappClickEvents).where(gte(productWhatsappClickEvents.createdAt, sevenDaysAgo)),
+    getAdminCustomerPage(0),
   ])
-  return <AdminDashboard products={products} orders={orders} notifications={notifications} videos={videos} defaultWhatsAppNumber={process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? ''} whatsappStatus={whatsappStatus} whatsappClickTotal={whatsappTotal[0]?.total ?? 0} whatsappClickLast7Days={whatsappLast7Days[0]?.total ?? 0} />
+  return <AdminDashboard products={products} orders={orders} notifications={notifications} videos={videos} customers={customerPage.customers} customersHasMore={customerPage.hasMore} defaultWhatsAppNumber={process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? ''} whatsappStatus={whatsappStatus} whatsappClickTotal={whatsappTotal[0]?.total ?? 0} whatsappClickLast7Days={whatsappLast7Days[0]?.total ?? 0} />
 }

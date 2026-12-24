@@ -9,8 +9,13 @@ import { ArrowRight, Check, CirclePlus, ImagePlus, LoaderCircle, MapPin, Message
   ShoppingCart,
   Play,
   Camera,
+  Bell,
+  Users,
 } from 'lucide-react'
 import Link from 'next/link'
+import { AdminCustomerDirectory } from '@/components/admin-customer-directory'
+import { AdminNotificationComposer } from '@/components/admin-notification-composer'
+import type { AdminCustomerView } from '@/lib/admin-customers'
 import { deleteListing, reviewSellerListing, saveListing, setSellerVerification } from '@/app/actions/listings'
 import type { ProductView } from '@/lib/products'
 import { SiteNotifications } from '@/components/site-notifications'
@@ -33,7 +38,7 @@ const rupees = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'IN
 
 type EditorListing = ProductView | null
 
-export function AdminDashboard({ products, orders, notifications, videos, defaultWhatsAppNumber, whatsappStatus, whatsappClickTotal, whatsappClickLast7Days }: { products: ProductView[]; orders: (typeof orderTable.$inferSelect)[]; notifications: NotificationView[]; videos: AdminProductVideoView[]; defaultWhatsAppNumber: string; whatsappStatus: WhatsAppConnectionStatus; whatsappClickTotal: number; whatsappClickLast7Days: number }) {
+export function AdminDashboard({ products, orders, notifications, videos, customers, customersHasMore, defaultWhatsAppNumber, whatsappStatus, whatsappClickTotal, whatsappClickLast7Days }: { products: ProductView[]; orders: (typeof orderTable.$inferSelect)[]; notifications: NotificationView[]; videos: AdminProductVideoView[]; customers: AdminCustomerView[]; customersHasMore: boolean; defaultWhatsAppNumber: string; whatsappStatus: WhatsAppConnectionStatus; whatsappClickTotal: number; whatsappClickLast7Days: number }) {
   const router = useRouter()
   const [editing, setEditing] = useState<EditorListing>(null)
   const [editorInitialStatus, setEditorInitialStatus] = useState('active')
@@ -50,6 +55,8 @@ export function AdminDashboard({ products, orders, notifications, videos, defaul
   | 'orders'
   | 'videos'
   | 'whatsapp'
+  | 'customers'
+  | 'notifications'
 
 const [activeSection, setActiveSection] =
   useState<AdminSection>('overview')
@@ -219,6 +226,24 @@ return (
         >
           <MessageCircle className="admin-nav-icon" size={17} strokeWidth={1.8} aria-hidden="true" />
           WhatsApp settings
+        </button>
+
+        <button
+          type="button"
+          className={`customer-account-nav-link ${activeSection === 'customers' ? 'is-active' : ''}`}
+          onClick={() => setActiveSection('customers')}
+        >
+          <Users className="admin-nav-icon" size={17} strokeWidth={1.8} aria-hidden="true" />
+          Customers
+        </button>
+
+        <button
+          type="button"
+          className={`customer-account-nav-link ${activeSection === 'notifications' ? 'is-active' : ''}`}
+          onClick={() => setActiveSection('notifications')}
+        >
+          <Bell className="admin-nav-icon" size={17} strokeWidth={1.8} aria-hidden="true" />
+          Send notifications
         </button>
 
         <Link className="customer-account-nav-link" href="/admin/rentals">
@@ -809,6 +834,36 @@ return (
             <WhatsAppConnectionPanel status={whatsappStatus} />
           </>
         )}
+
+        {activeSection === 'customers' && (
+          <>
+            <div className="admin-heading">
+              <div>
+                <p className="section-kicker">CUSTOMER ACCOUNTS</p>
+                <h1 id="admin-title">
+                  Your <em>customers.</em>
+                </h1>
+                <p>View customer contact details and whether they currently have an active session.</p>
+              </div>
+            </div>
+            <AdminCustomerDirectory initialCustomers={customers} initialHasMore={customersHasMore} />
+          </>
+        )}
+
+        {activeSection === 'notifications' && (
+          <>
+            <div className="admin-heading">
+              <div>
+                <p className="section-kicker">CUSTOMER COMMUNICATION</p>
+                <h1 id="admin-title">
+                  Send a <em>notification.</em>
+                </h1>
+                <p>Send an in-app update to every customer account.</p>
+              </div>
+            </div>
+            <AdminNotificationComposer />
+          </>
+        )}
       </section>
     </div>
 
@@ -937,6 +992,12 @@ function ListingEditor({
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     setError('')
+
+    if (!existingImages.length && !files.length) {
+      setError('Add at least one product photo before saving this listing.')
+      return
+    }
+
     setIsPending(true)
 
     const formData = new FormData(event.currentTarget)

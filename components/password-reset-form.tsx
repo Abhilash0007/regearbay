@@ -5,6 +5,7 @@ import { useState, type FormEvent } from 'react'
 import { ArrowLeft, ArrowRight, CheckCircle2, LoaderCircle, LockKeyhole, Mail } from 'lucide-react'
 import { authClient } from '@/lib/auth-client'
 import { PasswordField } from '@/components/password-field'
+import { PASSWORD_POLICY_MESSAGE } from '@/lib/password-policy'
 
 type PasswordResetFormProps =
   | { mode: 'request'; nextPath: string }
@@ -67,7 +68,9 @@ export function PasswordResetForm(props: PasswordResetFormProps) {
     try {
       const result = await authClient.resetPassword({ newPassword: password, token: props.token })
       if (result.error) {
-        setErrorMessage('This reset link is invalid or expired. Request a new one to continue.')
+        setErrorMessage(result.error.code === 'PASSWORD_POLICY'
+          ? PASSWORD_POLICY_MESSAGE
+          : 'This reset link is invalid or expired. Request a new one to continue.')
         return
       }
       setIsReset(true)
@@ -98,7 +101,16 @@ export function PasswordResetForm(props: PasswordResetFormProps) {
         </p>
 
         {isRequest && (
-          <form className="auth-form" onSubmit={handleRequest}>
+          <form
+            className="auth-form"
+            onSubmit={handleRequest}
+            onInvalid={(event) => {
+              const target = event.target
+              if (target instanceof HTMLInputElement && target.name === 'email') {
+                setErrorMessage('Enter a valid email address.')
+              }
+            }}
+          >
             <label className="form-label" htmlFor="reset-email">Email address<span className="input-wrap"><Mail size={17} aria-hidden="true" /><input id="reset-email" name="email" type="email" autoComplete="email" autoCapitalize="none" spellCheck={false} required maxLength={254} placeholder="you@example.com" /></span></label>
             {errorMessage && <p role="alert" className="form-error">{errorMessage}</p>}
             {statusMessage && <p role="status" className="form-success">{statusMessage}</p>}
@@ -126,7 +138,18 @@ export function PasswordResetForm(props: PasswordResetFormProps) {
         )}
 
         {!isRequest && !isReset && !resetIsUnavailable && (
-          <form className="auth-form" onSubmit={handleReset}>
+          <form
+            className="auth-form"
+            onSubmit={handleReset}
+            onInvalid={(event) => {
+              const target = event.target
+              if (!(target instanceof HTMLInputElement)) return
+
+              setErrorMessage(target.name === 'password' || target.name === 'confirmation'
+                ? PASSWORD_POLICY_MESSAGE
+                : 'Complete this field before continuing.')
+            }}
+          >
             <PasswordField id="new-password" name="password" label="New password" autoComplete="new-password" placeholder="Create a strong password" strongPassword showPolicyHint />
             <PasswordField id="confirm-password" name="confirmation" label="Confirm new password" autoComplete="new-password" placeholder="Enter it again" strongPassword />
             {errorMessage && <p role="alert" className="form-error">{errorMessage}</p>}

@@ -56,7 +56,7 @@ export async function POST(request: NextRequest) {
     const admin = isAdminEmail(session.user.email)
     const isSellerFolder = /^seller-submissions\/[A-Za-z0-9_-]+$/.test(folder)
     const permittedFolder =
-      (admin && (folder === 'listings' || isSellerFolder)) ||
+      (admin && (folder === 'listings' || folder === 'notifications' || isSellerFolder)) ||
       (!admin && folder === `seller-submissions/${session.user.id}`) ||
       (!admin && folder === `trade-in-submissions/${session.user.id}`)
 

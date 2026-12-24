@@ -7,6 +7,7 @@ export type NotificationView = {
   kind: string
   title: string
   message: string
+  imageUrl: string | null
   isRead: boolean
   createdAt: Date
 }
@@ -18,6 +19,7 @@ export async function getNotificationsForUser(userId: string): Promise<Notificat
       kind: notifications.kind,
       title: notifications.title,
       message: notifications.message,
+      imageUrl: notifications.imageUrl,
       isRead: notifications.isRead,
       createdAt: notifications.createdAt,
     })

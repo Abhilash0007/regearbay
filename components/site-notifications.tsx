@@ -65,6 +65,7 @@ export function SiteNotifications({
             <article className={`notification-item${item.isRead ? '' : ' notification-unread'}`} key={item.id}>
               <span className="notification-icon"><Bell aria-hidden="true" /></span>
               <div className="notification-copy">
+                {item.imageUrl && <img className="notification-image" src={item.imageUrl} alt="" />}
                 <div className="notification-title-row">
                   <h3>{item.title}</h3>
                   <time dateTime={new Date(item.createdAt).toISOString()}>{formatNotificationDate(item.createdAt)}</time>

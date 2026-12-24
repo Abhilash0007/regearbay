@@ -138,13 +138,13 @@ export function SellListingForm({ sellerId }: { sellerId: string }) {
     event.preventDefault()
     setError('')
 
-    if (!pincode || verifiedPincode !== pincode) {
-      setPincodeError('Verify a Bengaluru PIN code before submitting your listing.')
+    if (!files.length) {
+      setError('Add at least one clear photo of your gadget.')
       return
     }
 
-    if (!files.length) {
-      setError('Add at least one clear photo of your gadget.')
+    if (!pincode || verifiedPincode !== pincode) {
+      setPincodeError('Verify a Bengaluru PIN code before submitting your listing.')
       return
     }
 

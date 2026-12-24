@@ -48,6 +48,8 @@ export const auth = betterAuth({
         .replaceAll('>', '&gt;')
         .replaceAll("'", '&#39;')
 
+      let providerFailure: { name: string; message: string; statusCode?: number } | null = null
+
       try {
         const resend = new Resend(apiKey)
         const { error } = await resend.emails.send({
@@ -58,11 +60,20 @@ export const auth = betterAuth({
           html: `<p>We received a request to reset your regearbay password.</p><p><a href="${safeUrl}">Choose a new password</a></p><p>If you didn’t request this, you can safely ignore this email.</p>`,
         })
 
-        if (error) throw new Error(error.message)
+        if (error) {
+          providerFailure = {
+            name: error.name,
+            message: error.message,
+            ...(typeof error.statusCode === 'number' ? { statusCode: error.statusCode } : {}),
+          }
+          throw new Error(error.message)
+        }
       } catch (error) {
         console.error(
           '[auth] Password reset email could not be sent.',
-          error instanceof Error ? { message: error.message } : { type: 'unknown' },
+          providerFailure ?? (error instanceof Error
+            ? { name: error.name, message: error.message }
+            : { type: 'unknown' }),
         )
         throw new Error('Password reset email could not be sent.')
       }
@@ -76,8 +87,9 @@ export const auth = betterAuth({
   },
   socialProviders: {
     google: {
-      clientId: process.env.GOOGLE_CLIENT_ID!,
-      clientSecret: process.env.GOOGLE_CLIENT_SECRET!,
+       clientId: process.env.GOOGLE_CLIENT_ID!,
+  clientSecret: process.env.GOOGLE_CLIENT_SECRET!,
+  prompt: 'select_account',
     },
   },
   hooks: {

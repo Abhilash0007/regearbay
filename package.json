@@ -17,7 +17,8 @@
     "db:migrate:product-specifications": "node scripts/migrate-product-specifications.mjs",
     "db:migrate:product-videos": "node scripts/migrate-product-videos.mjs",
     "db:migrate:product-trust-and-questions": "node scripts/migrate-product-trust-and-questions.mjs",
-    "db:migrate:whatsapp-clicks": "node scripts/migrate-whatsapp-clicks.mjs"
+    "db:migrate:whatsapp-clicks": "node scripts/migrate-whatsapp-clicks.mjs",
+    "db:migrate:customer-notifications": "node scripts/migrate-customer-notifications.mjs"
   },
   "dependencies": {
     "@ai-sdk/google": "^4.0.126",

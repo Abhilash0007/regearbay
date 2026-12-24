@@ -17,6 +17,10 @@ import { SiteFooter } from '@/components/site-footer'
 import { getCurrentSession, isAdminEmail } from '@/lib/access'
 import { getDatabaseConfigurationError } from '@/lib/db/config'
 import { DatabaseUnavailable } from '@/components/database-unavailable'
+import { CustomerProfileForm } from '@/components/customer-profile-form'
+import { db } from '@/lib/db'
+import { user } from '@/lib/db/schema'
+import { eq } from 'drizzle-orm'
 
 export const metadata: Metadata = {
   title: 'My Account',
@@ -77,6 +81,12 @@ export default async function MyAccountPage() {
     redirect('/admin')
   }
 
+  const [profile] = await db
+    .select({ phone: user.phone })
+    .from(user)
+    .where(eq(user.id, session.user.id))
+    .limit(1)
+
   return (
     <main className="customer-account-page">
       <SiteHeader />
@@ -105,6 +115,8 @@ export default async function MyAccountPage() {
             <ArrowRight size={16} aria-hidden="true" />
           </Link>
         </header>
+
+        <CustomerProfileForm initialPhone={profile?.phone ?? null} />
 
         <section
           className="customer-account-grid"

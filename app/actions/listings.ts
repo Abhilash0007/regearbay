@@ -1,7 +1,7 @@
 
 'use server'
 
-import { and, eq } from 'drizzle-orm'
+import { and, eq, sql } from 'drizzle-orm'
 import { randomUUID } from 'node:crypto'
 import { revalidatePath } from 'next/cache'
 import { z } from 'zod'
@@ -15,6 +15,40 @@ import { listingSchema, sellerListingSchema, sellerWhatsappSchema } from '@/lib/
 import { sendAdminWhatsAppNotification } from '@/lib/whatsapp'
 
 export type ListingActionResult = { ok: true } | { ok: false; message: string }
+
+async function notifyCustomersAboutNewListing(listingId: string, title: string, imageUrl: string | null) {
+  const adminEmail = process.env.ADMIN_EMAIL?.trim().toLowerCase()
+  if (!adminEmail) return
+
+  try {
+    const customers = await db
+      .select({ id: user.id })
+      .from(user)
+      .where(sql`lower(${user.email}) <> ${adminEmail}`)
+    if (!customers.length) return
+
+    const updates = customers.map(({ id: userId }) => ({
+      id: randomUUID(),
+      userId,
+      listingId,
+      kind: 'new_listing',
+      title: 'New gear is live',
+      message: `“${title}” is now available in the marketplace.`,
+      imageUrl,
+    }))
+
+    await db.transaction(async (tx) => {
+      for (let offset = 0; offset < updates.length; offset += 500) {
+        await tx.insert(notifications).values(updates.slice(offset, offset + 500))
+      }
+    })
+  } catch (error) {
+    console.error(
+      '[listings] Customers could not be notified about a new listing.',
+      error instanceof Error ? { message: error.message } : { type: 'unknown' },
+    )
+  }
+}
 
 function getDatabaseConfigurationFailure(): ListingActionResult | null {
   const message = getDatabaseConfigurationError()
@@ -170,6 +204,7 @@ export async function saveListing(input: unknown): Promise<ListingActionResult> 
 
   const whatsappNumber = listing.whatsappNumber.replace(/\D/g, '') || null
   const now = new Date()
+  let newlyPublishedListing: { id: string; title: string; imageUrl: string | null } | null = null
 
   try {
     if (listing.id) {
@@ -243,6 +278,22 @@ export async function saveListing(input: unknown): Promise<ListingActionResult> 
         }
       })
 
+      if (existing.status !== 'active' && listing.status === 'active') {
+        newlyPublishedListing = {
+          id: existing.id,
+          title: listing.title,
+          imageUrl: listing.images[0] ?? null,
+        }
+      }
+
+      if (newlyPublishedListing) {
+        await notifyCustomersAboutNewListing(
+          newlyPublishedListing.id,
+          newlyPublishedListing.title,
+          newlyPublishedListing.imageUrl,
+        )
+      }
+
       if (removedBlobUrls.length) await deleteMediaFiles(removedBlobUrls)
     } else {
       const slugBase = listing.title
@@ -252,8 +303,9 @@ export async function saveListing(input: unknown): Promise<ListingActionResult> 
         .replace(/[^a-z0-9]+/g, '-')
         .replace(/^-|-$/g, '')
 
+      const newListingId = randomUUID()
       await db.insert(products).values({
-        id: randomUUID(),
+        id: newListingId,
         slug: `${slugBase}-${randomUUID().slice(0, 6)}`,
         title: listing.title,
         brand: listing.brand,
@@ -278,6 +330,19 @@ export async function saveListing(input: unknown): Promise<ListingActionResult> 
         handlingDays: listing.handlingDays,
         userId: session.user.id,
       })
+
+      if (listing.status === 'active') {
+        newlyPublishedListing = {
+          id: newListingId,
+          title: listing.title,
+          imageUrl: listing.images[0] ?? null,
+        }
+        await notifyCustomersAboutNewListing(
+          newlyPublishedListing.id,
+          newlyPublishedListing.title,
+          newlyPublishedListing.imageUrl,
+        )
+      }
     }
 
     revalidatePath('/')

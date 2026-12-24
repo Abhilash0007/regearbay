@@ -113,7 +113,37 @@ export function Storefront({ products, isAdminUser }: { products: ProductView[];
   const [sort, setSort] = useState('featured')
   const [compareIds, setCompareIds] = useState<string[]>([])
   const [currentPage, setCurrentPage] = useState(1)
+  const [recentlyViewedIds, setRecentlyViewedIds] = useState<string[]>([])
+  useEffect(() => {
+  const loadRecentlyViewed = () => {
+    try {
+      const saved = localStorage.getItem('regear_recently_viewed')
+      const parsed: unknown = saved ? JSON.parse(saved) : []
 
+      setRecentlyViewedIds(
+        Array.isArray(parsed)
+          ? parsed.filter((id): id is string => typeof id === 'string')
+          : [],
+      )
+    } catch {
+      setRecentlyViewedIds([])
+    }
+  }
+
+  loadRecentlyViewed()
+
+  window.addEventListener('storage', loadRecentlyViewed)
+
+  return () => {
+    window.removeEventListener('storage', loadRecentlyViewed)
+  }
+}, [])
+useEffect(() => {
+  heroSlides.forEach((slide) => {
+    const image = new Image()
+    image.src = slide.image
+  })
+}, [])
   function toggleCompare(id: string) {
     setCompareIds((current) => {
       if (current.includes(id)) {
@@ -156,6 +186,21 @@ export function Storefront({ products, isAdminUser }: { products: ProductView[];
         .slice(0, 8),
     [products]
   )
+  const recentlyViewed = useMemo(
+  () =>
+    recentlyViewedIds
+      .map((id) => products.find((product) => product.id === id))
+      .filter(
+        (product): product is ProductView =>
+          Boolean(
+            product &&
+            product.status === 'active' &&
+            product.stockCount > 0,
+          ),
+      )
+      .slice(0, 12),
+  [products, recentlyViewedIds],
+)
 
   const bestDeals = useMemo(
     () =>
@@ -186,7 +231,7 @@ const heroSlides = [
     title: 'Find your next favourite gadget.',
     description:
       'Shop pre-owned smartphones, laptops, cameras and more. Better tech at better value on regearbay.',
-    image: 'https://t4.ftcdn.net/jpg/04/14/22/55/360_F_414225555_k4FE9n2fjaBen0QlOW1kSjaQBWfjfCjF.jpg',
+    image: '/categories/banner001.png',
     imageAlt: 'Smartphones, laptops and pre-owned gadgets',
     // button: 'Explore gadgets',
     href: '#catalog',
@@ -197,7 +242,7 @@ const heroSlides = [
     title: 'GoPro adventures. Without buying one.',
     description:
       'Rent a GoPro camera for your next trip, weekend getaway or creative project.',
-image: 'https://static.gopro.com/assets/blta2b8522e5372af40/blt4ade773b5e566703/650aeba68a15ce7322d992d1/04_CAMERAS-BACKGROUND-DESKTOP-v2.png',
+image: '/categories/banner002.png',
     imageAlt: 'GoPro action camera ready for an adventure',
     button: 'Explore GoPro rentals',
     href: '/rentals',
@@ -208,7 +253,7 @@ image: 'https://static.gopro.com/assets/blta2b8522e5372af40/blt4ade773b5e566703/
     title: 'More gaming. Smarter spending.',
     description:
       'Discover pre-owned gaming consoles, laptops and accessories from Bengaluru sellers.',
-image: 'https://www.rockstargames.com/VI/_next/static/media/Jason_and_Lucia_Robbery_ultrawide.0myxdwh7wkbwy.jpg',    imageAlt: 'Gaming console and gaming accessories',
+image: '/categories/banner003.png',    imageAlt: 'Gaming console and gaming accessories',
     button: 'Explore gaming gadgets',
     href: '#catalog',
     type: 'gaming',
@@ -232,75 +277,12 @@ const slide = heroSlides[activeHero]
       <SiteHeader isAdminUser={isAdminUser} />
 
     
-<section className="rg-home-carousel">
-  <div className="rg-home-carousel-image" key={`image-${activeHero}`}>
-    <img src={slide.image} alt={slide.imageAlt} />
-  </div>
-
-  <div className="rg-home-carousel-shade" />
-
-  <div className="rg-home-carousel-content" key={`content-${activeHero}`}>
-    <div className="rg-home-carousel-kicker">
-      <span className="rg-home-carousel-dot" />
-      {slide.tag}
+<section className="rg-banner-carousel-container">
+  <Link href={slide.href} className="rg-banner-carousel-link">
+<div className="rg-banner-carousel-image-box">
+        <img src={slide.image} alt={slide.imageAlt} className="rg-banner-carousel-img" />
     </div>
-
-    <h1>{slide.title}</h1>
-
-    <p className="rg-home-carousel-description">
-      {slide.description}
-    </p>
-
-    {/* {slide.type === 'marketplace' && (
-      <form
-        className="rg-home-carousel-search"
-        role="search"
-        onSubmit={handleHeroSearch}
-      > */}
-        {/* <Search aria-hidden="true" size={18} /> */}
-
-        {/* <label className="sr-only" htmlFor="hero-search-input">
-          Search gadgets
-        </label> */}
-
-        {/* <input
-          id="hero-search-input"
-          value={search}
-          onChange={(event) => setSearch(event.target.value)}
-          placeholder="Search iPhones, MacBooks, GoPros..."
-        /> */}
-
-        {/* <button type="submit">
-          Search <ArrowRight size={16} />
-        </button> */}
-      {/* </form>
-    )} */}
-
-    <div className="rg-home-carousel-actions">
-      <Link className="rg-home-carousel-primary" href={slide.href}>
-        {slide.button}
-        <ArrowRight size={16} />
-      </Link>
-
-      {slide.type === 'marketplace' && (
-        <Link className="rg-home-carousel-secondary" href="/sell">
-          Sell your gadget
-        </Link>
-      )}
-
-      {slide.type === 'gopro' && (
-        <Link className="rg-home-carousel-secondary" href="/#catalog">
-          Shop gadgets
-        </Link>
-      )}
-
-      {slide.type === 'gaming' && (
-        <Link className="rg-home-carousel-secondary" href="/sell">
-          Sell your gadget
-        </Link>
-      )}
-    </div>
-  </div>
+  </Link>
 
   <div className="rg-home-carousel-footer">
     <div className="rg-home-carousel-trust">
@@ -493,8 +475,16 @@ const slide = heroSlides[activeHero]
       </section> */}
 
       <div className="product-shelves">
-        <ProductShelf
-          title="Recently added"
+  <ProductShelf
+    title="Recently viewed"
+    subtitle="Pick up where you left off."
+    products={recentlyViewed}
+    compareIds={compareIds}
+    onCompare={toggleCompare}
+  />
+
+  <ProductShelf
+    title="Recently added"
           subtitle="Fresh listings added in the last two days."
           products={recentlyAdded}
           compareIds={compareIds}
