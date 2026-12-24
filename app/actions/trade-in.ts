@@ -292,7 +292,7 @@ export async function updateMyTradeInRequest(
     })
 
     if (!allowedPhotoUrls) {
-      return { ok: false, message: 'The existing device photos could not be verified. Please contact RE:GEAR.' }
+      return { ok: false, message: 'The existing device photos could not be verified. Please contact REGEARBAY.' }
     }
 
     const [updated] = await db

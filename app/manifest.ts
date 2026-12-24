@@ -4,7 +4,7 @@ import type { MetadataRoute } from 'next'
 export default function manifest(): MetadataRoute.Manifest {
   return {
     id: '/',
-    name: 'RE:GEAR - Better Tech. Better Value.',
+    name: 'REGEARBAY - Better Tech. Better Value.',
     short_name: 'ReGearbay',
     description:
       'Buy and sell pre-owned smartphones, cameras, gaming consoles and gadgets in Bengaluru.',

@@ -15,7 +15,7 @@ import { getDatabaseConfigurationError } from '@/lib/db/config'
 export const metadata: Metadata = {
   title: 'My trade-ins',
   description:
-    'Track your RE:GEAR sell and exchange requests, review offers and follow settlement progress.',
+    'Track your REGEARBAY sell and exchange requests, review offers and follow settlement progress.',
 }
 
 export default async function MyTradeInsPage() {

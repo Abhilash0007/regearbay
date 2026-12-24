@@ -25,7 +25,7 @@ import { eq } from 'drizzle-orm'
 export const metadata: Metadata = {
   title: 'My Account',
   description:
-    'Manage your RE:GEARBAY orders, listings, trade-ins and rentals.',
+    'Manage your REGEARBAYBAY orders, listings, trade-ins and rentals.',
 }
 
 const accountSections = [
@@ -96,7 +96,7 @@ export default async function MyAccountPage() {
 
         <header className="customer-account-heading">
           <div>
-            <p className="section-kicker">YOUR RE:GEARBAY ACCOUNT</p>
+            <p className="section-kicker">YOUR REGEARBAYBAY ACCOUNT</p>
             <h1>
               My <em>Account.</em>
             </h1>

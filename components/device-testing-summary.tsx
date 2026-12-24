@@ -163,7 +163,7 @@ deviceTestingGroups.forEach((group) => {
         <ShieldCheck size={17} />
         <p>
           Seller-reported results. These checks have not been independently
-          verified by RE:GEAR.
+          verified by REGEARBAY.
         </p>
       </div>
     </section>

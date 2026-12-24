@@ -416,7 +416,7 @@ export function MyTradeIns({ requests }: { requests: TradeInRows }) {
 
               {request.finalOffer !== null && (
                 <div className="my-trade-in-offer">
-                  <span>Final offer from RE:GEAR</span>
+                  <span>Final offer from REGEARBAY</span>
                   <strong>{rupees.format(request.finalOffer)}</strong>
                   <small>
                     {isSell
@@ -490,7 +490,7 @@ export function MyTradeIns({ requests }: { requests: TradeInRows }) {
 
               {request.adminNote && (
                 <div className="my-trade-in-admin-note">
-                  <strong>Message from RE:GEAR</strong>
+                  <strong>Message from REGEARBAY</strong>
                   <p>{request.adminNote}</p>
                 </div>
               )}
@@ -544,7 +544,7 @@ export function MyTradeIns({ requests }: { requests: TradeInRows }) {
           target="_blank"
           rel="noopener noreferrer"
         >
-          <MessageCircle size={15} /> Contact RE:GEAR
+          <MessageCircle size={15} /> Contact REGEARBAY
         </a>
       </p>
     </section>

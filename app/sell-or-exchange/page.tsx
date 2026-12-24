@@ -18,7 +18,7 @@ import { getActiveProducts } from '@/lib/products'
 export const metadata: Metadata = {
   title: 'Sell or Exchange Your Old Gadgets in Bengaluru',
   description:
-    'Sell or exchange your old smartphones, laptops, cameras and gadgets with RE:GEAR. Get a final valuation after physical inspection in Bengaluru.',
+    'Sell or exchange your old smartphones, laptops, cameras and gadgets with REGEARBAY. Get a final valuation after physical inspection in Bengaluru.',
 }
 
 export default async function SellOrExchangePage() {
@@ -55,7 +55,7 @@ export default async function SellOrExchangePage() {
           </h1>
 
           <p className="trade-in-description">
-            Turn your unused gadgets into value. Sell your device to RE:GEAR
+            Turn your unused gadgets into value. Sell your device to REGEARBAY
             or exchange it when upgrading to something better.
           </p>
 
@@ -90,7 +90,7 @@ export default async function SellOrExchangePage() {
             <p>
               <strong>Your device details stay private.</strong>
               <br />
-              Your request is reviewed by RE:GEAR. No device is accepted
+              Your request is reviewed by REGEARBAY. No device is accepted
               or payment promised before physical inspection.
             </p>
           </div>

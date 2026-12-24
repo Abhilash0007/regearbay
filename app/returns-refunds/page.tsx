@@ -5,7 +5,7 @@ import { SiteHeader } from '@/components/site-header'
 export const metadata: Metadata = {
   title: 'Returns and refunds policy',
   description:
-    'Read the RE:GEAR returns and refunds policy for pre-owned gadgets, including damaged, defective or incorrectly described products.',
+    'Read the REGEARBAY returns and refunds policy for pre-owned gadgets, including damaged, defective or incorrectly described products.',
 }
 
 export default function ReturnsRefundsPage() {
@@ -21,7 +21,7 @@ export default function ReturnsRefundsPage() {
         </h1>
 
         <p className="legal-updated">
-          RE:GEAR marketplace · Bengaluru, Karnataka
+          REGEARBAY marketplace · Bengaluru, Karnataka
         </p>
 
         <p>
@@ -29,7 +29,7 @@ export default function ReturnsRefundsPage() {
         </p>
 
         <p>
-          At RE:GEARBAY, we aim to make buying pre-owned gadgets safe and
+          At REGEARBAYBAY, we aim to make buying pre-owned gadgets safe and
           transparent. Every product is listed with its available condition
           and relevant details.
         </p>
@@ -66,7 +66,7 @@ export default function ReturnsRefundsPage() {
 
         <h2>3. Reporting an issue</h2>
         <p>
-          Customers should contact RE:GEAR within <strong>3 days of
+          Customers should contact REGEARBAY within <strong>3 days of
           delivery</strong> to report an issue.
         </p>
 
@@ -118,7 +118,7 @@ export default function ReturnsRefundsPage() {
         </p>
 
         <p>
-          <strong>RE:GEAR Customer Support</strong>
+          <strong>REGEARBAY Customer Support</strong>
         </p>
 
         <p>

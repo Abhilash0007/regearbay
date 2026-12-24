@@ -163,7 +163,7 @@ export function TradeInForm({
     const customerPhone = String(formData.get('customerPhone') || '').trim()
 
     if (requestType === 'exchange' && !requestedProductId) {
-      setError('Select the RE:GEAR product you want to exchange for.')
+      setError('Select the REGEARBAY product you want to exchange for.')
       return
     }
 
@@ -302,7 +302,7 @@ export function TradeInForm({
               />
               <span>
                 <strong>Exchange my device</strong>
-                <small>Trade it towards another RE:GEAR product.</small>
+                <small>Trade it towards another REGEARBAY product.</small>
               </span>
             </label>
           </div>
@@ -550,7 +550,7 @@ export function TradeInForm({
           />
           <small className="trade-in-field-help">
             Include your country code. This number is visible only to the
-            RE:GEAR team.
+            REGEARBAY team.
           </small>
         </label>
 
@@ -607,7 +607,7 @@ export function TradeInForm({
             className="trade-in-field-help"
           >
             Only Bengaluru, Karnataka PIN codes are accepted. Your exact PIN
-            is shared with the RE:GEAR team only.
+            is shared with the REGEARBAY team only.
           </small>
 
           <p
@@ -635,7 +635,7 @@ export function TradeInForm({
             <strong>Your information stays private.</strong>
             <br />
             Your contact details, PIN code and device photos are shared with
-            the RE:GEAR team to review your request and arrange inspection.
+            the REGEARBAY team to review your request and arrange inspection.
           </p>
         </div>
 

@@ -6,7 +6,7 @@ import { SiteHeader } from '@/components/site-header'
 export const metadata: Metadata = {
   title: 'Terms and conditions',
   description:
-    'Terms for browsing, buying, selling and renting gadgets on RE:GEAR.',
+    'Terms for browsing, buying, selling and renting gadgets on REGEARBAY.',
 }
 
 export default function TermsPage() {
@@ -17,12 +17,12 @@ export default function TermsPage() {
         <p className="section-kicker">MARKETPLACE GUIDELINES</p>
         <h1>Terms and <em>conditions.</em></h1>
         <p className="legal-updated">
-          RE:GEAR marketplace · Bengaluru, Karnataka
+          REGEARBAY marketplace · Bengaluru, Karnataka
         </p>
 
         <h2>Using the marketplace</h2>
         <p>
-          RE:GEAR helps people discover and list pre-owned gadgets in
+          REGEARBAY helps people discover and list pre-owned gadgets in
           Bengaluru. By using the marketplace, you agree to provide accurate
           information and use the service lawfully and respectfully.
         </p>
@@ -37,7 +37,7 @@ export default function TermsPage() {
 
         <h2>Buying and selling</h2>
         <p>
-          RE:GEAR provides an online marketplace where customers can browse
+          REGEARBAY provides an online marketplace where customers can browse
           products, add eligible products to their cart, place orders and make
           payments through the checkout options available on the website.
         </p>
@@ -49,14 +49,14 @@ export default function TermsPage() {
           verification requirements.
         </p>
         <p>
-          An order confirmation means that RE:GEAR has received the order.
+          An order confirmation means that REGEARBAY has received the order.
           Orders remain subject to product availability, verification and
-          acceptance. If an order cannot be fulfilled, RE:GEAR may cancel it
+          acceptance. If an order cannot be fulfilled, REGEARBAY may cancel it
           and arrange any applicable refund in accordance with the Returns
           and Refunds Policy and applicable law.
         </p>
         <p>
-          Some listings may require buyers to contact RE:GEAR or the seller
+          Some listings may require buyers to contact REGEARBAY or the seller
           directly to confirm availability, inspect the device, discuss
           delivery arrangements or complete the transaction. The applicable
           process will be indicated on the listing or during checkout.
@@ -65,7 +65,7 @@ export default function TermsPage() {
           Buyers should carefully review product descriptions, photographs,
           device condition, pricing and delivery details before placing an
           order. Sellers are responsible for providing accurate listing
-          information. RE:GEAR may facilitate transactions through its
+          information. REGEARBAY may facilitate transactions through its
           website but is not necessarily the seller or owner of the listed
           devices.
         </p>
@@ -74,19 +74,19 @@ export default function TermsPage() {
         <p>
           Pre-owned devices can show wear and may differ in condition. Review
           all available details and ask the seller questions before making a
-          decision. RE:GEAR is a marketplace and is not necessarily the seller
+          decision. REGEARBAY is a marketplace and is not necessarily the seller
           or owner of listed devices.
         </p>
 
         <h2>Camera rentals</h2>
         <p>
-          Camera rental requests are not confirmed until the RE:GEAR
+          Camera rental requests are not confirmed until the REGEARBAY
           administrator approves them. The displayed daily price is an
           estimate based on the requested rental duration; confirm the final
-          amount and handover details with RE:GEAR before pickup. No online
+          amount and handover details with REGEARBAY before pickup. No online
           payment is processed for camera rentals unless an online payment
           option is explicitly provided. Customers must show the selected
-          government ID in person at pickup; RE:GEAR does not collect or
+          government ID in person at pickup; REGEARBAY does not collect or
           store the ID number or ID image.
         </p>
 

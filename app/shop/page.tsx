@@ -11,7 +11,7 @@ import type { ProductView } from '@/lib/products'
 export const dynamic = 'force-dynamic'
 
 export const metadata: Metadata = {
-  title: 'Shop Pre-Owned Gadgets in Bengaluru | RE:GEARBAY',
+  title: 'Shop Pre-Owned Gadgets in Bengaluru | REGEARBAYBAY',
   description:
     'Explore pre-owned smartphones, cameras, laptops, gaming consoles and gadgets at great prices in Bengaluru.',
   alternates: {

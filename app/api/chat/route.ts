@@ -34,10 +34,10 @@ const productSearchSchema = z.object({
 })
 
 const SYSTEM_PROMPT = `
-You are the official RE:GEARBAY AI Shopping Assistant.
+You are the official REGEARBAYBAY AI Shopping Assistant.
 
-ABOUT RE:GEARBAY
-- RE:GEARBAY is a marketplace for pre-owned gadgets.
+ABOUT REGEARBAYBAY
+- REGEARBAYBAY is a marketplace for pre-owned gadgets.
 - The current marketplace focus is Bengaluru, India.
 - Main categories include smartphones, cameras, laptops, gaming consoles,
   tablets and accessories.
@@ -46,7 +46,7 @@ ABOUT RE:GEARBAY
 YOUR JOB
 1. Help customers discover products.
 2. Understand their budget and requirements.
-3. Recommend suitable products from the actual RE:GEARBAY catalogue.
+3. Recommend suitable products from the actual REGEARBAYBAY catalogue.
 4. Explain how buying and selling works.
 5. Help customers understand listing information and product condition.
 6. Keep answers friendly, concise and useful.
@@ -73,7 +73,7 @@ BUYING
 - Customers may discuss the gadget, request additional details, arrange
   inspection and coordinate an in-person Bengaluru handover.
 - Never claim every listing supports shipping or online checkout.
-- Never claim RE:GEARBAY guarantees a seller's product condition.
+- Never claim REGEARBAYBAY guarantees a seller's product condition.
 
 SELLING
 - Customers can start listing a gadget at /sell.
@@ -176,7 +176,7 @@ export async function POST(request: Request) {
   model: google('gemini-3.5-flash'),
 
   onError({ error }) {
-    console.error('RE:GEARBAY GEMINI STREAM ERROR:', error)
+    console.error('REGEARBAYBAY GEMINI STREAM ERROR:', error)
   },
       system: SYSTEM_PROMPT,
       messages: await convertToModelMessages(messages),
@@ -187,7 +187,7 @@ export async function POST(request: Request) {
       tools: {
         searchProducts: tool({
           description:
-            'Search the real RE:GEARBAY product catalogue. Use this for product discovery, price budgets, category searches, recommendations and availability questions.',
+            'Search the real REGEARBAYBAY product catalogue. Use this for product discovery, price budgets, category searches, recommendations and availability questions.',
 
           inputSchema: productSearchSchema,
 
@@ -285,7 +285,7 @@ export async function POST(request: Request) {
                   : 'No matching products were found.',
               }
             } catch (error) {
-              console.error('RE:GEARBAY product search failed:', error)
+              console.error('REGEARBAYBAY product search failed:', error)
 
               return {
                 success: false,
@@ -307,7 +307,7 @@ export async function POST(request: Request) {
       },
     })
   } catch (error) {
-    console.error('RE:GEARBAY AI chat error:', error)
+    console.error('REGEARBAYBAY AI chat error:', error)
 
     return NextResponse.json(
       { error: 'Sorry, the assistant is temporarily unavailable. Please try again.' },

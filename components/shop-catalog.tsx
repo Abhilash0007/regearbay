@@ -108,7 +108,7 @@ export function ShopCatalog({ products }: { products: ProductView[] }) {
         <section className="rg-shop-heading">
           <div>
             <span className="rg-shop-kicker">
-              THE RE:GEARBAY MARKETPLACE
+              THE REGEARBAYBAY MARKETPLACE
             </span>
 
             <h1>

@@ -175,7 +175,7 @@ export function SiteHeader({
               <Link
                 href="/"
                 className="m-hdr-brand"
-                aria-label="RE:GEAR home"
+                aria-label="REGEARBAY home"
               >
                 <img
                   className="m-hdr-logo-img"

@@ -8169,7 +8169,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 }
 
 /* =====================================
-   RE:GEAR DEVICE TESTING REPORT
+   REGEARBAY DEVICE TESTING REPORT
 ===================================== */
 
 .rg-testing-report {
@@ -8906,7 +8906,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 
 
 /* ==========================================
-   RE:GEAR PREMIUM CATEGORY EXPERIENCE
+   REGEARBAY PREMIUM CATEGORY EXPERIENCE
    COMPACT VERSION
    ========================================== */
 
@@ -9667,7 +9667,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
     gap: 22px;
   }
 }
-/* Hide footer only inside installed RE:GEARBAY app */
+/* Hide footer only inside installed REGEARBAYBAY app */
 @media (display-mode: standalone) {
   footer,
   .site-footer {
@@ -9801,7 +9801,7 @@ a[role="button"]:active {
 
 
 
-/* RE:GEAR homepage product carousel */
+/* REGEARBAY homepage product carousel */
 
 .home-featured-slider-heading {
   display: flex;
@@ -9930,7 +9930,7 @@ a[role="button"]:active {
 }
 
 /* =========================================
-   RE:GEARBAY - SHOP PAGE
+   REGEARBAYBAY - SHOP PAGE
 ========================================= */
 
 .rg-shop-page {
@@ -10452,7 +10452,7 @@ a[role="button"]:active {
 }
 
 /* =========================================
-   RE:GEARBAY AI SHOPPING ASSISTANT
+   REGEARBAYBAY AI SHOPPING ASSISTANT
 ========================================= */
 
 .rg-ai-chat {
@@ -11084,7 +11084,7 @@ a[role="button"]:active {
     max-width: 90%;
   }
 }
-/* RE:GEARBAY rotating chatbot gear */
+/* REGEARBAYBAY rotating chatbot gear */
 
 .rg-ai-gear-icon {
   animation: rg-ai-gear-rotate 5s linear infinite;
@@ -11109,7 +11109,7 @@ a[role="button"]:active {
 }
 
 
-/* RE:GEARBAY 360-degree product gallery */
+/* REGEARBAYBAY 360-degree product gallery */
 .gallery-view-switch {
   display: flex;
   gap: 8px;
@@ -11164,7 +11164,7 @@ a[role="button"]:active {
   font-variant-numeric: tabular-nums;
 }
 
-/* RE:GEARBAY seller 360-degree upload */
+/* REGEARBAYBAY seller 360-degree upload */
 .sell-360-upload {
   display: grid;
   gap: 14px;
@@ -11315,7 +11315,7 @@ a[role="button"]:active {
   }
 }
 
-/* RE:GEARBAY admin 360-degree frame editor */
+/* REGEARBAYBAY admin 360-degree frame editor */
 .admin-360-upload {
   display: grid;
   gap: 12px;
@@ -11438,7 +11438,7 @@ a[role="button"]:active {
 }
 
 /* =========================================
-   RE:GEAR — CUSTOMER TRADE-IN HISTORY
+   REGEARBAY — CUSTOMER TRADE-IN HISTORY
    ========================================= */
 
 .my-trade-ins-section {
@@ -11932,7 +11932,7 @@ a[role="button"]:active {
 }
 
 /* =========================================
-   RE:GEAR — ADMIN TRADE-IN MANAGEMENT
+   REGEARBAY — ADMIN TRADE-IN MANAGEMENT
    ========================================= */
 
 .trade-in-admin-section {
@@ -12531,7 +12531,7 @@ a[role="button"]:active {
 }
 
 /* =========================================================
-   RE:GEAR — SELL OR EXCHANGE PAGE
+   REGEARBAY — SELL OR EXCHANGE PAGE
    ========================================================= */
 
 .trade-in-page {
@@ -13386,7 +13386,7 @@ a[role="button"]:active {
 }
 
 /* =========================================
-   RE:GEAR ADMIN DASHBOARD NAVIGATION
+   REGEARBAY ADMIN DASHBOARD NAVIGATION
 ========================================= */
 
 .admin-sidebar {
@@ -13548,7 +13548,7 @@ a[role="button"]:active {
   }
 }
 
-/* RE:GEARBAY CUSTOMER ACCOUNT */
+/* REGEARBAYBAY CUSTOMER ACCOUNT */
 
 .customer-account-page {
   min-height: 70vh;
@@ -13677,7 +13677,7 @@ a[role="button"]:active {
   }
 }
 
-/* RE:GEAR premium customer account navigation */
+/* REGEARBAY premium customer account navigation */
 .customer-account-nav {
   display: flex;
   align-items: stretch;
@@ -14152,7 +14152,7 @@ a[role="button"]:active {
 
 
 /* ==========================================
-   RE:GEAR PREMIUM PRODUCT CARD REDESIGN
+   REGEARBAY PREMIUM PRODUCT CARD REDESIGN
    ========================================== */
 
 .product-card {
@@ -14492,7 +14492,7 @@ a[role="button"]:active {
 }
 
 /* ==========================================
-   RE:GEAR — PRODUCT CARD VISUAL REDESIGN V2
+   REGEARBAY — PRODUCT CARD VISUAL REDESIGN V2
    ========================================== */
 
 .rg-product-card {
@@ -14954,7 +14954,7 @@ a[role="button"]:active {
 }
 
 /* =========================================
-   RE:GEAR VIDEO EXPERIENCE - PREMIUM UPDATE
+   REGEARBAY VIDEO EXPERIENCE - PREMIUM UPDATE
 ========================================= */
 
 /* Reels toolbar branding */
@@ -15295,7 +15295,7 @@ a[role="button"]:active {
 }
 
 /* =========================================
-   RE:GEAR MOBILE REELS - EDGE TO EDGE FIX
+   REGEARBAY MOBILE REELS - EDGE TO EDGE FIX
 ========================================= */
 
 @media (max-width: 650px) {
@@ -15471,7 +15471,7 @@ a[role="button"]:active {
 }
 
 /* =========================================
-   RE:GEAR — PREMIUM MOBILE REELS BOTTOM UI
+   REGEARBAY — PREMIUM MOBILE REELS BOTTOM UI
 ========================================= */
 
 @media (max-width: 650px) {
@@ -15646,7 +15646,7 @@ a[role="button"]:active {
     display: none;
   }
 }
-/* RE:GEAR homepage — consistent two-column mobile product cards */
+/* REGEARBAY homepage — consistent two-column mobile product cards */
 @media (max-width: 650px) {
   .product-shelves .product-shelf-track {
     display: flex;
@@ -16068,7 +16068,7 @@ a[role="button"]:active {
 }
 
 /* =========================================
-   RE:GEAR CUSTOMER TRADE-IN — COMPACT CARDS
+   REGEARBAY CUSTOMER TRADE-IN — COMPACT CARDS
    Applies to pending and seller-reviewed requests
    ========================================= */
 
@@ -16468,7 +16468,7 @@ a[role="button"]:active {
 }
 
 
-/* RE:GEAR — final compact customer trade-in card layout */
+/* REGEARBAY — final compact customer trade-in card layout */
 .my-trade-in-card {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
@@ -16677,7 +16677,7 @@ a[role="button"]:active {
 }
 
 
-/* RE:GEAR HEADER SMOOTH COMPACT TRANSITION */
+/* REGEARBAY HEADER SMOOTH COMPACT TRANSITION */
 
 /* Keep category layout stable while icons fade away. */
 .m-hdr-category-icon {
@@ -17278,9 +17278,9 @@ a[role="button"]:active {
 }
 
 
-/* RE:GEAR admin dashboard refresh */
+/* REGEARBAY admin dashboard refresh */
 
-/* RE:GEAR admin dashboard refresh */
+/* REGEARBAY admin dashboard refresh */
 .admin-page {
   min-height: 100vh;
   background: #f6f4ef;
@@ -17575,7 +17575,7 @@ a[role="button"]:active {
   }
 }
 
-/* RE:GEAR premium store analytics */
+/* REGEARBAY premium store analytics */
 .admin-page .admin-analytics {
   display: grid;
   gap: 16px;
@@ -17961,7 +17961,7 @@ a[role="button"]:active {
 
 
 
-/* RE:GEAR — Ultra-premium admin overview */
+/* REGEARBAY — Ultra-premium admin overview */
 .admin-page .admin-heading {
   margin-bottom: 25px;
 }
@@ -18629,7 +18629,7 @@ a[role="button"]:active {
 }
 
 /* =========================================================
-   RE:GEAR — TAGGED HERO / PROMOTIONAL BANNER
+   REGEARBAY — TAGGED HERO / PROMOTIONAL BANNER
    ========================================================= */
 
 /* Main tagged hero */
@@ -18778,7 +18778,7 @@ a[role="button"]:active {
 }
 
 /* =========================================================
-   RE:GEAR — MAIN IMAGE CAROUSEL
+   REGEARBAY — MAIN IMAGE CAROUSEL
    ========================================================= */
 
 .rg-banner-carousel-container {
@@ -19655,7 +19655,7 @@ a[role="button"]:active {
 }
 
 /* ==========================================
-   RE:GEAR HEADER - ACCOUNT & MANAGE STORE
+   REGEARBAY HEADER - ACCOUNT & MANAGE STORE
    ========================================== */
 
 /* Desktop navigation */
@@ -19860,7 +19860,7 @@ a[role="button"]:active {
 }
 
 /* ==========================================
-   RE:GEAR PREMIUM DESKTOP HEADER NAVIGATION
+   REGEARBAY PREMIUM DESKTOP HEADER NAVIGATION
    ========================================== */
 
 @media (min-width: 901px) {
@@ -19973,7 +19973,7 @@ a[role="button"]:active {
     transform: translateY(-1px);
   }
 
-  /* Manage Store matches the RE:GEAR header */
+  /* Manage Store matches the REGEARBAY header */
   .m-hdr-account-trigger {
     min-height: 37px;
     padding: 0 12px;

@@ -109,7 +109,7 @@ export function VideoReels({
     <span>Home</span>
   </Link>
 
-  <strong>RE:GEAR</strong>
+  <strong>REGEARBAY</strong>
   <span>GADGET VIDEOS</span>
 </div>
 

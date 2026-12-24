@@ -251,7 +251,7 @@ return (
       <div className="acx-hero-index">
         <span>01</span>
         <span />
-        <span>RE:GEAR COLLECTION</span>
+        <span>REGEARBAY COLLECTION</span>
       </div>
     </section>
 
@@ -340,7 +340,7 @@ return (
     {/* Premium trust section */}
     <section className="acx-trust">
       <div className="acx-trust-heading">
-        <p className="acx-eyebrow">THE RE:GEAR DIFFERENCE</p>
+        <p className="acx-eyebrow">THE REGEARBAY DIFFERENCE</p>
         <h2>
           More adventure.
           <br />
