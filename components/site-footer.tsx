@@ -22,17 +22,17 @@ export function SiteFooter() {
           <Link href="/sell">Sell your gadget</Link>
           <Link href="/my-rentals">My rental requests</Link>
           <Link href="/sign-in">Login or create account</Link>
-          <Link href="/#contact">Contact regearbay</Link>
+          <Link href="/#contact">Contact REGEARBAY</Link>
         </nav>
-        <nav className="footer-link-column" aria-label="About regearbay">
-          <strong>regearbay</strong>
+        <nav className="footer-link-column" aria-label="About REGEARBAY">
+          <strong>REGEARBAY</strong>
           <Link href="/#about">About us</Link>
           <Link href="/privacy">Privacy policy</Link>
           <Link href="/terms">Terms and conditions</Link>
         </nav>
       </div>
       <div className="footer-bottom">
-        <span>© {new Date().getFullYear()} regearbay. A better second life for good tech.</span>
+        <span>© {new Date().getFullYear()} REGEARBAY. A better second life for good tech.</span>
         <Link href="/#catalog">Made for local finds <ArrowUpRight aria-hidden="true" size={14} /></Link>
       </div>
     </footer>

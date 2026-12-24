@@ -6,7 +6,8 @@ import { getCurrentSession } from '@/lib/access'
 
 export const metadata: Metadata = {
   title: 'Your cart',
-  description: 'Review your regearbay cart and check out securely.',
+  description: 'Review your REGEARBAY cart and check out securely.',
+  robots: { index: false, follow: true },
 }
 
 export default async function CartPage() {

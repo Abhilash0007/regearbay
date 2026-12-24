@@ -505,7 +505,7 @@ function VideoReelCard({
           title={video.productTitle}
           text={
             video.caption ||
-            `Watch ${video.productTitle} on regearbay`
+            `Watch ${video.productTitle} on REGEARBAY`
           }
           path={`/videos/${video.id}`}
           showLabel

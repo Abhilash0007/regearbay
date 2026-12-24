@@ -1,4 +1,3 @@
-
 import type { MetadataRoute } from 'next'
 
 export default function robots(): MetadataRoute.Robots {
@@ -8,12 +7,6 @@ export default function robots(): MetadataRoute.Robots {
       allow: '/',
       disallow: [
         '/admin/',
-        '/my-listings/',
-        '/my-rentals/',
-        '/sign-in/',
-        '/sign-up/',
-        '/forgot-password/',
-        '/reset-password/',
         '/api/',
       ],
     },

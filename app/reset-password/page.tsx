@@ -5,7 +5,7 @@ import { getDatabaseConfigurationError } from '@/lib/db/config'
 
 export const metadata: Metadata = {
   title: 'Reset password',
-  robots: { index: false, follow: false },
+  robots: { index: false, follow: true },
 }
 
 export default async function ResetPasswordPage({ searchParams }: { searchParams: Promise<{ next?: string; token?: string; error?: string }> }) {

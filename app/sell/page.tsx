@@ -11,6 +11,7 @@ import { getDatabaseConfigurationError } from '@/lib/db/config'
 export const metadata: Metadata = {
   title: 'Sell your gear in Bengaluru',
   description: 'List your pre-loved gadget in Bengaluru. Verify your PIN code and submit it privately for admin review.',
+  robots: { index: false, follow: true },
 }
 
 export default async function SellPage() {

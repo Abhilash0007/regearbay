@@ -4,8 +4,9 @@ import { getCurrentSession, isAdminEmail } from '@/lib/access'
 import { getDatabaseConfigurationError } from '@/lib/db/config'
 
 export const metadata = {
-  title: 'Compare Gadgets | regearbay',
+title: 'Compare Gadgets',
   description: 'Compare pre-owned gadgets and get AI-powered buying guidance.',
+  robots: { index: false, follow: true },
 }
 
 export default async function CompareRoute({

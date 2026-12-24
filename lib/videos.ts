@@ -41,6 +41,23 @@ export async function getProductVideoForProduct(productId: string): Promise<{ id
   return video ?? null
 }
 
+export async function getPublishedProductVideoMetadata(
+  videoId: string,
+): Promise<{ caption: string; productTitle: string } | null> {
+  const [video] = await db.select({
+    caption: productVideos.caption,
+    productTitle: products.title,
+  }).from(productVideos)
+    .innerJoin(products, eq(products.id, productVideos.productId))
+    .where(and(
+      eq(productVideos.id, videoId),
+      inArray(products.status, ['active', 'out_of_stock']),
+    ))
+    .limit(1)
+
+  return video ?? null
+}
+
 export async function getPublishedProductVideos(viewerId: string | null): Promise<ProductVideoView[]> {
   const rows = await db.select({
     id: productVideos.id,

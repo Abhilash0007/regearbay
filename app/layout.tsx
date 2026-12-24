@@ -1,4 +1,3 @@
-
 import { Analytics } from '@vercel/analytics/next'
 import { GoogleAnalytics } from '@next/third-parties/google'
 import type { Metadata, Viewport } from 'next'
@@ -14,15 +13,15 @@ export const metadata: Metadata = {
   metadataBase: new URL('https://www.regearbay.com'),
 
   title: {
-    default: 'regearbay | Better Tech. Better Value.',
-    template: '%s | regearbay',
+    default: 'REGEARBAY | Better Tech. Better Value.',
+    template: '%s | REGEARBAY',
   },
 
   description:
-    'Discover quality pre-owned gadgets from trusted sellers in Bengaluru. Buy and sell smartphones, laptops, cameras and gaming consoles with regearbay.',
+    'Discover pre-owned smartphones, laptops, cameras, gaming consoles and electronics in Bengaluru. Buy and sell quality second-hand gadgets with REGEARBAY.',
 
-  applicationName: 'regearbay',
-  generator: 'regearbay',
+  applicationName: 'REGEARBAY',
+  generator: 'REGEARBAY',
 
   icons: {
     icon: [

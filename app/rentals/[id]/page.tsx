@@ -17,7 +17,13 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   if (getDatabaseConfigurationError()) return { title: 'Camera rental unavailable' }
   const { id } = await params
   const rental = await getCameraRentalById(id)
-  return rental ? { title: `Rent ${rental.title}`, description: rental.description } : { title: 'Camera rental not found' }
+  return rental
+    ? {
+        title: `Rent ${rental.title}`,
+        description: rental.description,
+        alternates: { canonical: `/rentals/${id}` },
+      }
+    : { title: 'Camera rental not found' }
 }
 
 export default async function CameraRentalPage({ params }: { params: Promise<{ id: string }> }) {

@@ -1145,7 +1145,7 @@ button:disabled { cursor: not-allowed; opacity: .62; }
   .whatsapp-connect-button { width: 100%; }
 }
 
-/* regearbay marketplace visual system */
+/* REGEARBAY marketplace visual system */
 :root {
   --background: #fff;
   --foreground: #151515;
@@ -1711,7 +1711,7 @@ button, a { transition: color .18s ease, background-color .18s ease, border-colo
 
 
 
-/* regearbay AI gadget comparison */
+/* REGEARBAY AI gadget comparison */
 .compare-page-heading {
   max-width: 720px;
   margin: 25px 0 32px;
@@ -2453,7 +2453,7 @@ button, a { transition: color .18s ease, background-color .18s ease, border-colo
   .product-info-popover strong { font-size: 14px; }
 }
 
-/* regearbay marketplace palette: electric blue, warm yellow and orange. */
+/* REGEARBAY marketplace palette: electric blue, warm yellow and orange. */
 :root {
   --market-blue: #1768c4;
   --market-blue-dark: #1558bd;
@@ -2651,7 +2651,7 @@ body { top: 0 !important; }
 
 
 /* =========================================
-   regearbay — APP STYLE STOREFRONT
+   REGEARBAY — APP STYLE STOREFRONT
    Homepage-only visual overrides
 ========================================= */
 
@@ -2855,7 +2855,7 @@ body { top: 0 !important; }
     padding: 35px 16px;
   }
 }
-/* regearbay - Flipkart-style product shelves */
+/* REGEARBAY - Flipkart-style product shelves */
 
 .product-shelves {
   display: flex;
@@ -2962,7 +2962,7 @@ body { top: 0 !important; }
 
 
 /* =====================================
-   regearbay - Premium shopping homepage
+   REGEARBAY - Premium shopping homepage
    ===================================== */
 
 .store-search-section {
@@ -3126,7 +3126,7 @@ body { top: 0 !important; }
   }
 }
 
-/* Premium regearbay shopping homepage */
+/* Premium REGEARBAY shopping homepage */
 
 .marketplace-navigation {
   width: 100%;
@@ -3716,7 +3716,7 @@ body { top: 0 !important; }
 
 
 /* =====================================
-   regearbay - CLEAN HERO CAROUSEL
+   REGEARBAY - CLEAN HERO CAROUSEL
 ===================================== */
 
 .rg-banner {
@@ -4568,7 +4568,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 
 
 /* =========================================
-   regearbay — PREMIUM BUY NOW CHECKOUT
+   REGEARBAY — PREMIUM BUY NOW CHECKOUT
 ========================================= */
 
 .shopping-summary .buy-now-panel {
@@ -4860,10 +4860,10 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 
 
 /* =========================================
-   regearbay ADVENTURE RENTAL HERO
+   REGEARBAY ADVENTURE RENTAL HERO
    ========================================= */
 
-/* regearbay mountain and water hero */
+/* REGEARBAY mountain and water hero */
 .rentals-hero-adventure {
   position: relative;
   isolation: isolate;
@@ -6973,7 +6973,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 /* Category menu - single horizontal line */
 
 /* =====================================
-   regearbay CLEAN PREMIUM CATEGORY BAR
+   REGEARBAY CLEAN PREMIUM CATEGORY BAR
 ===================================== */
 
 .m-hdr-desktop-nav {
@@ -7265,7 +7265,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 }
 
 /* ==========================================
-   regearbay HOME CAROUSEL - ISOLATED STYLES
+   REGEARBAY HOME CAROUSEL - ISOLATED STYLES
 ========================================== */
 
 .rg-home-carousel,
@@ -9667,7 +9667,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
     gap: 22px;
   }
 }
-/* Hide footer only inside installed REGEARBAYBAY app */
+/* Hide footer only inside installed REGEARBAY app */
 @media (display-mode: standalone) {
   footer,
   .site-footer {
@@ -9930,7 +9930,7 @@ a[role="button"]:active {
 }
 
 /* =========================================
-   REGEARBAYBAY - SHOP PAGE
+   REGEARBAY - SHOP PAGE
 ========================================= */
 
 .rg-shop-page {
@@ -10452,7 +10452,7 @@ a[role="button"]:active {
 }
 
 /* =========================================
-   REGEARBAYBAY AI SHOPPING ASSISTANT
+   REGEARBAY AI SHOPPING ASSISTANT
 ========================================= */
 
 .rg-ai-chat {
@@ -11084,7 +11084,7 @@ a[role="button"]:active {
     max-width: 90%;
   }
 }
-/* REGEARBAYBAY rotating chatbot gear */
+/* REGEARBAY rotating chatbot gear */
 
 .rg-ai-gear-icon {
   animation: rg-ai-gear-rotate 5s linear infinite;
@@ -11109,7 +11109,7 @@ a[role="button"]:active {
 }
 
 
-/* REGEARBAYBAY 360-degree product gallery */
+/* REGEARBAY 360-degree product gallery */
 .gallery-view-switch {
   display: flex;
   gap: 8px;
@@ -11164,7 +11164,7 @@ a[role="button"]:active {
   font-variant-numeric: tabular-nums;
 }
 
-/* REGEARBAYBAY seller 360-degree upload */
+/* REGEARBAY seller 360-degree upload */
 .sell-360-upload {
   display: grid;
   gap: 14px;
@@ -11315,7 +11315,7 @@ a[role="button"]:active {
   }
 }
 
-/* REGEARBAYBAY admin 360-degree frame editor */
+/* REGEARBAY admin 360-degree frame editor */
 .admin-360-upload {
   display: grid;
   gap: 12px;
@@ -13548,7 +13548,7 @@ a[role="button"]:active {
   }
 }
 
-/* REGEARBAYBAY CUSTOMER ACCOUNT */
+/* REGEARBAY CUSTOMER ACCOUNT */
 
 .customer-account-page {
   min-height: 70vh;

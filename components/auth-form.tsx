@@ -81,7 +81,7 @@ export function AuthForm({ mode, nextPath }: { mode: 'sign-in' | 'sign-up'; next
   }
   return (
     <main className="auth-page">
-      <Link className="auth-back" href="/"><ArrowLeft size={16} /> Back to regearbay</Link>
+      <Link className="auth-back" href="/"><ArrowLeft size={16} /> Back to REGEARBAY</Link>
       <section className="auth-card" aria-labelledby="auth-title">
         <Link href="/" className="auth-logo">RE<span>:</span>GEAR</Link>
         <p className="section-kicker">{isSignUp ? 'JOIN THE GOOD GEAR CYCLE' : 'WELCOME BACK'}</p>
@@ -130,7 +130,7 @@ export function AuthForm({ mode, nextPath }: { mode: 'sign-in' | 'sign-up'; next
           <GoogleIcon />
           Continue with Google
         </button>
-        <p className="auth-switch">{isSignUp ? 'Already have an account?' : 'New to regearbay?'} <Link href={`/${isSignUp ? 'sign-in' : 'sign-up'}?next=${encodeURIComponent(nextPath)}`}>{isSignUp ? 'Sign in' : 'Create an account'}</Link></p>
+        <p className="auth-switch">{isSignUp ? 'Already have an account?' : 'New to REGEARBAY?'} <Link href={`/${isSignUp ? 'sign-in' : 'sign-up'}?next=${encodeURIComponent(nextPath)}`}>{isSignUp ? 'Sign in' : 'Create an account'}</Link></p>
         <p className="auth-local-note"><span className="trust-icon"><LockKeyhole size={13} /></span> Better tech. Better value.</p>
       </section>
     </main>

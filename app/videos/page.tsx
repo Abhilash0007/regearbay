@@ -11,7 +11,8 @@ import { getPublishedProductVideos } from '@/lib/videos'
 
 export const metadata: Metadata = {
   title: 'Product videos',
-  description: 'Watch short videos of gadgets available on regearbay.',
+  description: 'Watch short videos of gadgets available on REGEARBAY.',
+  alternates: { canonical: '/videos' },
 }
 
 export default async function ProductVideosPage() {
@@ -31,7 +32,7 @@ export default async function ProductVideosPage() {
             <div>
               <p className="section-kicker">SEE THE GEAR IN ACTION</p>
               <h1>Product videos</h1>
-              <p>Short looks at gadgets listed on regearbay. Tap a video to watch and browse.</p>
+              <p>Short looks at gadgets listed on REGEARBAY. Tap a video to watch and browse.</p>
             </div>
             <span className="product-videos-count">0 videos</span>
           </div>

@@ -5,7 +5,7 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     id: '/',
     name: 'REGEARBAY - Better Tech. Better Value.',
-    short_name: 'ReGearbay',
+    short_name: 'REGEARBAY',
     description:
       'Buy and sell pre-owned smartphones, cameras, gaming consoles and gadgets in Bengaluru.',
     start_url: '/',

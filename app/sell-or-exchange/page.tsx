@@ -19,6 +19,7 @@ export const metadata: Metadata = {
   title: 'Sell or Exchange Your Old Gadgets in Bengaluru',
   description:
     'Sell or exchange your old smartphones, laptops, cameras and gadgets with REGEARBAY. Get a final valuation after physical inspection in Bengaluru.',
+  robots: { index: false, follow: true },
 }
 
 export default async function SellOrExchangePage() {

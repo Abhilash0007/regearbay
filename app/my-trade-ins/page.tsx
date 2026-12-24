@@ -16,6 +16,7 @@ export const metadata: Metadata = {
   title: 'My trade-ins',
   description:
     'Track your REGEARBAY sell and exchange requests, review offers and follow settlement progress.',
+  robots: { index: false, follow: true },
 }
 
 export default async function MyTradeInsPage() {
@@ -41,7 +42,7 @@ export default async function MyTradeInsPage() {
         <CustomerAccountNav active="/my-trade-ins" />
 
         <header className="account-heading">
-          <p className="section-kicker">YOUR regearbay ACCOUNT</p>
+          <p className="section-kicker">YOUR REGEARBAY ACCOUNT</p>
           <h1>
             My <em>trade-ins.</em>
           </h1>

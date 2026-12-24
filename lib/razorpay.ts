@@ -111,7 +111,7 @@ export async function requestRazorpayRefund(paymentId: string) {
       Authorization: basicAuthorization(keyId, keySecret),
       'Content-Type': 'application/json',
     },
-    body: JSON.stringify({ notes: { platform: 'regearbay' } }),
+    body: JSON.stringify({ notes: { platform: 'REGEARBAY' } }),
     signal: AbortSignal.timeout(15_000),
   })
   if (!response.ok) throw new Error(`Razorpay refund request failed (${response.status}).`)

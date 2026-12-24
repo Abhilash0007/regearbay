@@ -46,7 +46,7 @@ const INITIAL_MESSAGES: UIMessage[] = [
     parts: [
       {
         type: 'text',
-        text: "Hey! Welcome to REGEARBAYBAY 👋 I'm your AI shopping assistant. I can help you find gadgets, compare listings, understand buying and selling, and discover better deals. What are you looking for?",
+        text: "Hey! Welcome to REGEARBAY 👋 I'm your AI shopping assistant. I can help you find gadgets, compare listings, understand buying and selling, and discover better deals. What are you looking for?",
       },
     ],
   },
@@ -164,7 +164,7 @@ export function MarketplaceChat() {
       api: '/api/chat',
     }),
      onError(error) {
-      console.error('REGEARBAYBAY AI CHAT ERROR:', error)
+      console.error('REGEARBAY AI CHAT ERROR:', error)
     },
   })
 
@@ -198,11 +198,11 @@ export function MarketplaceChat() {
   }
 
   return (
-    <aside className="rg-ai-chat" aria-label="REGEARBAYBAY AI assistant">
+    <aside className="rg-ai-chat" aria-label="REGEARBAY AI assistant">
       {isOpen && (
         <section
           className="rg-ai-panel"
-          aria-label="Chat with REGEARBAYBAY"
+          aria-label="Chat with REGEARBAY"
         >
           <header className="rg-ai-header">
             <div className="rg-ai-brand-icon">
@@ -211,7 +211,7 @@ export function MarketplaceChat() {
             </div>
 
             <div className="rg-ai-header-info">
-              <strong>REGEARBAYBAY Assistant</strong>
+              <strong>REGEARBAY Assistant</strong>
               <small>
                 <span /> AI shopping assistant
               </small>
@@ -317,7 +317,7 @@ export function MarketplaceChat() {
                 <span />
                 <span />
                 <span />
-                <small>REGEARBAYBAY is thinking...</small>
+                <small>REGEARBAY is thinking...</small>
               </div>
             )}
 
@@ -351,7 +351,7 @@ export function MarketplaceChat() {
               onChange={(event) => setInput(event.target.value)}
               placeholder="Ask about gadgets, prices..."
               maxLength={1000}
-              aria-label="Message REGEARBAYBAY assistant"
+              aria-label="Message REGEARBAY assistant"
             />
 
             {isLoading ? (
@@ -385,7 +385,7 @@ export function MarketplaceChat() {
       <button
         type="button"
         className={`rg-ai-launcher${isOpen ? ' is-open' : ''}`}
-        aria-label={isOpen ? 'Close REGEARBAYBAY assistant' : 'Chat with REGEARBAYBAY'}
+        aria-label={isOpen ? 'Close REGEARBAY assistant' : 'Chat with REGEARBAY'}
         aria-expanded={isOpen}
         onClick={() => setIsOpen((current) => !current)}
       >

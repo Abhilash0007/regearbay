@@ -16,12 +16,12 @@ export const dynamic = 'force-dynamic'
 export const metadata: Metadata = {
   title: 'Buy Used GoPro Cameras in Bangalore',
   description:
-    'Explore pre-owned GoPro cameras and action cameras in Bengaluru. Compare available listings, prices and conditions on regearbay.',
+    'Explore pre-owned GoPro cameras and action cameras in Bengaluru. Compare available listings, prices and conditions on REGEARBAY.',
   alternates: {
     canonical: '/used-gopro-cameras-bangalore',
   },
   openGraph: {
-    title: 'Used GoPro Cameras in Bangalore | regearbay',
+    title: 'Used GoPro Cameras in Bangalore | REGEARBAY',
     description:
       'Find pre-owned GoPro and action cameras in Bengaluru. Browse local listings and connect directly with sellers.',
     url: 'https://www.regearbay.com/used-gopro-cameras-bangalore',
@@ -173,7 +173,7 @@ export default async function UsedGoProCamerasPage({
             <em>a new adventure.</em>
           </h2>
           <p>
-            List your pre-owned GoPro or action camera on regearbay
+            List your pre-owned GoPro or action camera on REGEARBAY
             and connect with interested buyers in Bengaluru.
           </p>
         </div>

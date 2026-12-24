@@ -13,6 +13,7 @@ import { getMyCameraRentalBookings } from '@/lib/rentals'
 
 export const metadata: Metadata = {
   title: 'My rental requests',
+  robots: { index: false, follow: true },
 }
 
 const dateTime = new Intl.DateTimeFormat('en-IN', {
@@ -51,7 +52,7 @@ export default async function MyRentalsPage() {
       <section className="my-rentals-shell">
         <CustomerAccountNav active="/my-rentals" />
 
-        <p className="section-kicker">YOUR regearbay ACCOUNT</p>
+        <p className="section-kicker">YOUR REGEARBAY ACCOUNT</p>
         <h1>My rental requests.</h1>
         <p className="my-rentals-lead">
           Track your camera rental requests and pickup details.

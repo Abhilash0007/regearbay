@@ -15,7 +15,8 @@ import { getBuyerOrders } from '@/lib/orders'
 export const metadata: Metadata = {
   title: 'My orders',
   description:
-    'View your regearbay payment details, delivery addresses and shipping updates.',
+    'View your REGEARBAY payment details, delivery addresses and shipping updates.',
+  robots: { index: false, follow: true },
 }
 
 export default async function MyOrdersPage() {
@@ -42,7 +43,7 @@ export default async function MyOrdersPage() {
         )}
 
         <header className="account-heading">
-          <p className="section-kicker">YOUR regearbay ACCOUNT</p>
+          <p className="section-kicker">YOUR REGEARBAY ACCOUNT</p>
           <h1>
             My <em>orders.</em>
           </h1>

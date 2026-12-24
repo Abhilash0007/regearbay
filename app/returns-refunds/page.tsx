@@ -6,6 +6,7 @@ export const metadata: Metadata = {
   title: 'Returns and refunds policy',
   description:
     'Read the REGEARBAY returns and refunds policy for pre-owned gadgets, including damaged, defective or incorrectly described products.',
+  alternates: { canonical: '/returns-refunds' },
 }
 
 export default function ReturnsRefundsPage() {
@@ -29,7 +30,7 @@ export default function ReturnsRefundsPage() {
         </p>
 
         <p>
-          At REGEARBAYBAY, we aim to make buying pre-owned gadgets safe and
+          At REGEARBAY, we aim to make buying pre-owned gadgets safe and
           transparent. Every product is listed with its available condition
           and relevant details.
         </p>

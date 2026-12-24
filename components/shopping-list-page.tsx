@@ -32,7 +32,7 @@ export function ShoppingListPage({ kind, isSignedIn, email }: {
   return (
     <main className="shopping-page">
       <header className="shopping-page-heading">
-        <p className="section-kicker">YOUR regearbay ACCOUNT</p>
+        <p className="section-kicker">YOUR REGEARBAY ACCOUNT</p>
         <h1>{isCart ? 'Your cart.' : 'Your wishlist.'}</h1>
         <p>{isCart
           ? 'Review your items and pay for the cart in one secure checkout.'

@@ -8,7 +8,8 @@ import { getCurrentSession, isAdminEmail } from '@/lib/access'
 
 export const metadata: Metadata = {
   title: 'Your wishlist',
-  description: 'See gadgets saved to your regearbay wishlist.',
+  description: 'See gadgets saved to your REGEARBAY wishlist.',
+  robots: { index: false, follow: true },
 }
 
 export default async function WishlistPage() {

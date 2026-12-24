@@ -31,9 +31,9 @@ export const auth = betterAuth({
       const emailDomain = process.env.RESEND_EMAIL_DOMAIN
       const fromAddress =
         process.env.NODE_ENV === 'development'
-          ? 'regearbay <onboarding@resend.dev>'
+          ? 'REGEARBAY <onboarding@resend.dev>'
           : emailDomain
-            ? `regearbay <no-reply@${emailDomain}>`
+            ? `REGEARBAY <no-reply@${emailDomain}>`
             : null
 
       if (!apiKey || !fromAddress) {
@@ -55,9 +55,9 @@ export const auth = betterAuth({
         const { error } = await resend.emails.send({
           from: fromAddress,
           to: [user.email],
-          subject: 'Reset your regearbay password',
-          text: `We received a request to reset your regearbay password. Open this link to choose a new password: ${url}\n\nIf you didn’t request this, you can safely ignore this email.`,
-          html: `<p>We received a request to reset your regearbay password.</p><p><a href="${safeUrl}">Choose a new password</a></p><p>If you didn’t request this, you can safely ignore this email.</p>`,
+          subject: 'Reset your REGEARBAY password',
+          text: `We received a request to reset your REGEARBAY password. Open this link to choose a new password: ${url}\n\nIf you didn’t request this, you can safely ignore this email.`,
+          html: `<p>We received a request to reset your REGEARBAY password.</p><p><a href="${safeUrl}">Choose a new password</a></p><p>If you didn’t request this, you can safely ignore this email.</p>`,
         })
 
         if (error) {

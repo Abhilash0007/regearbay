@@ -13,6 +13,7 @@ import { getCurrentSession, isAdminEmail } from '@/lib/access'
 export const metadata: Metadata = {
   title: 'Rent a GoPro in Bengaluru',
   description: 'Find and book GoPro action cameras for your Bengaluru plans.',
+  alternates: { canonical: '/rentals' },
 }
 
 export default async function RentalsPage({ searchParams }: { searchParams: Promise<{ pickup?: string; return?: string }> }) {
@@ -34,7 +35,7 @@ export default async function RentalsPage({ searchParams }: { searchParams: Prom
   <div className="rentals-hero-copy">
     <p className="section-kicker">
       <Camera size={15} aria-hidden="true" />
-      regearbay CAMERA RENTALS
+      REGEARBAY CAMERA RENTALS
     </p>
 
     <h1>

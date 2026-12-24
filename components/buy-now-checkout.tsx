@@ -185,7 +185,7 @@ export function BuyNowCheckout({
         key: order.keyId,
         amount: order.amount,
         currency: order.currency,
-        name: 'regearbay',
+        name: 'REGEARBAY',
         description: checkoutTitle,
         order_id: order.orderId,
         prefill: {
@@ -366,7 +366,7 @@ export function BuyNowCheckout({
       )}
 
       <p className="buy-now-secure-note">
-        Payment is verified by regearbay before an order is confirmed. Available payment methods are shown in Razorpay Checkout based on this store&apos;s account settings.
+        Payment is verified by REGEARBAY before an order is confirmed. Available payment methods are shown in Razorpay Checkout based on this store&apos;s account settings.
       </p>
     </>
   )

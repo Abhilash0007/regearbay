@@ -19,7 +19,8 @@ import { getSellerOrders } from '@/lib/orders'
 export const metadata: Metadata = {
   title: 'My listings',
   description:
-    'Track your regearbay seller submissions, review status and marketplace updates.',
+    'Track your REGEARBAY seller submissions, review status and marketplace updates.',
+  robots: { index: false, follow: true },
 }
 
 const rupees = new Intl.NumberFormat('en-IN', {
@@ -64,7 +65,7 @@ export default async function MyListingsPage() {
         <CustomerAccountNav active="/my-listings" />
 
         <header className="account-heading">
-          <p className="section-kicker">YOUR regearbay ACCOUNT</p>
+          <p className="section-kicker">YOUR REGEARBAY ACCOUNT</p>
           <h1>
             My <em>listings.</em>
           </h1>

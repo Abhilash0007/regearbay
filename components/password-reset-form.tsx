@@ -97,7 +97,7 @@ export function PasswordResetForm(props: PasswordResetFormProps) {
               ? 'Your password has been updated. You can now sign in with your new password.'
               : resetIsUnavailable
                 ? 'This link is invalid or has expired. Request a fresh reset link to continue.'
-                : 'Create a new password for your regearbay account.'}
+                : 'Create a new password for your REGEARBAY account.'}
         </p>
 
         {isRequest && (

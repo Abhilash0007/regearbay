@@ -7,6 +7,7 @@ export const metadata: Metadata = {
   title: 'Terms and conditions',
   description:
     'Terms for browsing, buying, selling and renting gadgets on REGEARBAY.',
+  alternates: { canonical: '/terms' },
 }
 
 export default function TermsPage() {

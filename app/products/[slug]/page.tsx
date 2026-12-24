@@ -62,8 +62,8 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     openGraph: {
       type: 'website',
       url: pageUrl,
-      siteName: 'regearbay',
-      title: product.title,
+      siteName: 'REGEARBAY',
+     title: product.title,
       description,
       ...(image ? { images: [{ url: image, alt: product.title }] } : {}),
     },
@@ -91,7 +91,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
   const phone = getWhatsAppPhoneNumber(product.whatsappNumber || process.env.NEXT_PUBLIC_WHATSAPP_NUMBER)
   const pageUrl = new URL(`/products/${product.slug}`, getPublicOrigin()).toString()
   const message = [
-    `Hi! I’m interested in the ${product.title} listed on regearbay.`,
+    `Hi! I’m interested in the ${product.title} listed on REGEARBAY.`,
     `Price: ${rupees.format(product.price)}`,
     `Condition: ${product.condition}`,
     `Details: ${product.description}`,
@@ -145,7 +145,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
               <ShareButton
                 className="detail-share-button"
                 title={product.title}
-                text={`Check out ${product.title} on regearbay`}
+                text={`Check out ${product.title} on REGEARBAY`}
                 path={`/products/${product.slug}`}
               />
             </div>

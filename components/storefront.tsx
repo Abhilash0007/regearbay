@@ -230,7 +230,7 @@ const heroSlides = [
     tag: "BENGALURU'S TECH MARKETPLACE",
     title: 'Find your next favourite gadget.',
     description:
-      'Shop pre-owned smartphones, laptops, cameras and more. Better tech at better value on regearbay.',
+      'Shop pre-owned smartphones, laptops, cameras and more. Better tech at better value on REGEARBAY.',
     image: '/categories/banner001.png',
     imageAlt: 'Smartphones, laptops and pre-owned gadgets',
     // button: 'Explore gadgets',
