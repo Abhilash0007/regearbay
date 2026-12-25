@@ -2,6 +2,7 @@
 'use client'
 
 import Link from 'next/link'
+import { MobileMenuDrawer } from '@/components/mobile-menu-drawer'
 import {
   ArrowUpRight,
   ChevronDown,
@@ -458,170 +459,17 @@ export function SiteHeader({
           </nav>
         </div>
 
-        {/* MOBILE DRAWER */}
+        {/* PREMIUM MOBILE DRAWER */}
         {menuOpen && (
-          <nav
-            className="mobile-nav m-hdr-drawer"
-            aria-label="Mobile navigation"
-          >
-            <div className="m-hdr-drawer-top">
-              <span>Menu</span>
-              <LanguageSwitcher />
-            </div>
-
-            <Link
-              href="/#catalog"
-              onClick={closeMobileMenu}
-            >
-              Explore gadgets
-            </Link>
-
-            <Link
-              href="/rentals"
-              onClick={closeMobileMenu}
-            >
-              Rent a GoPro
-            </Link>
-
-            {/* SHOP CATEGORIES */}
-            <details className="m-hdr-mobile-categories">
-              <summary>
-                Shop by category
-                <ChevronDown size={15} aria-hidden="true" />
-              </summary>
-
-              <div>
-                {marketplaceCategories.map((category) => (
-                  <Link
-                    key={category.slug}
-                    href={categoryPath(category)}
-                    onClick={closeMobileMenu}
-                  >
-                    {category.name}
-                  </Link>
-                ))}
-              </div>
-            </details>
-
-            <Link
-              href="/#how-it-works"
-              onClick={closeMobileMenu}
-            >
-              How it works
-            </Link>
-
-            {/* SELL / TRADE-IN */}
-            <Link
-              href={sellHref}
-              onClick={closeMobileMenu}
-            >
-              <ArrowUpRight size={16} />
-              {sellLabel === 'Sell' ? 'Sell your gadget' : 'Trade in your gadget'}
-            </Link>
-
-            {/* SIGNED-OUT */}
-            {!session?.user && (
-              <Link
-                href="/sign-in"
-                onClick={closeMobileMenu}
-              >
-                <UserRound size={16} />
-                Login / Create account
-              </Link>
-            )}
-
-            {/* SIGNED-IN NESTED MENUS */}
-            {session?.user && (
-              <>
-                {isAdminUser ? (
-                  <details className="m-hdr-drawer-nested">
-                    <summary>
-                      <Store size={16} />
-                      Manage Store
-                      <ChevronDown size={15} />
-                    </summary>
-
-                    <div className="m-hdr-drawer-submenu">
-                      <Link
-                        href="/admin"
-                        onClick={closeMobileMenu}
-                      >
-                        Dashboard
-                      </Link>
-
-                      <Link
-                        href="/admin/rentals"
-                        onClick={closeMobileMenu}
-                      >
-                        Camera Rentals
-                      </Link>
-                    </div>
-                  </details>
-                ) : (
-                  <details className="m-hdr-drawer-nested">
-                    <summary>
-                      <UserRound size={16} />
-                      My Account
-                      <ChevronDown size={15} />
-                    </summary>
-
-                    <div className="m-hdr-drawer-submenu">
-                      <Link
-                        href="/my-account"
-                        onClick={closeMobileMenu}
-                      >
-                        Account Overview
-                      </Link>
-
-                      <Link
-                        href="/my-orders"
-                        onClick={closeMobileMenu}
-                      >
-                        My Orders
-                      </Link>
-
-                      <Link
-                        href="/my-listings"
-                        onClick={closeMobileMenu}
-                      >
-                        My Listings
-                      </Link>
-
-                      <Link
-                        href="/my-trade-ins"
-                        onClick={closeMobileMenu}
-                      >
-                        My Trade-ins
-                      </Link>
-
-                      <Link
-                        href="/my-rentals"
-                        onClick={closeMobileMenu}
-                      >
-                        My Rentals
-                      </Link>
-
-                      <Link
-                        href="/wishlist"
-                        onClick={closeMobileMenu}
-                      >
-                        Wishlist
-                      </Link>
-                    </div>
-                  </details>
-                )}
-
-                <button
-                  className="mobile-signout-button"
-                  type="button"
-                  onClick={handleSignOut}
-                >
-                  <LogOut size={16} />
-                  Sign Out
-                </button>
-              </>
-            )}
-          </nav>
+          <MobileMenuDrawer
+            signedIn={Boolean(session?.user)}
+            isAdminUser={isAdminUser}
+            cartCount={cartCount}
+            wishlistCount={wishlistCount}
+            sellHref={sellHref}
+            onClose={closeMobileMenu}
+            onSignOut={handleSignOut}
+          />
         )}
       </header>
 

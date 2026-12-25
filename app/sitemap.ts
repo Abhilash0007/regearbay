@@ -31,9 +31,18 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   try {
     const [products, rentals, videos] = await Promise.all([
-      getActiveProducts(),
-      getAvailableCameraRentals(),
-      getPublishedProductVideos(null),
+      getActiveProducts().catch((error) => {
+        console.error('[sitemap] Products unavailable:', error)
+        return []
+      }),
+      getAvailableCameraRentals().catch((error) => {
+        console.error('[sitemap] Rentals unavailable:', error)
+        return []
+      }),
+      getPublishedProductVideos(null).catch((error) => {
+        console.error('[sitemap] Videos unavailable:', error)
+        return []
+      }),
     ])
 
     const productPages: MetadataRoute.Sitemap = products.map((product) => ({
