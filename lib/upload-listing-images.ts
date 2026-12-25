@@ -11,7 +11,7 @@ const imageExtensions: Record<string, string> = {
 
 export async function uploadListingImages(
   files: File[],
-  folder: 'listings' | `seller-submissions/${string}`,
+  folder: 'listings' | 'trade-in-catalogue' | `seller-submissions/${string}`,
 ) {
   const uploadedUrls: string[] = []
 

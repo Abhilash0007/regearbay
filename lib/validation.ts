@@ -116,6 +116,7 @@ export type ListingInput = z.infer<typeof listingSchema>
 export type SellerListingInput = z.infer<typeof sellerListingSchema>
 
 export const tradeInRequestSchema = z.object({
+  catalogueId: z.string().trim().min(1).max(100).nullable().default(null),
   requestType: z.enum(['sell', 'exchange']),
   category: z.enum(listingCategories),
   brand: z.string().trim().min(1).max(60),

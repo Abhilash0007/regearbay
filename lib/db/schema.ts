@@ -165,6 +165,32 @@ export const orders = pgTable('orders', {
   uniqueIndex('orders_active_product_idx').on(table.productId).where(sql`${table.status} = 'pending_payment'`),
 ])
 
+export const tradeInDeviceCatalogue = pgTable(
+  'trade_in_device_catalogue',
+  {
+    id: text('id').primaryKey(),
+    category: text('category').notNull(),
+    brand: text('brand').notNull(),
+    model: text('model').notNull(),
+    variant: text('variant').notNull(),
+    releaseYear: integer('release_year'),
+    basePrice: integer('base_price'),
+    imageUrl: text('image_url'),
+    isActive: boolean('is_active').notNull().default(true),
+    createdAt: timestamp('created_at').notNull().defaultNow(),
+    updatedAt: timestamp('updated_at').notNull().defaultNow(),
+  },
+  (table) => [
+    uniqueIndex('trade_in_catalogue_device_unique').on(
+      table.category,
+      table.brand,
+      table.model,
+      table.variant,
+    ),
+    index('trade_in_catalogue_category_idx').on(table.category),
+  ],
+)
+
 export const tradeInRequests = pgTable('trade_in_requests', {
   id: text('id').primaryKey(),
 
@@ -178,6 +204,8 @@ export const tradeInRequests = pgTable('trade_in_requests', {
   brand: text('brand').notNull(),
   model: text('model').notNull(),
   variant: text('variant'),
+  catalogueDeviceId: text('catalogue_device_id')
+    .references(() => tradeInDeviceCatalogue.id, { onDelete: 'set null' }),
   purchaseYear: integer('purchase_year'),
 
   // Device condition

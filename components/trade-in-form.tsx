@@ -19,6 +19,7 @@ import { verifyBengaluruPincode } from '@/app/actions/listings'
 import { listingCategories } from '@/lib/categories'
 import type { ProductView } from '@/lib/products'
 import { uploadTradeInImages } from '@/lib/upload-trade-in-images'
+import { calculateTradeInEstimate } from '@/lib/trade-in-valuation'
 
 const conditions = [
   'Like new',
@@ -40,14 +41,50 @@ const accessoryOptions = [
 
 type RequestType = 'sell' | 'exchange'
 
+type CatalogueDevice = {
+  id: string
+  category: string
+  brand: string
+  model: string
+  variant: string
+  basePrice: number | null
+  imageUrl: string | null
+}
+
 export function TradeInForm({
   userId,
   products,
+  catalogue,
 }: {
   userId: string
   products: ProductView[]
+  catalogue: CatalogueDevice[]
 }) {
   const photoInputRef = useRef<HTMLInputElement>(null)
+
+  const [category, setCategory] = useState<string>(listingCategories[0])
+  const [manualDevice, setManualDevice] = useState(false)
+  const [brand, setBrand] = useState('')
+  const [model, setModel] = useState('')
+  const [catalogueId, setCatalogueId] = useState('')
+  const [deviceVariant, setDeviceVariant] = useState('')
+  const [deviceCondition, setDeviceCondition] =
+    useState<(typeof conditions)[number]>('Good')
+
+  const categoryDevices = catalogue.filter((d) => d.category === category)
+  const brands = [...new Set(categoryDevices.map((d) => d.brand))].sort()
+  const models = [...new Set(
+    categoryDevices.filter((d) => d.brand === brand).map((d) => d.model),
+  )].sort()
+  const variants = categoryDevices
+    .filter((d) => d.brand === brand && d.model === model)
+    .sort((a, b) => a.variant.localeCompare(b.variant))
+
+  const useManualDevice = manualDevice || categoryDevices.length === 0
+  const selectedDevice = catalogue.find((d) => d.id === catalogueId)
+  const estimatedTradeInValue = selectedDevice
+    ? calculateTradeInEstimate(selectedDevice.basePrice, deviceCondition)
+    : null
 
   const [requestType, setRequestType] = useState<RequestType>('sell')
   const [selectedFiles, setSelectedFiles] = useState<File[]>([])
@@ -181,6 +218,7 @@ export function TradeInForm({
 
       const result = await submitTradeInRequest({
         requestType,
+        catalogueId: useManualDevice ? null : catalogueId || null,
         category: String(formData.get('category') || ''),
         brand: String(formData.get('brand') || ''),
         model: String(formData.get('model') || ''),
@@ -352,46 +390,193 @@ export function TradeInForm({
         <div className="trade-in-field-grid">
           <label className="form-label">
             Category
-            <select name="category" defaultValue={listingCategories[0]} required>
-              {listingCategories.map((category) => (
-                <option key={category} value={category}>
-                  {category}
-                </option>
+            <select
+              name="category"
+              value={category}
+              required
+              onChange={(event) => {
+                setCategory(event.target.value)
+                setBrand('')
+                setModel('')
+                setCatalogueId('')
+                setDeviceVariant('')
+                setManualDevice(false)
+              }}
+            >
+              {listingCategories.map((item) => (
+                <option key={item} value={item}>{item}</option>
               ))}
             </select>
           </label>
 
-          <label className="form-label">
-            Brand
-            <input
-              name="brand"
-              required
-              maxLength={60}
-              placeholder="e.g. Apple, Samsung, GoPro"
-            />
-          </label>
+          {categoryDevices.length > 0 && (
+            <label className="form-label">
+              Device entry
+              <select
+                value={manualDevice ? 'manual' : 'catalogue'}
+                onChange={(event) => {
+                  setManualDevice(event.target.value === 'manual')
+                  setBrand('')
+                  setModel('')
+                  setCatalogueId('')
+                  setDeviceVariant('')
+                }}
+              >
+                <option value="catalogue">Select from catalogue</option>
+                <option value="manual">Device not listed</option>
+              </select>
+            </label>
+          )}
         </div>
 
-        <div className="trade-in-field-grid">
-          <label className="form-label">
-            Model
-            <input
-              name="model"
-              required
-              maxLength={100}
-              placeholder="e.g. iPhone 15 Pro"
-            />
-          </label>
+        {useManualDevice ? (
+          <>
+            <p className="trade-in-field-help">
+              Enter your device details manually. Our team will assess its value.
+            </p>
+            <div className="trade-in-field-grid">
+              <label className="form-label">
+                Brand
+                <input name="brand" required maxLength={60}
+                  placeholder="e.g. Apple, Samsung, GoPro" />
+              </label>
+              <label className="form-label">
+                Model
+                <input name="model" required maxLength={100}
+                  placeholder="e.g. iPhone 15 Pro" />
+              </label>
+            </div>
+            <label className="form-label">
+              Variant
+              <input name="variant" maxLength={100}
+                placeholder="e.g. 256 GB, Black" />
+            </label>
+          </>
+        ) : (
+          <>
+            <div className="trade-in-field-grid">
+              <label className="form-label">
+                Brand
+                <select
+                  value={brand}
+                  required
+                  onChange={(event) => {
+                    setBrand(event.target.value)
+                    setModel('')
+                    setCatalogueId('')
+                    setDeviceVariant('')
+                  }}
+                >
+                  <option value="">Select brand</option>
+                  {brands.map((item) => (
+                    <option key={item} value={item}>{item}</option>
+                  ))}
+                </select>
+              </label>
 
-          <label className="form-label">
-            Variant
-            <input
-              name="variant"
-              maxLength={100}
-              placeholder="e.g. 256 GB, Black"
-            />
-          </label>
-        </div>
+              <label className="form-label">
+                Model
+                <select
+                  value={model}
+                  required
+                  disabled={!brand}
+                  onChange={(event) => {
+                    setModel(event.target.value)
+                    setCatalogueId('')
+                    setDeviceVariant('')
+                  }}
+                >
+                  <option value="">Select model</option>
+                  {models.map((item) => (
+                    <option key={item} value={item}>{item}</option>
+                  ))}
+                </select>
+              </label>
+            </div>
+
+            <label className="form-label">
+              Variant
+              <select
+                value={catalogueId}
+                required
+                disabled={!model}
+                onChange={(event) => {
+                  const selected = variants.find(
+                    (device) => device.id === event.target.value,
+                  )
+                  setCatalogueId(event.target.value)
+                  setDeviceVariant(
+                    selected && selected.variant !== 'Configuration to be confirmed'
+                      ? selected.variant
+                      : '',
+                  )
+                }}
+              >
+                <option value="">Select catalogue entry</option>
+                {variants.map((device) => (
+                  <option key={device.id} value={device.id}>
+                    {device.variant === 'Configuration to be confirmed'
+                      ? 'Enter configuration manually'
+                      : device.variant}
+                  </option>
+                ))}
+              </select>
+            </label>
+
+            <label className="form-label">
+              Actual variant / configuration
+              <input
+                name="variant"
+                value={deviceVariant}
+                onChange={(event) => setDeviceVariant(event.target.value)}
+                required
+                maxLength={100}
+                disabled={!catalogueId}
+                placeholder="e.g. 8 GB RAM, 256 GB storage, Black"
+              />
+            </label>
+
+            <input type="hidden" name="brand" value={selectedDevice?.brand ?? ''} />
+            <input type="hidden" name="model" value={selectedDevice?.model ?? ''} />
+
+            <p className="trade-in-field-help">
+              Cannot find your device? Choose “Device not listed” above.
+            </p>
+
+            {selectedDevice && (
+              <section className="trade-in-selected-device" aria-live="polite">
+                <div className="trade-in-selected-device-image">
+                  {selectedDevice.imageUrl ? (
+                    <img
+                      src={selectedDevice.imageUrl}
+                      alt={`${selectedDevice.brand} ${selectedDevice.model}`}
+                    />
+                  ) : (
+                    <ImagePlus aria-hidden="true" />
+                  )}
+                </div>
+
+                <div className="trade-in-selected-device-details">
+                  <span className="trade-in-selected-device-label">
+                    SELECTED DEVICE
+                  </span>
+                  <strong>
+                    {selectedDevice.brand} {selectedDevice.model}
+                  </strong>
+                  <span>{deviceVariant || selectedDevice.variant}</span>
+                  <div className="trade-in-estimate">
+                    <span>Estimated trade-in value</span>
+                    <strong>
+                      {estimatedTradeInValue !== null
+                        ? `₹${estimatedTradeInValue.toLocaleString('en-IN')}`
+                        : 'Estimate being prepared'}
+                    </strong>
+                  </div>
+                </div>
+              </section>
+            )}
+          </>
+        )}
 
         <div className="trade-in-field-grid">
           <label className="form-label">
@@ -408,7 +593,14 @@ export function TradeInForm({
 
           <label className="form-label">
             Device condition
-            <select name="deviceCondition" defaultValue="Good" required>
+            <select
+              name="deviceCondition"
+              value={deviceCondition}
+              onChange={(event) => setDeviceCondition(
+                event.target.value as (typeof conditions)[number],
+              )}
+              required
+            >
               {conditions.map((condition) => (
                 <option key={condition} value={condition}>
                   {condition}

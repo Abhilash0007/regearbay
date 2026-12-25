@@ -33,6 +33,7 @@ import { DeviceTestingForm } from '@/components/device-testing-form'
 import { readDeviceTestResults } from '@/lib/device-testing'
 import { uploadListingImages } from '@/lib/upload-listing-images'
 import { AdminTradeInManager } from '@/components/admin-trade-in-manager'
+import { AdminTradeInCatalogue } from '@/components/admin-trade-in-catalogue'
 const conditions = ['Like new', 'Very good', 'Good', 'Fair']
 const rupees = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 })
 
@@ -52,6 +53,7 @@ export function AdminDashboard({ products, orders, notifications, videos, custom
   | 'products'
   | 'submissions'
   | 'trade-ins'
+  | 'trade-in-catalogue'
   | 'orders'
   | 'videos'
   | 'whatsapp'
@@ -199,6 +201,15 @@ return (
         >
           <RefreshCw className="admin-nav-icon" size={17} strokeWidth={1.8} aria-hidden="true" />
           Trade-in requests
+        </button>
+
+        <button
+          type="button"
+          className={`customer-account-nav-link ${activeSection === 'trade-in-catalogue' ? 'is-active' : ''}`}
+          onClick={() => setActiveSection('trade-in-catalogue')}
+        >
+          <Package className="admin-nav-icon" size={17} strokeWidth={1.8} aria-hidden="true" />
+          Trade-in catalogue
         </button>
 
         <button
@@ -775,6 +786,25 @@ return (
             </div>
 
             <AdminTradeInManager />
+          </>
+        )}
+
+        {/* TRADE-IN CATALOGUE */}
+        {activeSection === 'trade-in-catalogue' && (
+          <>
+            <div className="admin-heading">
+              <div>
+                <p className="section-kicker">DEVICE VALUATION</p>
+                <h1 id="admin-title">
+                  Trade-in <em>catalogue.</em>
+                </h1>
+                <p>
+                  Manage indicative device values, product photos and bulk catalogue updates.
+                </p>
+              </div>
+            </div>
+
+            <AdminTradeInCatalogue />
           </>
         )}
 

@@ -3,6 +3,9 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import {
   ArrowRight,
+  ChevronLeft,
+  ChevronRight,
+  UserRound,
   Package,
   Tag,
   RefreshCw,
@@ -93,6 +96,23 @@ export default async function MyAccountPage() {
       <SiteHeader />
 
       <div className="customer-account-shell">
+        <div className="mobile-account-header">
+          <Link href="/" aria-label="Back to home">
+            <ChevronLeft size={24} />
+          </Link>
+          <h1>My Account</h1>
+        </div>
+
+        <div className="mobile-account-profile">
+          <span className="mobile-account-avatar">
+            <UserRound size={25} aria-hidden="true" />
+          </span>
+          <div>
+            <strong>{session.user.name?.trim() || 'Customer'}</strong>
+            <span>{session.user.email}</span>
+          </div>
+        </div>
+
         <CustomerAccountNav active="/my-account" />
 
         <header className="customer-account-heading">
@@ -119,6 +139,8 @@ export default async function MyAccountPage() {
 
         <CustomerProfileForm initialPhone={profile?.phone ?? null} />
 
+        <h2 className="mobile-account-activity-title">My Activity</h2>
+
         <section
           className="customer-account-grid"
           aria-label="Account sections"
@@ -141,7 +163,7 @@ export default async function MyAccountPage() {
                   <span>{section.description}</span>
                 </span>
 
-                <ArrowRight
+                <ChevronRight
                   className="customer-account-card-arrow"
                   size={18}
                   aria-hidden="true"

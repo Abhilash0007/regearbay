@@ -20051,3 +20051,687 @@ a[role="button"]:active {
   background: rgba(0,0,0,.4);
   color: white;
 }
+/* Selected catalogue device and indicative trade-in valuation */
+.trade-in-selected-device {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  margin-top: 15px;
+  padding: 15px;
+  border: 1px solid #e5e7eb;
+  border-radius: 13px;
+  background: #f9fafb;
+}
+
+.trade-in-selected-device-image {
+  display: grid;
+  flex: 0 0 104px;
+  width: 104px;
+  height: 104px;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 10px;
+  background: #fff;
+  color: #9ca3af;
+}
+
+.trade-in-selected-device-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.trade-in-selected-device-image svg {
+  width: 30px;
+  height: 30px;
+}
+
+.trade-in-selected-device-details {
+  display: grid;
+  min-width: 0;
+  gap: 5px;
+}
+
+.trade-in-selected-device-label {
+  color: #858d9b;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: .09em;
+}
+
+.trade-in-selected-device-details > strong {
+  color: #202c40;
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.trade-in-selected-device-details > span:not(.trade-in-selected-device-label) {
+  color: #697386;
+  font-size: 11px;
+}
+
+.trade-in-estimate {
+  display: grid;
+  gap: 2px;
+  margin-top: 5px;
+}
+
+.trade-in-estimate span {
+  color: #697386;
+  font-size: 11px;
+}
+
+.trade-in-estimate strong {
+  color: #176b45;
+  font-size: 19px;
+  font-weight: 850;
+}
+
+@media (max-width: 480px) {
+  .trade-in-selected-device {
+    gap: 11px;
+    padding: 11px;
+  }
+
+  .trade-in-selected-device-image {
+    flex-basis: 82px;
+    width: 82px;
+    height: 90px;
+  }
+}
+
+/* REGEARBAY admin: trade-in catalogue */
+.trade-in-catalogue-admin {
+  display: grid;
+  gap: 18px;
+  min-width: 0;
+  color: #1d2e43;
+}
+
+.trade-in-catalogue-toolbar,
+.trade-in-catalogue-toolbar > div:first-child,
+.trade-in-catalogue-tools {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.trade-in-catalogue-toolbar {
+  flex-wrap: wrap;
+  padding: 18px;
+  border: 1px solid #e5e9ef;
+  border-radius: 10px;
+  background: #fff;
+}
+
+.trade-in-catalogue-toolbar > div:first-child {
+  display: block;
+  min-width: 220px;
+}
+
+.trade-in-catalogue-toolbar h2 {
+  margin: 0 0 6px;
+  font-size: 17px;
+  font-weight: 750;
+}
+
+.trade-in-catalogue-toolbar p {
+  max-width: 580px;
+  margin: 0;
+  color: #697586;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.trade-in-catalogue-tools {
+  flex-wrap: wrap;
+}
+
+.trade-in-catalogue-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.trade-in-catalogue-summary span {
+  padding: 10px 14px;
+  border: 1px solid #e5e9ef;
+  border-radius: 8px;
+  background: #fff;
+  color: #697586;
+  font-size: 12px;
+}
+
+.trade-in-catalogue-summary strong {
+  color: #1d2e43;
+  font-size: 15px;
+}
+
+.trade-in-catalogue-filters {
+  display: grid;
+  grid-template-columns: minmax(220px, 1fr) minmax(160px, 240px);
+  gap: 12px;
+}
+
+.trade-in-catalogue-search {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  padding: 0 12px;
+  border: 1px solid #dfe4eb;
+  border-radius: 8px;
+  background: #fff;
+  color: #758195;
+}
+
+.trade-in-catalogue-search input {
+  width: 100%;
+  min-width: 0;
+  height: 42px;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: #1d2e43;
+  font-size: 13px;
+}
+
+.trade-in-catalogue-filters > select {
+  min-width: 0;
+  height: 44px;
+  padding: 0 12px;
+  border: 1px solid #dfe4eb;
+  border-radius: 8px;
+  background: #fff;
+  color: #1d2e43;
+  font-size: 13px;
+}
+
+.trade-in-catalogue-list {
+  display: grid;
+  gap: 8px;
+}
+
+.trade-in-catalogue-row {
+  display: grid;
+  grid-template-columns: 58px minmax(0, 1fr) minmax(115px, auto) auto;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+  padding: 11px 13px;
+  border: 1px solid #e7eaf0;
+  border-radius: 9px;
+  background: #fff;
+}
+
+.trade-in-catalogue-thumb {
+  display: grid;
+  width: 58px;
+  height: 58px;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 7px;
+  background: #f2f4f7;
+  color: #8994a4;
+}
+
+.trade-in-catalogue-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.trade-in-catalogue-device {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.trade-in-catalogue-device strong {
+  overflow: hidden;
+  color: #1d2e43;
+  font-size: 13px;
+  text-overflow: ellipsis;
+}
+
+.trade-in-catalogue-device span,
+.trade-in-catalogue-device small,
+.trade-in-catalogue-price small {
+  overflow: hidden;
+  color: #778294;
+  font-size: 11px;
+  text-overflow: ellipsis;
+}
+
+.trade-in-catalogue-price {
+  display: grid;
+  gap: 5px;
+  justify-items: start;
+  font-size: 13px;
+}
+
+.trade-in-catalogue-price strong {
+  color: #1d2e43;
+}
+
+.catalogue-unpriced {
+  color: #a06b20;
+  font-size: 12px;
+}
+
+.trade-in-catalogue-count {
+  margin: 0;
+  color: #778294;
+  font-size: 11px;
+}
+
+.trade-in-catalogue-loading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 30px;
+  color: #697586;
+  font-size: 13px;
+}
+
+.trade-in-csv-preview {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+  padding: 17px;
+  border: 1px solid #d9e2ed;
+  border-radius: 9px;
+  background: #f7f9fc;
+}
+
+.trade-in-csv-preview h3 {
+  margin: 0 0 6px;
+  font-size: 14px;
+}
+
+.trade-in-csv-preview p {
+  margin: 4px 0;
+  color: #657286;
+  font-size: 12px;
+  line-height: 1.55;
+}
+
+.trade-in-catalogue-modal {
+  position: fixed;
+  z-index: 1000;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  overflow-y: auto;
+  padding: 20px;
+  background: rgb(12 22 35 / 65%);
+}
+
+.trade-in-catalogue-editor {
+  display: grid;
+  gap: 15px;
+  width: min(100%, 490px);
+  max-height: min(90vh, 850px);
+  overflow-y: auto;
+  padding: 22px;
+  border: 1px solid #e5e9ef;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 20px 65px rgb(0 0 0 / 22%);
+}
+
+.trade-in-catalogue-editor-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.trade-in-catalogue-editor-heading h3 {
+  margin: 4px 0;
+  color: #1d2e43;
+  font-size: 19px;
+}
+
+.trade-in-catalogue-editor-heading p:last-child {
+  margin: 5px 0 0;
+  color: #697586;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.trade-in-catalogue-editor > label {
+  display: grid;
+  gap: 7px;
+  color: #34445a;
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.trade-in-catalogue-editor > label input {
+  width: 100%;
+  min-width: 0;
+  height: 43px;
+  padding: 0 12px;
+  border: 1px solid #dfe4eb;
+  border-radius: 7px;
+  background: #fff;
+  color: #1d2e43;
+  font-size: 13px;
+}
+
+.trade-in-catalogue-help {
+  margin: -7px 0 0;
+  color: #778294;
+  font-size: 11px;
+  line-height: 1.55;
+}
+
+.trade-in-catalogue-image-preview {
+  display: grid;
+  min-height: 150px;
+  max-height: 210px;
+  place-items: center;
+  overflow: hidden;
+  border: 1px solid #e7eaf0;
+  border-radius: 8px;
+  background: #f7f8fa;
+}
+
+.trade-in-catalogue-image-preview img {
+  width: 100%;
+  height: 190px;
+  object-fit: contain;
+}
+
+.trade-in-catalogue-editor-actions {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 9px;
+  padding-top: 8px;
+  border-top: 1px solid #edf0f3;
+}
+
+.trade-in-catalogue-admin .form-error,
+.trade-in-catalogue-admin .form-success {
+  margin: 0;
+  font-size: 12px;
+}
+
+@media (max-width: 700px) {
+  .trade-in-catalogue-toolbar {
+    align-items: stretch;
+    padding: 14px;
+  }
+
+  .trade-in-catalogue-toolbar > div:first-child {
+    width: 100%;
+  }
+
+  .trade-in-catalogue-tools {
+    width: 100%;
+  }
+
+  .trade-in-catalogue-tools .button {
+    flex: 1;
+    justify-content: center;
+  }
+
+  .trade-in-catalogue-filters {
+    grid-template-columns: 1fr;
+  }
+
+  .trade-in-catalogue-row {
+    grid-template-columns: 48px minmax(0, 1fr) auto;
+    gap: 10px;
+    padding: 10px;
+  }
+
+  .trade-in-catalogue-thumb {
+    width: 48px;
+    height: 48px;
+  }
+
+  .trade-in-catalogue-price {
+    grid-column: 2;
+    grid-row: 2;
+  }
+
+  .trade-in-catalogue-row > .button {
+    grid-column: 3;
+    grid-row: 1 / span 2;
+  }
+
+  .trade-in-catalogue-device strong {
+    font-size: 12px;
+  }
+
+  .trade-in-csv-preview {
+    align-items: stretch;
+    padding: 13px;
+  }
+
+  .trade-in-csv-preview .trade-in-catalogue-tools {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .trade-in-catalogue-modal {
+    align-items: end;
+    padding: 8px;
+  }
+
+  .trade-in-catalogue-editor {
+    max-height: 92vh;
+    padding: 17px;
+    border-radius: 12px 12px 8px 8px;
+  }
+}
+
+/* REGEARBAY mobile account overview */
+.mobile-account-header,
+.mobile-account-profile,
+.mobile-account-activity-title {
+  display: none;
+}
+
+@media (max-width: 700px) {
+  .customer-account-page {
+    background: #f3f4f6;
+  }
+
+  .customer-account-shell {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    max-width: none;
+    padding: 0 0 24px;
+    gap: 0;
+  }
+
+  .mobile-account-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 16px;
+    background: #fff;
+    border-bottom: 1px solid #e5e7eb;
+  }
+
+  .mobile-account-header a {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    color: #17233b;
+  }
+
+  .mobile-account-header h1 {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 700;
+    color: #17233b;
+  }
+
+  .mobile-account-profile {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 20px 18px;
+    background: #fff;
+    margin-bottom: 10px;
+  }
+
+  .mobile-account-avatar {
+    display: grid;
+    place-items: center;
+    flex: 0 0 52px;
+    height: 52px;
+    border-radius: 50%;
+    background: #17233b;
+    color: #ffe500;
+  }
+
+  .mobile-account-profile > div {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    gap: 4px;
+  }
+
+  .mobile-account-profile strong {
+    font-size: 17px;
+    color: #17233b;
+  }
+
+  .mobile-account-profile > div > span {
+    font-size: 13px;
+    color: #68717e;
+    overflow-wrap: anywhere;
+  }
+
+  .customer-account-shell > .customer-account-nav,
+  .customer-account-heading {
+    display: none;
+  }
+
+  .mobile-account-activity-title {
+    display: block;
+    margin: 0;
+    padding: 16px 18px 8px;
+    background: #fff;
+    color: #17233b;
+    font-size: 16px;
+    font-weight: 700;
+  }
+
+  .customer-account-grid {
+    order: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    background: #fff;
+    margin-bottom: 10px;
+  }
+}
+
+@media (max-width: 700px) {
+  .customer-account-grid .customer-account-card {
+    min-height: 56px;
+    padding: 12px 18px;
+    gap: 14px;
+    border: 0;
+    border-bottom: 1px solid #eceef1;
+    border-radius: 0;
+    box-shadow: none;
+    background: #fff;
+    transform: none;
+  }
+
+  .customer-account-grid .customer-account-card:last-child {
+    border-bottom: 0;
+  }
+
+  .customer-account-card-icon {
+    width: 26px;
+    height: 26px;
+    flex: 0 0 26px;
+    border-radius: 0;
+    background: transparent;
+    color: #17233b;
+  }
+
+  .customer-account-card-copy strong {
+    font-size: 15px;
+    font-weight: 550;
+  }
+
+  .customer-account-card-copy > span {
+    display: none;
+  }
+
+  .customer-account-card-arrow {
+    color: #89919b;
+  }
+
+  .customer-account-shell > .customer-profile-card {
+    order: 1;
+    margin: 0 0 10px;
+    padding: 18px;
+    border: 0;
+    border-radius: 0;
+  }
+
+  .customer-profile-card h2 {
+    font-family: inherit;
+    font-size: 17px;
+    font-weight: 650;
+  }
+
+  .customer-profile-control input {
+    font-size: 16px;
+  }
+}
+
+/* REGEARBAY — Soft faded Myntra-inspired header colours */
+.m-hdr {
+  background: rgba(255, 250, 250, 0.96) !important;
+  border-bottom: 1px solid #f0e5e8 !important;
+  box-shadow: 0 3px 14px rgba(70, 35, 48, 0.045) !important;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+.m-hdr-search {
+  background: #f8f5f6 !important;
+  border-color: #eee5e8 !important;
+}
+
+.m-hdr-search:focus-within {
+  background: #fff !important;
+  border-color: #d9aab9 !important;
+  box-shadow: 0 0 0 3px rgba(217, 170, 185, 0.13) !important;
+}
+
+.m-hdr-search input::placeholder {
+  color: #a49aa0 !important;
+}
+
+.m-hdr-search-ico {
+  color: #91838b !important;
+}
+
+@media (max-width: 900px) {
+  .m-hdr {
+    background: rgba(255, 249, 250, 0.97) !important;
+  }
+
+  .m-hdr-mobile-category-row {
+    background: #fff9fa !important;
+    border-top: 1px solid #f5ecef;
+  }
+}

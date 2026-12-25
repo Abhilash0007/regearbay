@@ -18,7 +18,10 @@
     "db:migrate:product-videos": "node scripts/migrate-product-videos.mjs",
     "db:migrate:product-trust-and-questions": "node scripts/migrate-product-trust-and-questions.mjs",
     "db:migrate:whatsapp-clicks": "node scripts/migrate-whatsapp-clicks.mjs",
-    "db:migrate:customer-notifications": "node scripts/migrate-customer-notifications.mjs"
+    "db:migrate:customer-notifications": "node scripts/migrate-customer-notifications.mjs",
+    "db:migrate:trade-in-catalogue": "node scripts/migrate-trade-in-catalogue.mjs",
+    "db:migrate:trade-in-request-catalogue": "node scripts/migrate-trade-in-request-catalogue.mjs",
+    "db:migrate:trade-in-catalogue-images": "node scripts/migrate-trade-in-catalogue-images.mjs --apply"
   },
   "dependencies": {
     "@ai-sdk/google": "^4.0.126",

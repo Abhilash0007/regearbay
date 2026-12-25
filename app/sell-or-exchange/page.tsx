@@ -14,6 +14,9 @@ import { TradeInForm } from '@/components/trade-in-form'
 import { getCurrentSession, isAdminEmail } from '@/lib/access'
 import { getDatabaseConfigurationError } from '@/lib/db/config'
 import { getActiveProducts } from '@/lib/products'
+import { eq } from 'drizzle-orm'
+import { db } from '@/lib/db'
+import { tradeInDeviceCatalogue } from '@/lib/db/schema'
 
 export const metadata: Metadata = {
   title: 'Sell or Exchange Your Old Gadgets in Bengaluru',
@@ -37,7 +40,20 @@ export default async function SellOrExchangePage() {
     redirect('/admin')
   }
 
-  const activeProducts = await getActiveProducts()
+  const [activeProducts, catalogue] = await Promise.all([
+    getActiveProducts(),
+    db.select({
+      id: tradeInDeviceCatalogue.id,
+      category: tradeInDeviceCatalogue.category,
+      brand: tradeInDeviceCatalogue.brand,
+      model: tradeInDeviceCatalogue.model,
+      variant: tradeInDeviceCatalogue.variant,
+      basePrice: tradeInDeviceCatalogue.basePrice,
+      imageUrl: tradeInDeviceCatalogue.imageUrl,
+    })
+      .from(tradeInDeviceCatalogue)
+      .where(eq(tradeInDeviceCatalogue.isActive, true)),
+  ])
 
   return (
     <main className="trade-in-page">
@@ -100,6 +116,7 @@ export default async function SellOrExchangePage() {
         <TradeInForm
           userId={session.user.id}
           products={activeProducts}
+          catalogue={catalogue}
         />
       </div>
 

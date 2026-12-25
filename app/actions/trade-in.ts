@@ -8,10 +8,11 @@ import { z } from 'zod'
 import { getCurrentSession, isAdminEmail, requireAdmin } from '@/lib/access'
 import { db } from '@/lib/db'
 import { getDatabaseConfigurationError } from '@/lib/db/config'
-import { notifications, products, tradeInRequests, user } from '@/lib/db/schema'
+import { notifications, products, tradeInRequests, tradeInDeviceCatalogue, user } from '@/lib/db/schema'
 import { MEDIA_ORIGIN } from '@/lib/media-config'
 import { lookupBengaluruPincode } from '@/lib/pincode'
 import { tradeInRequestSchema } from '@/lib/validation'
+import { calculateTradeInEstimate } from '@/lib/trade-in-valuation'
 
 export type TradeInActionResult =
   | { ok: true; requestId: string }
@@ -104,6 +105,35 @@ export async function submitTradeInRequest(
   }
 
   const request = parsed.data
+  let estimatedOffer: number | null = null
+
+  if (request.catalogueId) {
+    const [device] = await db
+      .select()
+      .from(tradeInDeviceCatalogue)
+      .where(and(
+        eq(tradeInDeviceCatalogue.id, request.catalogueId),
+        eq(tradeInDeviceCatalogue.isActive, true),
+      ))
+      .limit(1)
+
+    if (
+      !device ||
+      device.category !== request.category ||
+      device.brand !== request.brand ||
+      device.model !== request.model
+    ) {
+      return {
+        ok: false,
+        message: 'The selected device details could not be verified. Please select the device again or enter it manually.',
+      }
+    }
+
+    estimatedOffer = calculateTradeInEstimate(
+      device.basePrice,
+      request.deviceCondition,
+    )
+  }
 
   const pincodeLookup = await lookupBengaluruPincode(request.pincode)
 
@@ -159,6 +189,7 @@ export async function submitTradeInRequest(
       id: requestId,
       userId: session.user.id,
       requestType: request.requestType,
+      catalogueDeviceId: request.catalogueId,
       category: request.category,
       brand: request.brand,
       model: request.model,
@@ -178,6 +209,7 @@ export async function submitTradeInRequest(
         ? request.requestedProductId
         : null,
       status: 'submitted',
+      estimatedOffer,
       settlementStatus: 'not_required',
     })
 
@@ -251,6 +283,31 @@ export async function updateMyTradeInRequest(
     }
 
     const request = parsed.data
+
+    let retainedCatalogueDeviceId: string | null = null
+    let estimatedOffer: number | null = null
+
+    if (existing.catalogueDeviceId) {
+      const [device] = await db
+        .select()
+        .from(tradeInDeviceCatalogue)
+        .where(eq(tradeInDeviceCatalogue.id, existing.catalogueDeviceId))
+        .limit(1)
+
+      if (
+        device &&
+        device.category === request.category &&
+        device.brand === request.brand &&
+        device.model === request.model
+      ) {
+        retainedCatalogueDeviceId = device.id
+        estimatedOffer = calculateTradeInEstimate(
+          device.basePrice,
+          request.deviceCondition,
+        )
+      }
+    }
+
     const pincodeLookup = await lookupBengaluruPincode(request.pincode)
 
     if (pincodeLookup === 'invalid') {
@@ -299,12 +356,14 @@ export async function updateMyTradeInRequest(
       .update(tradeInRequests)
       .set({
         requestType: request.requestType,
+        catalogueDeviceId: retainedCatalogueDeviceId,
         category: request.category,
         brand: request.brand,
         model: request.model,
         variant: request.variant,
         purchaseYear: request.purchaseYear,
         deviceCondition: request.deviceCondition,
+        estimatedOffer,
         deviceIssues: request.deviceIssues,
         accessories: request.accessories,
         billAvailable: request.billAvailable,
